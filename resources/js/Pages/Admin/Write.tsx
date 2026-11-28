@@ -37,6 +37,7 @@ import { json, xsrf } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
 import { deviceKind, localDraft, noConnection, sendWaitingDrafts, useOnline, writingItem } from '../../lib/offline';
 import { tone } from '../../lib/tone';
+import { plural, pluralWord } from '../../lib/text';
 
 type Work = {
     slug: string;
@@ -975,7 +976,7 @@ export default function Write({ work, item: fromServer, draft, characters: chars
                 }
                 commentsCount={notes.length}
                 countLabel={
-                    part ? 'Part page · 2 pages' : `${fmt(words)} ${words === 1 ? 'word' : 'words'}${words ? ` · ≈ ${Math.ceil(words / 280)} ${Math.ceil(words / 280) === 1 ? 'page' : 'pages'}` : ''}`
+                    part ? 'Part page · 2 pages' : `${fmt(words)} ${pluralWord(words, 'word')}${words ? ` · ≈ ${plural(Math.ceil(words / 280), 'page')}` : ''}`
                 }
             />
             {openNote !== null &&

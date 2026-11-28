@@ -2,6 +2,7 @@ import { FormEvent, Fragment, KeyboardEvent, ReactNode, RefObject, useCallback, 
 import Bloom from '@/Components/site/Bloom';
 import { Footnote, Run, styled } from '@/Components/site/Runs';
 import { json } from '@/lib/http';
+import { plural } from '@/lib/text';
 
 export type MarkReply = { id: number; mine: boolean; author: boolean; name: string; seed: string; photo: string | null; at: string; text: string };
 export type Mark = { id: number; kind: 'line' | 'edit'; block: string; start: number; end: number; ins: string; text: string; at: string; replies: MarkReply[] };
@@ -311,7 +312,7 @@ export function useReviewMarks(review: Review | null, item: number, root: RefObj
                 const ends = pos + until === m.end;
                 const count =
                     m.id !== null ? (
-                        <button className={`fn${open.has(m.id) ? ' on' : ''}`} type="button" data-m={m.key} key="n" aria-expanded={open.has(m.id)} aria-label={`${m.count} ${m.count === 1 ? 'comment' : 'comments'}`} onClick={() => toggle(m.id!)}>
+                        <button className={`fn${open.has(m.id) ? ' on' : ''}`} type="button" data-m={m.key} key="n" aria-expanded={open.has(m.id)} aria-label={plural(m.count, 'comment')} onClick={() => toggle(m.id!)}>
                             {m.count}
                         </button>
                     ) : null;

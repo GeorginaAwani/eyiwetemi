@@ -6,6 +6,7 @@ import Bloom from './Bloom';
 import CoverImage from './CoverImage';
 import FollowButton from './FollowButton';
 import StatusIcon from './StatusIcon';
+import { plural } from '../../lib/text';
 
 export type Picture = { src: string | null; srcset?: string | null; width?: number | null; height?: number | null; color: string; dark?: boolean } | null;
 export type FollowRowT = {
@@ -189,7 +190,7 @@ export function CommentRow({ row, n }: { row: CommentRowT; n: number }) {
                         <path d="M9 14 4 9l5-5" />
                         <path d="M4 9h11a5 5 0 0 1 5 5v6" />
                     </svg>
-                    {row.replies === 1 ? '1 reply' : `${row.replies} replies`}
+                    {plural(row.replies, 'reply')}
                 </span>
             </div>
             {row.reply && (

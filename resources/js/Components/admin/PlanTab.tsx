@@ -4,6 +4,7 @@ import { json, xsrf } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
 import { heading } from '../../lib/headings';
 import { ACCENTS, plainName, tone } from '../../lib/tone';
+import { plural } from '../../lib/text';
 import { KSelect, SaveState, Unfold } from './Controls';
 import { ExtIcon, FileIcon19, FoldIcon, ImgIcon19, LinkIcon19, NoteIcon19, PovIcon } from './editor/icons';
 import { BackSmall, Chevron, Close, Plus, Search } from './Icons';
@@ -532,7 +533,7 @@ function CharsView({ plan, api, go }: { plan: Plan; api: Api; go: Go }) {
 
     return (
         <>
-            <Head meta={`${plan.chars.length} ${plan.chars.length === 1 ? 'character' : 'characters'}`}>
+            <Head meta={plural(plan.chars.length, 'character')}>
                 <Act label="New character" onClick={() => setAdding(!adding)} />
             </Head>
             <NewName
@@ -857,7 +858,7 @@ function WorldView({ plan, api, go }: { plan: Plan; api: Api; go: Go }) {
 
     return (
         <>
-            <Head meta={`${n} ${n === 1 ? 'entry' : 'entries'}`}>
+            <Head meta={plural(n, 'entry', 'entries')}>
                 <Act label="New entry" onClick={() => (setAdding(!adding), setNewGroup(false))} />
                 <Act label="New group" onClick={() => (setNewGroup(!newGroup), setAdding(false), setGName(''))} />
             </Head>
@@ -1114,7 +1115,7 @@ function PlotView({ plan, api }: { plan: Plan; api: Api }) {
 
     return (
         <>
-            <Head meta={`${plan.points.length} ${plan.points.length === 1 ? 'point' : 'points'} · ${plan.threads.length} ${plan.threads.length === 1 ? 'thread' : 'threads'}`}>
+            <Head meta={`${plural(plan.points.length, 'point')} · ${plural(plan.threads.length, 'thread')}`}>
                 <Act
                     label="New point"
                     onClick={async () => {
@@ -1173,7 +1174,7 @@ function PlotView({ plan, api }: { plan: Plan; api: Api }) {
                         {g.label && <span className="n">{g.label}</span>}
                         {g.key === 'none' ? <h3 className="un">Not in a chapter yet</h3> : g.part ? <h3>{g.part}</h3> : <h3 className="un">Chapters</h3>}
                         <span className="k-meta">
-                            {g.points.length} {g.points.length === 1 ? 'point' : 'points'}
+                            {plural(g.points.length, 'point')}
                         </span>
                     </div>
                     <Unfold show={!folded[g.key]} className="pl-gfu">
@@ -1281,7 +1282,7 @@ function ResList({ plan, api, upload, go }: { plan: Plan; api: Api; upload: (k: 
         <>
             <div className="pl-hd">
                 <span className="k-meta">
-                    {plan.research.length} {plan.research.length === 1 ? 'item' : 'items'}
+                    {plural(plan.research.length, 'item')}
                 </span>
                 <div className="pl-addw">
                     <button className="k-l pl-a" type="button" aria-haspopup="menu" aria-expanded={menu} id="plAdd" onClick={() => setMenu(!menu)}>
@@ -1572,7 +1573,7 @@ function SearchView({ plan, q, go }: { plan: Plan; q: string; go: Go }) {
         <>
             <div className="pl-hd">
                 <span className="k-meta">
-                    {total} {total === 1 ? 'result' : 'results'}
+                    {plural(total, 'result')}
                 </span>
             </div>
             {!total && (

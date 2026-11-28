@@ -13,6 +13,7 @@ import AdminLayout from '../../Layouts/AdminLayout';
 import { heading } from '../../lib/headings';
 import { json, xsrf } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
+import { pluralWord } from '../../lib/text';
 
 type Tab = 'chapters' | 'plan' | 'settings';
 type Reviewer = { kind: 'user' | 'invite'; id: number; name: string; seed: string; state: 'on' | 'invited' | 'expired' };
@@ -757,7 +758,7 @@ function WhoCanSee({
     const shown = asking || w.visibility;
     const single = w.kind === 'story' || w.kind === 'poem' || w.kind === 'essay';
     const unitWord = w.kind === 'collection' ? (({ poem: 'poem', essay: 'essay' } as Record<string, string>)[w.collectionKind] ?? 'story') : 'chapter';
-    const plural = (n: number) => (n === 1 ? unitWord : unitWord === 'story' ? 'stories' : unitWord + 's');
+    const plural = (n: number) => pluralWord(n, unitWord, unitWord === 'story' ? 'stories' : unitWord + 's');
 
     function publicText(): string {
         const { live, drafts, ever } = w.published;

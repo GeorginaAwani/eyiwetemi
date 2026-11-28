@@ -3,7 +3,8 @@ import { KSelect } from '../Controls';
 import { bye, DAY, grow, inA, MON, MONTH, pd, tFmt, TIMES, turn } from '../notes/lines';
 import { json } from '../../../lib/http';
 import type { SiteCtx } from '../../../Pages/Admin/Site';
-import { bareUrl, Book, Card, Coming, Cov, CURS, Field, fromPrice, fullUrl, I, InPrint, isLink, Money, newId, pad, plural, priceOf, priceText, Reading, Row, same, Store, Work } from './kit';
+import { bareUrl, Book, Card, Coming, Cov, CURS, Field, fromPrice, fullUrl, I, InPrint, isLink, Money, newId, pad, priceOf, priceText, Reading, Row, same, Store, Work } from './kit';
+import { plural } from '../../../lib/text';
 
 const FMTS = ['Paperback', 'Hardback', 'Ebook', 'Audiobook', 'Signed'];
 const KIND: Record<string, string> = {

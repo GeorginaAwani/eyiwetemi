@@ -8,6 +8,7 @@ import { Bucket, Chart, cn, n, tipN } from '../../Components/admin/stats/Chart';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { json } from '../../lib/http';
 import { prefersReducedMotion as RM } from '../../lib/motion';
+import { pluralWord } from '../../lib/text';
 
 /* ------------------------------------------------------------------ data */
 type Range = '7' | '30' | '12' | 'all';
@@ -175,7 +176,7 @@ function Delta({ a, b }: { a: number; b: number | null }) {
 }
 const Counts = ({ w }: { w: WorkRow }) => (
     <span className="st-cn">
-        <span className="st-ic nw-tip" tabIndex={0} data-tip={`${n(w.likes)} ${w.likes === 1 ? 'like' : 'likes'}`}>
+        <span className="st-ic nw-tip" tabIndex={0} data-tip={`${n(w.likes)} ${pluralWord(w.likes, 'like')}`}>
             {ic(15, P.heart)}
             {cn(w.likes)}
         </span>
