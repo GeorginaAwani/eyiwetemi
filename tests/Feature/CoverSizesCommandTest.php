@@ -57,6 +57,17 @@ class CoverSizesCommandTest extends TestCase
         }
     }
 
+    public function test_a_cover_stored_without_its_size_gets_its_size_recorded(): void
+    {
+        Storage::fake(config('eyiwetemi.media_disk'));
+        $media = $this->coverWithoutCopies('covers/tide-house.webp');
+        $media->forceFill(['width' => null, 'height' => null])->save();
+
+        $this->artisan('eyiwetemi:cover-sizes')->assertSuccessful();
+
+        $this->assertSame([1200, 1800], [$media->fresh()->width, $media->fresh()->height]);
+    }
+
     public function test_running_the_command_again_writes_no_copies(): void
     {
         Storage::fake(config('eyiwetemi.media_disk'));

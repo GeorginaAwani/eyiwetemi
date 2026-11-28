@@ -118,7 +118,11 @@ class ImageStore
             $written++;
         }
 
-        $media->forceFill(['variant_widths' => $widths])->save();
+        $media->forceFill([
+            'variant_widths' => $widths,
+            'width' => $media->width ?? imagesx($image),
+            'height' => $media->height ?? imagesy($image),
+        ])->save();
 
         return $written;
     }
