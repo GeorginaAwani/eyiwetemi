@@ -1,6 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { json } from '../../lib/http';
+import { json, xsrf } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
 import { heading } from '../../lib/headings';
 import { ACCENTS, plainName, tone } from '../../lib/tone';
@@ -30,7 +30,6 @@ const partLabel = (n: number | null, title: string | null) => (n && LOOK.show ? 
 const NAMES: Record<string, string> = { ch: 'Characters', plot: 'Plot', world: 'World', res: 'Research', notes: 'Notes' };
 const COLS = ['var(--accent)', 'var(--plum)', 'var(--wine)', 'var(--muted)', 'var(--deep)', 'var(--blush)'];
 const RK: Record<Res['kind'], [() => JSX.Element, string]> = { link: [LinkIcon19, 'Link'], img: [ImgIcon19, 'Image'], note: [NoteIcon19, 'Note'], file: [FileIcon19, 'File'] };
-const xsrf = () => decodeURIComponent(document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/)?.[1] ?? '');
 const fold = (s: string) => plainName(s).toLowerCase();
 const host = (u: string) => {
     try {

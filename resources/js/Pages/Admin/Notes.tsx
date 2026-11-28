@@ -5,9 +5,9 @@ import { EditorView } from 'prosemirror-view';
 import { KSelect, wait } from '../../Components/admin/Controls';
 import { Ring } from '../../Components/admin/Icons';
 import { isEmptyDoc, Json, markActive, noteDoc, notePlugins, setLink, toggleBold, toggleItalic } from '../../Components/admin/notes/editor';
-import { ago, atFmt, bye, dDay, dShort, EASE, grow, inA, MONTH, pd, phone, settle, shrink, tFmt, TIMES, xsrf, ymd } from '../../Components/admin/notes/lines';
+import { ago, atFmt, bye, dDay, dShort, EASE, grow, inA, MONTH, pd, phone, settle, shrink, tFmt, TIMES, ymd } from '../../Components/admin/notes/lines';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { beacon, json } from '../../lib/http';
+import { beacon, json, xsrf } from '../../lib/http';
 import { prefersReducedMotion as RM } from '../../lib/motion';
 
 /* ------------------------------------------------------------------ data */

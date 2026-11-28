@@ -33,7 +33,7 @@ import { CommentsPanel, locate, MarkCard, marksPlugin, Note, NoteReply, setMarks
 import type { Plan } from '../../Components/admin/PlanTab';
 import { Alert, BackSmall, Close, CloudOff, Laptop, Phone, Plus, Ring, Saved as Tick } from '../../Components/admin/Icons';
 import { heading } from '../../lib/headings';
-import { json } from '../../lib/http';
+import { json, xsrf } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
 import { deviceKind, localDraft, noConnection, sendWaitingDrafts, useOnline, writingItem } from '../../lib/offline';
 import { tone } from '../../lib/tone';
@@ -85,7 +85,6 @@ type SaveState = 'saving' | 'saved' | 'bad' | 'off';
 /** The reader's marks between scenes, as the prototype names them. */
 const BREAK_LOOK: Record<string, string> = { line_dot: 'dot', asterisks: 'ast', asterism: 'asterism', short_line: 'rule', space: 'space' };
 const PHONE = () => window.matchMedia('(max-width:600px)').matches;
-const xsrf = () => decodeURIComponent(document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/)?.[1] ?? '');
 const countWords = (t: string) => (t.match(/[\p{L}\p{N}’']+/gu) ?? []).length;
 const fmt = (n: number) => n.toLocaleString('en-GB');
 const plain = (el: HTMLElement | null) => (el?.innerText ?? '').replace(/ /g, ' ').trim();
