@@ -142,6 +142,6 @@ class NotificationPresenter
 
         return $work->kind === WorkKind::Poem && $cover['src'] === null
             ? ['type' => 'poem', 'title' => $work->title]
-            : ['type' => 'cover', 'title' => $work->title, ...$cover];
+            : ['type' => 'cover', 'title' => $work->title, ...$cover, 'src' => $cover['small']];
     }
 }

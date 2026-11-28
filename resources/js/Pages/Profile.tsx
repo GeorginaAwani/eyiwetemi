@@ -4,14 +4,14 @@ import BookPicture from '@/Components/site/BookPicture';
 import { GearIcon } from '@/Components/site/Icons';
 import { CommentRow, CommentRowT, FollowRow, FollowRowT, LikeGroup, LikeGroups, Picture, Th } from '@/Components/site/ProfileRows';
 import SiteLayout from '@/Layouts/SiteLayout';
-import { WorkCard } from '@/types/works';
+import { Cover, WorkCard } from '@/types/works';
 import { paths } from '@/lib/paths';
 
 type Props = {
     me: { name: string; username: string; seed: string; joined: string };
     shared: { id: number; title: string; href: string; picture: Picture; private: boolean; shared: string; open: number }[];
     place: {
-        work: { title: string; href: string; cover: { src: string | null; color: string; dark: boolean }; kindLabel: string; kind: WorkCard['kind']; isCollection: boolean };
+        work: { title: string; href: string; cover: Cover; kindLabel: string; kind: WorkCard['kind']; isCollection: boolean };
         label: string;
         title: string | null;
         href: string;
@@ -83,7 +83,7 @@ export default function Profile({ me, shared, place, following, likes, comments 
 
                 {place ? (
                     <section className="pf3-lead">
-                        <BookPicture work={place.work} className="pf3-cov" />
+                        <BookPicture work={place.work} sizes="220px" className="pf3-cov" />
                         <div className="pf3-lm">
                             <div className="caps">Your place</div>
                             <Link className="tl pf3-t" href={place.work.href}>

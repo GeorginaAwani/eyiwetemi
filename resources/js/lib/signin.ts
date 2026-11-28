@@ -5,7 +5,7 @@ export type SignInDetail = {
     /** The line under it: "Chapter 3 · The Ember Gate" */
     sub?: string;
     /** The work's cover, or its colour when it has none. */
-    picture?: { src?: string | null; color?: string | null };
+    picture?: { src?: string | null; srcset?: string | null; width?: number | null; height?: number | null; color?: string | null };
     tab?: 'in' | 'up';
     /** Runs after signing in (a Like, Follow or comment carries on through lib/live instead). */
     then?: () => void;

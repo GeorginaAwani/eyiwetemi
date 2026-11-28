@@ -8,6 +8,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
+use RuntimeException;
 
 /**
  * Her pictures (covers, pictures in essays and stories): opened with GD, made no bigger than they need to be,
@@ -15,6 +17,11 @@ use Illuminate\Validation\ValidationException;
  */
 class ImageStore
 {
+    /** The widths, in pixels, of the smaller copies made of a cover. A copy is never made wider than the original. */
+    public const VARIANT_WIDTHS = [120, 240, 480, 960];
+
+    private const QUALITY = 84;
+
     /**
      * @param  string  $field  the form field, for the error message
      */
@@ -34,7 +41,7 @@ class ImageStore
         }
 
         ob_start();
-        imagewebp($image, null, 84);
+        imagewebp($image, null, self::QUALITY);
         $bytes = (string) ob_get_clean();
 
         $disk = (string) config('eyiwetemi.media_disk');
@@ -51,5 +58,80 @@ class ImageStore
             'height' => imagesy($image),
             'uploaded_by' => $by->id,
         ]);
+    }
+
+    /**
+     * The address of one smaller copy: `covers/x.webp` becomes `covers/x-w480.webp`.
+     *
+     * @throws InvalidArgumentException when the path is not a WebP
+     */
+    public static function variantPath(string $path, int $width): string
+    {
+        if (! str_ends_with($path, '.webp')) {
+            throw new InvalidArgumentException('A picture without a WebP path has no smaller copies: '.$path);
+        }
+
+        return substr($path, 0, -strlen('.webp')).'-w'.$width.'.webp';
+    }
+
+    /**
+     * Writes each smaller copy that the picture has no file for yet, then records the widths that exist.
+     * Running it again writes nothing new.
+     *
+     * @return int how many files were written
+     *
+     * @throws RuntimeException when the stored picture cannot be opened
+     */
+    public static function makeVariants(Media $media): int
+    {
+        $disk = Storage::disk($media->disk);
+        $image = @imagecreatefromstring((string) $disk->get($media->path));
+
+        if ($image === false) {
+            throw new RuntimeException('The picture at '.$media->path.' could not be opened.');
+        }
+
+        $written = 0;
+        $widths = [];
+
+        foreach (self::VARIANT_WIDTHS as $width) {
+            if ($width >= imagesx($image)) {
+                continue;
+            }
+
+            $widths[] = $width;
+            $path = self::variantPath($media->path, $width);
+
+            if ($disk->exists($path)) {
+                continue;
+            }
+
+            $scaled = imagescale($image, $width, -1, IMG_BICUBIC);
+
+            if ($scaled === false) {
+                throw new RuntimeException('The picture at '.$media->path.' could not be made '.$width.' px wide.');
+            }
+
+            ob_start();
+            imagewebp($scaled, null, self::QUALITY);
+            $disk->put($path, (string) ob_get_clean(), 'public');
+            $written++;
+        }
+
+        $media->forceFill(['variant_widths' => $widths])->save();
+
+        return $written;
+    }
+
+    /**
+     * Deletes every smaller copy of a picture, whether or not its record lists them.
+     */
+    public static function deleteVariants(Media $media): void
+    {
+        $disk = Storage::disk($media->disk);
+
+        foreach (self::VARIANT_WIDTHS as $width) {
+            $disk->delete(self::variantPath($media->path, $width));
+        }
     }
 }

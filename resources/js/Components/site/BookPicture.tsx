@@ -1,11 +1,14 @@
 import { router } from '@inertiajs/react';
 import { CSSProperties } from 'react';
+import CoverImage from '@/Components/site/CoverImage';
 import { WorkCard } from '@/types/works';
 
 type Props = {
     work: Pick<WorkCard, 'title' | 'href' | 'cover' | 'kind' | 'kindLabel' | 'isCollection'>;
     width?: number;
     height?: number;
+    /** How wide the picture is drawn at each viewport (an img `sizes`); defaults to `width` px. */
+    sizes?: string;
     /** Landscape pictures (stories, poems, essays) are 3:2; novels are 2:3. */
     landscape?: boolean;
     /** Sizes for the lettering on a coloured front. */
@@ -27,8 +30,9 @@ const frontKind = (label: string) => (label === 'A short story' ? 'A story' : la
  * A work's picture. Only novels get book-like hovers (the cover turns on its spine; a small front opens a crack).
  * Every other picture shares one quick glint. Clicking the picture opens the work, like its title.
  */
-export default function BookPicture({ work, width, height, landscape = false, type, firstLine, reveal, style, className = '', linked = false, collClass = 'coll' }: Props) {
+export default function BookPicture({ work, width, height, sizes, landscape = false, type, firstLine, reveal, style, className = '', linked = false, collClass = 'coll' }: Props) {
     const isNovel = work.kind === 'novel';
+    const pictureSizes = sizes ?? (width ? `${width}px` : '100vw');
     const hasImage = work.cover.src !== null;
     const opens = isNovel && !hasImage && firstLine !== undefined;
     const hover = isNovel ? 'turn' : 'mat';
@@ -61,7 +65,7 @@ export default function BookPicture({ work, width, height, landscape = false, ty
         return (
             <div className={classes} {...reveals} onClick={open} aria-hidden="true">
                 <span className="glint" />
-                <img src={work.cover.src!} alt="" />
+                <CoverImage src={work.cover.src!} srcset={work.cover.srcset} sizes={pictureSizes} width={work.cover.width} height={work.cover.height} />
             </div>
         );
     }

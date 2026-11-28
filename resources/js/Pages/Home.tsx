@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { CSSProperties, Fragment, useEffect, useRef, useState } from 'react';
 import BookPicture from '@/Components/site/BookPicture';
+import CoverImage from '@/Components/site/CoverImage';
 import StatusIcon from '@/Components/site/StatusIcon';
 import TellMe from '@/Components/site/TellMe';
 import SiteLayout from '@/Layouts/SiteLayout';
@@ -151,7 +152,7 @@ function HeroBlock({ hero, pile }: { hero: Hero; pile: Spine[] }) {
             <div>
                 <div className="cover" data-reveal="">
                     {hero.cover.src ? (
-                        <img src={hero.cover.src} alt={`Cover of ${hero.title}`} />
+                        <CoverImage src={hero.cover.src} srcset={hero.cover.srcset} sizes="168px" width={hero.cover.width} height={hero.cover.height} alt={`Cover of ${hero.title}`} priority />
                     ) : (
                         <span className="pin-cv" style={{ background: hero.cover.color }}>
                             <b>{hero.title}</b>
@@ -269,7 +270,7 @@ function Novels({ section }: { section: NonNullable<Section<NovelLead>> }) {
         <section className="kind wrap" id="novels">
             <h2 data-reveal="">Novels</h2>
             <div className="lead l work">
-                <BookPicture work={lead} width={220} height={330} reveal={1} type={{ k: 9, t: 29, w: 11, pad: '22px' }} />
+                <BookPicture work={lead} width={220} height={330} sizes="(max-width: 900px) min(100vw, 520px), 220px" reveal={1} type={{ k: 9, t: 29, w: 11, pad: '22px' }} />
                 <div data-reveal="" style={v({ '--i': 2 })}>
                     <div className="label">Updated last · {lead.date}</div>
                     <h3>
@@ -355,7 +356,7 @@ function Pieces({ kind, section }: { kind: keyof typeof KIND; section: NonNullab
     const meta = lead.isCollection ? lead.status.text : `${k.meta} · ${lead.minutes} min`;
 
     const picture = (
-        <BookPicture work={lead} width={520} height={347} landscape reveal={pictureLeft ? 1 : 2} type={{ k: 13, t: 50, pad: '40px 48px' }} />
+        <BookPicture work={lead} width={520} height={347} sizes="(max-width: 900px) min(100vw, 520px), 520px" landscape reveal={pictureLeft ? 1 : 2} type={{ k: 13, t: 50, pad: '40px 48px' }} />
     );
 
     const text = (
@@ -421,7 +422,7 @@ function Pieces({ kind, section }: { kind: keyof typeof KIND; section: NonNullab
                         {section.more.map((w, i) =>
                             kind === 'story' ? (
                                 <div key={w.id} className="work" data-reveal="" style={v({ '--i': i })}>
-                                    <BookPicture work={w} landscape type={{ k: 9, t: 26, pad: '16px 20px' }} />
+                                    <BookPicture work={w} landscape sizes="(max-width: 900px) 160px, 240px" type={{ k: 9, t: 26, pad: '16px 20px' }} />
                                     <div style={{ fontFamily: 'var(--CD)', fontSize: 21, color: 'var(--ink)', marginTop: 12 }}>
                                         <Link className="tl" href={w.href}>
                                             {w.title}

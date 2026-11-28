@@ -29,6 +29,7 @@ class WorkCoverController extends Controller
         );
 
         $media = ImageStore::store($request->file('cover'), self::FOLDER, self::MAX_SIDE, $request->user(), 'cover');
+        ImageStore::makeVariants($media);
 
         $old = $work->cover_media_id;
         $work->forceFill(['cover_media_id' => $media->id])->save();
@@ -61,6 +62,7 @@ class WorkCoverController extends Controller
             return;
         }
 
+        ImageStore::deleteVariants($media);
         Storage::disk($media->disk)->delete($media->path);
         $media->delete();
     }

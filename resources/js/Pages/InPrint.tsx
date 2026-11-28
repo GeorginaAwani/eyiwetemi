@@ -1,5 +1,6 @@
 import { Link } from "@inertiajs/react";
 import { CSSProperties, Fragment, useEffect, useState } from "react";
+import CoverImage from "@/Components/site/CoverImage";
 import SiteLayout from "@/Layouts/SiteLayout";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useFollow } from "@/lib/live";
@@ -13,7 +14,7 @@ type BookBase = {
     kind: string;
     href: string;
     color: string;
-    image: string | null;
+    image: { src: string | null; srcset: string | null; width: number | null; height: number | null };
 };
 type Book = BookBase & { formats: Format[] };
 type Coming = BookBase & {
@@ -159,9 +160,9 @@ const I = {
 function Cover({ book }: { book: BookBase }) {
     return (
         <Link href={book.href} tabIndex={-1} aria-hidden="true">
-            {book.image ? (
+            {book.image.src ? (
                 <span className="fp-cv" style={{ width: 44, height: 66 }}>
-                    <img src={book.image} alt="" />
+                    <CoverImage src={book.image.src} srcset={book.image.srcset} sizes="44px" width={book.image.width} height={book.image.height} />
                 </span>
             ) : (
                 <span
@@ -378,7 +379,7 @@ function ComingRow({ book, wide }: { book: Coming; wide: boolean }) {
 function PrintFollow({ book }: { book: Coming }) {
     const { following, toggle } = useFollow("work", book.id ?? 0, book.following ?? false, {
         why: `Sign in to follow ${book.title}`,
-        picture: { src: book.image, color: book.color },
+        picture: { ...book.image, color: book.color },
     });
 
     return (

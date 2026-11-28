@@ -167,7 +167,7 @@ export default function Work({ work, facts, prints, actions, list }: Props) {
         <SiteLayout title={work.title} section="library">
             <div className="wrap wp w2">
                 <aside className="w2s">
-                    <BookPicture work={work} width={240} height={360} type={{ k: 10, t: 32, w: 12, pad: '24px 24px' }} linked />
+                    <BookPicture work={work} width={240} height={360} sizes="(max-width: 900px) 120px, 240px" type={{ k: 10, t: 32, w: 12, pad: '24px 24px' }} linked />
                     <div className="mfacts">
                         {facts.map((f) => (
                             <div className="mf" key={f.label}>
@@ -234,7 +234,7 @@ export default function Work({ work, facts, prints, actions, list }: Props) {
                             <Bubble />
                             {work.comments}
                         </span>
-                        <FollowButton following={work.following ?? false} workId={work.id} title={work.title} picture={{ src: work.cover.src, color: work.cover.color }} />
+                        <FollowButton following={work.following ?? false} workId={work.id} title={work.title} picture={work.cover} />
                     </div>
                     <Contents list={list} workKind={work.kind} />
                 </div>
