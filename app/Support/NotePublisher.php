@@ -96,8 +96,7 @@ class NotePublisher
     public static function publishDue(): int
     {
         $due = Note::query()
-            ->where('status', PublishStatus::Scheduled)
-            ->where('scheduled_at', '<=', now())
+            ->dueToPublish()
             ->orderBy('scheduled_at')
             ->orderBy('id')
             ->get();
