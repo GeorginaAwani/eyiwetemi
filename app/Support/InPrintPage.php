@@ -34,7 +34,7 @@ class InPrintPage
         $works = Work::query()
             ->listed()
             ->whereIn('slug', array_merge(array_column($books, 'slug'), array_column($coming, 'slug')))
-            ->with('cover:id,disk,path')
+            ->with('cover:id,disk,path,width,height,variant_widths')
             ->get(['id', 'slug', 'cover_media_id'])
             ->keyBy('slug');
 
@@ -90,7 +90,7 @@ class InPrintPage
             'kind' => (string) ($book['kind'] ?? ''),
             'href' => $work ? WorkPresenter::href($work) : '/library',
             'color' => (string) ($book['cover'] ?? '#C24E77'),
-            'image' => $work?->cover ? WorkPresenter::mediaUrl($work->cover->disk, $work->cover->path) : null,
+            'image' => WorkPresenter::picture($work?->cover),
         ];
     }
 

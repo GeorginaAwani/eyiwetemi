@@ -324,7 +324,7 @@ class AdminStatsTest extends TestCase
         $this->assertFalse($row['multi']);
         $this->assertNull($row['keep']);
         $this->assertNull($row['chapters']);
-        $this->assertSame(['src' => null, 'color' => '#C24E77', 'dark' => false], $row['cover']);
+        $this->assertSame(['src' => null, 'srcset' => null, 'width' => null, 'height' => null, 'small' => null, 'color' => '#C24E77', 'dark' => false], $row['cover']);
         $this->assertSame(12, $row['likes']);
         $this->assertSame(1, $row['follows']);
     }

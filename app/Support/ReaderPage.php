@@ -103,10 +103,10 @@ class ReaderPage
                 'following' => ReaderMarks::followed('work', $work->id)->isNotEmpty(),
                 'kind' => $work->kind->value,
                 'unitPlural' => ucfirst($unit === 'story' ? 'stories' : $unit.'s'),
-                'cover' => $isPiece && $work->cover ? WorkPresenter::mediaUrl($work->cover->disk, $work->cover->path) : null,
+                'cover' => $isPiece && $work->cover ? WorkPresenter::picture($work->cover) : null,
                 'kindLabel' => WorkPresenter::kindLabel($work),
                 'thumb' => [
-                    'src' => $work->cover ? WorkPresenter::mediaUrl($work->cover->disk, $work->cover->path) : null,
+                    ...WorkPresenter::picture($work->cover),
                     'color' => $work->cover_color,
                 ],
             ],

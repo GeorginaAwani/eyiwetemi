@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\CollectionKind;
 use App\Models\Follow;
+use App\Models\Media;
 use App\Models\Note;
 use App\Models\SitePage;
 use App\Models\SiteSetting;
@@ -201,6 +202,28 @@ class HomePageTest extends TestCase
             ->where('pile', [])
             ->where('novels', null)
             ->where('noteLine', null)
+        );
+    }
+
+    public function test_the_hero_cover_is_preloaded_at_the_hero_size_with_its_copies(): void
+    {
+        $media = Media::factory()->create(['path' => 'covers/gate.webp', 'width' => 1200, 'height' => 1800, 'variant_widths' => [120, 240, 480, 960]]);
+        $this->novel('The Ember Gate', [1], ['cover_media_id' => $media->id]);
+
+        $this->get('/')->assertOk()->assertSee(
+            '<link rel="preload" as="image" href="/storage/covers/gate.webp" fetchpriority="high" imagesrcset="/storage/covers/gate-w120.webp 120w, /storage/covers/gate-w240.webp 240w, /storage/covers/gate-w480.webp 480w, /storage/covers/gate-w960.webp 960w, /storage/covers/gate.webp 1200w" imagesizes="168px">',
+            false,
+        );
+    }
+
+    public function test_the_hero_cover_without_copies_is_preloaded_as_the_original_alone(): void
+    {
+        $media = Media::factory()->create(['path' => 'covers/gate.webp', 'width' => 1200, 'height' => 1800, 'variant_widths' => null]);
+        $this->novel('The Ember Gate', [1], ['cover_media_id' => $media->id]);
+
+        $this->get('/')->assertOk()->assertSee(
+            '<link rel="preload" as="image" href="/storage/covers/gate.webp" fetchpriority="high">',
+            false,
         );
     }
 }

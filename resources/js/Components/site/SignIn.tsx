@@ -8,6 +8,7 @@ import { prefersReducedMotion } from '@/lib/motion';
 import { paths } from '@/lib/paths';
 import { SignInDetail, usernameFrom } from '@/lib/signin';
 import Bloom from './Bloom';
+import CoverImage from './CoverImage';
 import SendButton, { SendState } from './SendButton';
 
 type View = 'main' | 'google' | 'forgot' | 'reset';
@@ -772,7 +773,7 @@ export default function SignIn() {
                 <div className={cls('au-view', 'v:main')} hidden={view !== 'main'}>
                     {why && (
                         <div className="au-why">
-                            {pic?.src ? <img className="au-wth" src={pic.src} alt="" /> : pic?.color ? <span className="au-wth" style={{ background: pic.color }} /> : null}
+                            {pic?.src ? <CoverImage className="au-wth" src={pic.src} srcset={pic.srcset} sizes="28px" width={pic.width} height={pic.height} /> : pic?.color ? <span className="au-wth" style={{ background: pic.color }} /> : null}
                             <span>
                                 <b>{why.why}</b>
                                 {why.sub && <small>{why.sub}</small>}

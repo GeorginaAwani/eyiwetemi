@@ -1,4 +1,5 @@
-export type Cover = { src: string | null; color: string; dark: boolean };
+/** `srcset` lists the smaller copies with the original last; `width` and `height` are the original's pixels; `small` is the smallest copy. */
+export type Cover = { src: string | null; srcset: string | null; width: number | null; height: number | null; small: string | null; color: string; dark: boolean };
 
 export type WorkCard = {
     id: number;

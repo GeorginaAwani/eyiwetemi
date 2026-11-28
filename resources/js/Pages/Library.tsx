@@ -41,9 +41,9 @@ function LeadBlock({ lead }: { lead: Lead }) {
     return (
         <div className={`lead2${wide ? ' wide' : ''} work`}>
             {wide ? (
-                <BookPicture work={lead} width={400} height={267} landscape type={{ k: 11, t: 38, pad: '30px 36px' }} />
+                <BookPicture work={lead} width={400} height={267} sizes="(max-width: 900px) 100vw, 400px" landscape type={{ k: 11, t: 38, pad: '30px 36px' }} />
             ) : (
-                <BookPicture work={lead} width={220} height={330} type={{ k: 9, t: 29, w: 11, pad: '22px' }} />
+                <BookPicture work={lead} width={220} height={330} sizes="(max-width: 900px) 150px, 220px" type={{ k: 9, t: 29, w: 11, pad: '22px' }} />
             )}
             <div>
                 <div className="label">Newest · {lead.date}</div>
@@ -134,9 +134,9 @@ function WorkRow({ row, i, arrive }: { row: Row; i: number; arrive: boolean }) {
                         <span />
                     </div>
                 ) : portrait ? (
-                    <BookPicture work={row} width={80} height={120} type={{ k: 5, t: 11, w: 5, pad: '8px' }} linked />
+                    <BookPicture work={row} width={80} height={120} sizes="(max-width: 900px) 96px, 80px" type={{ k: 5, t: 11, w: 5, pad: '8px' }} linked />
                 ) : (
-                    <BookPicture work={row} width={150} height={100} landscape type={{ k: 6, t: 15, pad: '11px 13px' }} linked collClass="collt" />
+                    <BookPicture work={row} width={150} height={100} sizes="(max-width: 900px) 96px, 150px" landscape type={{ k: 6, t: 15, pad: '11px 13px' }} linked collClass="collt" />
                 )}
             </span>
             <span className="tc">

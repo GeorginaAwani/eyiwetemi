@@ -2,9 +2,10 @@ import { router } from '@inertiajs/react';
 import { CSSProperties, MouseEvent } from 'react';
 import { json } from '@/lib/http';
 import Bloom from './Bloom';
+import CoverImage from './CoverImage';
 
 export type NotificationThumb =
-    | { type: 'cover'; title: string; src: string | null; color: string; dark: boolean }
+    | { type: 'cover'; title: string; src: string | null; width?: number | null; height?: number | null; color: string; dark: boolean }
     | { type: 'poem'; title: string }
     | { type: 'avatar'; seed: string }
     | { type: 'photo'; src: string | null }
@@ -61,10 +62,10 @@ export function NotificationPicture({ thumb, size }: { thumb: NotificationThumb;
             return thumb.src ? (
                 size === 'page' ? (
                     <span className={cls} style={{ width: w, height: h }}>
-                        <img src={thumb.src} alt="" />
+                        <CoverImage src={thumb.src} width={thumb.width} height={thumb.height} sizes={`${w}px`} />
                     </span>
                 ) : (
-                    <img src={thumb.src} alt="" />
+                    <CoverImage src={thumb.src} width={thumb.width} height={thumb.height} sizes={`${w}px`} />
                 )
             ) : (
                 <span className={size === 'page' ? 'th fr' : 'pthumb'} style={{ width: w, height: h, background: thumb.color, color: thumb.dark ? '#3A2229' : '#fff' }}>

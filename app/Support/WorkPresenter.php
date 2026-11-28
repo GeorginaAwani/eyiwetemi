@@ -6,6 +6,7 @@ use App\Enums\PublishStatus;
 use App\Enums\WorkItemType;
 use App\Enums\WorkKind;
 use App\Enums\WorkStatus;
+use App\Models\Media;
 use App\Models\Work;
 use App\Models\WorkItem;
 use Carbon\CarbonInterface;
@@ -117,16 +118,46 @@ class WorkPresenter
     /**
      * The picture: an uploaded cover, or a coloured front with the title on it.
      *
-     * @return array{src: string|null, color: string, dark: bool}
+     * @return array{src: string|null, srcset: string|null, width: int|null, height: int|null, small: string|null, color: string, dark: bool}
      */
     public static function cover(Work $work): array
     {
         $color = $work->cover_color ?: '#C24E77';
 
+        return [...self::picture($work->cover), 'color' => $color, 'dark' => self::isLight($color, 0.6)];
+    }
+
+    /**
+     * A stored picture as the site draws it: its address, a srcset of its smaller copies with the original as the
+     * widest, its own width and height in pixels, and the smallest copy for thumbnails. Without copies (not made
+     * yet), the srcset is absent and the original stands in for every size.
+     *
+     * @return array{src: string|null, srcset: string|null, width: int|null, height: int|null, small: string|null}
+     */
+    public static function picture(?Media $media): array
+    {
+        if ($media === null) {
+            return ['src' => null, 'srcset' => null, 'width' => null, 'height' => null, 'small' => null];
+        }
+
+        $src = self::mediaUrl($media->disk, $media->path);
+        $widths = $media->variant_widths ?? [];
+
+        if ($widths === []) {
+            return ['src' => $src, 'srcset' => null, 'width' => $media->width, 'height' => $media->height, 'small' => $src];
+        }
+
+        $candidates = array_map(
+            fn (int $width): string => self::mediaUrl($media->disk, ImageStore::variantPath($media->path, $width)).' '.$width.'w',
+            $widths,
+        );
+
         return [
-            'src' => $work->cover ? self::mediaUrl($work->cover->disk, $work->cover->path) : null,
-            'color' => $color,
-            'dark' => self::isLight($color, 0.6),
+            'src' => $src,
+            'srcset' => $media->width === null ? null : implode(', ', [...$candidates, $src.' '.$media->width.'w']),
+            'width' => $media->width,
+            'height' => $media->height,
+            'small' => self::mediaUrl($media->disk, ImageStore::variantPath($media->path, min($widths))),
         ];
     }
 

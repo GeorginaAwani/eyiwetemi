@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { CSSProperties, FormEvent, Fragment, ReactNode, memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Bloom from '@/Components/site/Bloom';
+import CoverImage from '@/Components/site/CoverImage';
 import Runs, { Run } from '@/Components/site/Runs';
 import { Review, useReviewMarks } from '@/Components/site/ReviewMarks';
 import SendButton, { SendState } from '@/Components/site/SendButton';
@@ -46,9 +47,9 @@ type Props = {
         href: string | null;
         kind: string;
         unitPlural: string;
-        cover: string | null;
+        cover: { src: string | null; srcset: string | null; width: number | null; height: number | null } | null;
         kindLabel: string;
-        thumb: { src: string | null; color: string | null };
+        thumb: { src: string | null; srcset?: string | null; width?: number | null; height?: number | null; color: string | null };
     };
     item: {
         id: number;
@@ -75,7 +76,10 @@ type Props = {
 };
 
 /** What the sign-in card shows under its why-line: the chapter and work you're reading, with its cover. */
-let reading: { label?: string; title: string; thumb: { src: string | null; color: string | null } | null } = { title: '', thumb: null };
+let reading: { label?: string; title: string; thumb: { src: string | null; srcset?: string | null; width?: number | null; height?: number | null; color: string | null } | null } = {
+    title: '',
+    thumb: null,
+};
 const whyFor = (why: string): SignInDetail => ({
     why,
     sub: reading.label && !why.endsWith(reading.label) ? `${reading.label} · ${reading.title}` : why.endsWith(reading.title) ? undefined : reading.title,
@@ -1009,10 +1013,10 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
             <div className="prog" id="prog" aria-hidden="true">
                 <i ref={progressFill} style={{ width: '0.0%' }} />
             </div>
-            {work.cover && (
+            {work.cover?.src && (
                 <div className="covwrap">
                     <div className="book mat pcov">
-                        <img src={work.cover} alt="" />
+                        <CoverImage src={work.cover.src} srcset={work.cover.srcset} sizes="(max-width: 1000px) 100vw, 964px" width={work.cover.width} height={work.cover.height} />
                         <i className="glint" />
                     </div>
                 </div>
