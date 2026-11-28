@@ -9,7 +9,6 @@ use App\Models\Work;
 use App\Models\WorkItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -137,20 +136,5 @@ class NotificationsPageTest extends TestCase
 
         $this->assertSame($pageWithFour, $pageWithSixteen);
         $this->assertSame($bellWithFour, $bellWithSixteen);
-    }
-
-    /**
-     * How many queries one request runs.
-     */
-    private function queriesRunBy(callable $request): int
-    {
-        DB::flushQueryLog();
-        DB::enableQueryLog();
-        $request();
-        $count = count(DB::getQueryLog());
-        DB::disableQueryLog();
-        DB::flushQueryLog();
-
-        return $count;
     }
 }

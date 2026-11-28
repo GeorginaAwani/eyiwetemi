@@ -293,13 +293,7 @@ class LibraryPage
      */
     private function firstBody(Work $work): ?array
     {
-        if ($this->bodies === null) {
-            $firstIds = $this->works
-                ->mapWithKeys(fn (Work $w): array => [$w->id => WorkPresenter::numbered($w)->first()['item']->id ?? null])
-                ->filter();
-            $texts = WorkItem::query()->whereKey($firstIds->values())->get(['id', 'live_body'])->keyBy('id');
-            $this->bodies = $firstIds->map(fn (int $id): ?array => $texts[$id]->live_body ?? null)->all();
-        }
+        $this->bodies ??= WorkPresenter::firstBodies($this->works);
 
         return $this->bodies[$work->id] ?? null;
     }

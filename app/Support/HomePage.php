@@ -25,6 +25,9 @@ class HomePage
     /** @var Collection<int, Work> */
     private Collection $works;
 
+    /** @var array<int, array<string, mixed>|null> The first chapter or piece text of each work the sections read, by work id. */
+    private array $bodies = [];
+
     public function __construct()
     {
         $this->works = WorkPresenter::query()->get()
@@ -39,6 +42,7 @@ class HomePage
     {
         $hero = $this->heroWork();
         $counts = LibraryCounts::get();
+        $this->bodies = WorkPresenter::firstBodies($this->bodyWorks());
 
         return [
             'hero' => $hero ? $this->hero($hero) : null,
@@ -272,7 +276,7 @@ class HomePage
     private function novels(int $total): ?array
     {
         $novels = $this->ofTab('novel');
-        $lead = $novels->first(fn (Work $work): bool => WorkPresenter::numbered($work)->isNotEmpty());
+        $lead = $this->novelLead($novels);
 
         if ($lead === null) {
             return null;
@@ -281,7 +285,7 @@ class HomePage
         $rows = WorkPresenter::numbered($lead);
         $newest = $rows->last();
         $note = Note::query()->released()->where('work_id', $lead->id)->latest('published_at')->first();
-        $more = $novels->reject(fn (Work $work): bool => $work->is($lead))->take(self::MORE)->values();
+        $more = $this->novelMore($novels, $lead);
         $followed = ReaderMarks::followed('work', $more->pluck('id'));
 
         return [
@@ -316,14 +320,14 @@ class HomePage
      */
     private function pieces(string $tab, int $total): ?array
     {
-        $works = $this->ofTab($tab)->filter(fn (Work $work): bool => WorkPresenter::numbered($work)->isNotEmpty())->values();
+        $works = $this->piecesOf($tab);
         $lead = $works->first();
 
         if ($lead === null) {
             return null;
         }
 
-        $first = WorkPresenter::body(WorkPresenter::numbered($lead)->first()['item']);
+        $first = $this->body($lead);
 
         return [
             'lead' => [
@@ -335,7 +339,7 @@ class HomePage
                     : WorkPresenter::href($lead).'?start',
             ],
             'more' => $works->slice(1)->take(self::MORE)->map(function (Work $work) use ($tab): array {
-                $body = WorkPresenter::body(WorkPresenter::numbered($work)->first()['item']);
+                $body = $this->body($work);
 
                 return [
                     ...WorkPresenter::card($work),
@@ -355,7 +359,63 @@ class HomePage
     {
         $first = WorkPresenter::numbered($work)->first();
 
-        return $first ? Reading::firstSentence(Reading::firstParagraph(WorkPresenter::body($first['item']))) : null;
+        return $first ? Reading::firstSentence(Reading::firstParagraph($this->body($work))) : null;
+    }
+
+    /**
+     * The works whose first chapter or piece a section reads: a piece section's lead and the two after it,
+     * and a novel section's two after the lead. Their texts are read in one query.
+     *
+     * @return Collection<int, Work>
+     */
+    private function bodyWorks(): Collection
+    {
+        $novels = $this->ofTab('novel');
+        $novelLead = $this->novelLead($novels);
+        $pieces = collect(['story', 'poem', 'essay'])->flatMap(fn (string $tab): Collection => $this->piecesOf($tab)->take(1 + self::MORE));
+
+        return ($novelLead === null ? collect() : $this->novelMore($novels, $novelLead))->concat($pieces)->values();
+    }
+
+    /**
+     * A work's first chapter or piece text, as bodyWorks() read it.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function body(Work $work): ?array
+    {
+        return $this->bodies[$work->id] ?? null;
+    }
+
+    /**
+     * The novel that leads the Novels section: the first with something out.
+     *
+     * @param  Collection<int, Work>  $novels
+     */
+    private function novelLead(Collection $novels): ?Work
+    {
+        return $novels->first(fn (Work $work): bool => WorkPresenter::numbered($work)->isNotEmpty());
+    }
+
+    /**
+     * The novels after the lead that the Novels section lists.
+     *
+     * @param  Collection<int, Work>  $novels
+     * @return Collection<int, Work>
+     */
+    private function novelMore(Collection $novels, Work $lead): Collection
+    {
+        return $novels->reject(fn (Work $work): bool => $work->is($lead))->take(self::MORE)->values();
+    }
+
+    /**
+     * A piece section's works with something out, newest first.
+     *
+     * @return Collection<int, Work>
+     */
+    private function piecesOf(string $tab): Collection
+    {
+        return $this->ofTab($tab)->filter(fn (Work $work): bool => WorkPresenter::numbered($work)->isNotEmpty())->values();
     }
 
     /**
