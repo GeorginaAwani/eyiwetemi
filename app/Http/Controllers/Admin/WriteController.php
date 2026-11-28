@@ -316,7 +316,7 @@ class WriteController extends Controller
         abort_unless($item->work_id === $work->id, 404);
 
         $request->validate(
-            ['image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:15360']],
+            ['image' => ['required', ...ImageStore::uploadRules()]],
             ['image.mimes' => 'That isn’t a picture we can use. Try a JPG, PNG or WebP.', 'image.max' => 'That picture is too big. Try one under 15 MB.'],
         );
 

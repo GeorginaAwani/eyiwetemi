@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Work;
+use App\Support\ImageStore;
 use App\Support\SharePicture;
 use App\Support\SiteSharing;
 use Illuminate\Http\JsonResponse;
@@ -51,7 +52,7 @@ class SiteSharingController extends Controller
     {
         $request->validate(
             [
-                'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+                'image' => ['required', ...ImageStore::uploadRules(10240)],
                 'slug' => ['nullable', 'string', 'max:255'],
             ],
             ['image.mimes' => 'That isn’t a picture we can use. Try a JPG, PNG or WebP.', 'image.max' => 'That picture is too big. Try one under 10 MB.'],

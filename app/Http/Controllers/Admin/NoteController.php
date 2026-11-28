@@ -98,7 +98,7 @@ class NoteController extends Controller
     public function photo(Request $request, Note $note): JsonResponse
     {
         $request->validate(
-            ['image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:15360']],
+            ['image' => ['required', ...ImageStore::uploadRules()]],
             ['image.mimes' => 'That isn’t a picture we can use. Try a JPG, PNG or WebP.', 'image.max' => 'That picture is too big. Try one under 15 MB.'],
         );
 
