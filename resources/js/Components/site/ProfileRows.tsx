@@ -3,10 +3,11 @@ import { CSSProperties, useRef, useState } from 'react';
 import { json } from '@/lib/http';
 import { prefersReducedMotion } from '@/lib/motion';
 import Bloom from './Bloom';
+import CoverImage from './CoverImage';
 import FollowButton from './FollowButton';
 import StatusIcon from './StatusIcon';
 
-export type Picture = { src: string | null; color: string; dark?: boolean } | null;
+export type Picture = { src: string | null; srcset?: string | null; width?: number | null; height?: number | null; color: string; dark?: boolean } | null;
 export type FollowRowT = {
     type: 'work' | 'series';
     id: number;
@@ -38,7 +39,7 @@ export function Th({ picture, title, w, h, font }: { picture: Picture; title: st
     if (picture?.src) {
         return (
             <span className="pf-th" style={{ width: w, height: h }}>
-                <img src={picture.src} alt="" />
+                <CoverImage src={picture.src} srcset={picture.srcset} sizes={`${w}px`} width={picture.width} height={picture.height} />
             </span>
         );
     }

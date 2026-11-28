@@ -83,7 +83,7 @@ export default function Profile({ me, shared, place, following, likes, comments 
 
                 {place ? (
                     <section className="pf3-lead">
-                        <BookPicture work={place.work} className="pf3-cov" />
+                        <BookPicture work={place.work} sizes="220px" className="pf3-cov" />
                         <div className="pf3-lm">
                             <div className="caps">Your place</div>
                             <Link className="tl pf3-t" href={place.work.href}>

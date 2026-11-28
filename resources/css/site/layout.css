@@ -152,6 +152,10 @@ img{display:block}
 .book[data-reveal].in,.cover[data-reveal].in{clip-path:inset(0 -60px -80px -60px)}
 .book[data-reveal] img,.cover[data-reveal] img{transform:scale(1.14);transition:transform 1600ms var(--ease-dream)}
 .book[data-reveal].in img,.cover[data-reveal].in img{transform:none}
+/* a cover that arrives (lazy, or late) fades in rather than popping; with reduced motion it is still only this fade */
+.cover-img{opacity:0}
+.cover-img.is-loaded{animation:cover-in var(--d2) var(--ease-soft) both}
+@keyframes cover-in{from{opacity:0}to{opacity:1}}
 .noteline{display:flex;align-items:center;gap:16px;height:48px;border-bottom:1px solid var(--line);font-family:var(--A);font-size:14px;color:var(--ink);
   transition:opacity var(--d2) var(--ease-soft),height var(--d3) var(--ease-dream),border-color var(--d3)}
 .noteline .k{font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}

@@ -1,5 +1,6 @@
 import { Link } from "@inertiajs/react";
 import { CSSProperties, Fragment, useEffect, useState } from "react";
+import CoverImage from "@/Components/site/CoverImage";
 import SiteLayout from "@/Layouts/SiteLayout";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useFollow } from "@/lib/live";
@@ -161,7 +162,7 @@ function Cover({ book }: { book: BookBase }) {
         <Link href={book.href} tabIndex={-1} aria-hidden="true">
             {book.image.src ? (
                 <span className="fp-cv" style={{ width: 44, height: 66 }}>
-                    <img src={book.image.src} alt="" />
+                    <CoverImage src={book.image.src} srcset={book.image.srcset} sizes="44px" width={book.image.width} height={book.image.height} />
                 </span>
             ) : (
                 <span
