@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ring } from '../Icons';
-import { bye, inA, xsrf } from '../notes/lines';
+import { bye, inA } from '../notes/lines';
+import { xsrf } from '../../../lib/http';
 import { prefersReducedMotion as RM } from '../../../lib/motion';
 import type { SiteCtx } from '../../../Pages/Admin/Site';
-import { About, Area, Card, dragSort, flipFrom, I, moved, newId, plural, Row, same } from './kit';
+import { About, Area, Card, dragSort, flipFrom, I, moved, newId, Row, same } from './kit';
+import { plural } from '../../../lib/text';
 
 type Para = About['sections'][number]['paragraphs'][number];
 

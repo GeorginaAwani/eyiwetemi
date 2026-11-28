@@ -93,7 +93,6 @@ export const clone = <T,>(o: T): T => JSON.parse(JSON.stringify(o)) as T;
 export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 export const pad = (n: number | string) => String(n).padStart(2, '0');
 export const newId = (p: string) => p + Date.now().toString(36) + Math.floor(Math.random() * 36).toString(36);
-export const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
 /** A work's cover for a row: its picture, else its colour. */
 export function coverOf(w: { image?: string | null; color?: string | null; cover?: string }): CoverData {

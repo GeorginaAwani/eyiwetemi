@@ -3,6 +3,7 @@
  * the connection is back; works she keeps on this device are kept whole by the service worker (public/admin-sw.js).
  */
 import { useEffect, useState } from 'react';
+import { xsrf } from './http';
 
 type Json = Record<string, unknown>;
 
@@ -94,8 +95,6 @@ export const localDraft = {
             .filter((e): e is [number, LocalDraft] => !!e[1]);
     },
 };
-
-const xsrf = (): string => decodeURIComponent(document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/)?.[1] ?? '');
 
 /** Drafts left on this device by pages that are no longer open go now. One changed elsewhere meanwhile waits for her, marked. */
 let sending = false;

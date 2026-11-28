@@ -34,7 +34,7 @@ class SitePageDraft
             ],
             SitePageKey::InPrint => ['books' => [], 'coming' => [], 'events' => []],
             SitePageKey::Privacy, SitePageKey::Terms => [
-                'updated_on' => now(self::zone())->format('Y-m-d'),
+                'updated_on' => now(Reading::timezone())->format('Y-m-d'),
                 'sections' => [],
                 'change' => null,
             ],
@@ -358,10 +358,5 @@ class SitePageDraft
     private static function listOf(array $parent, string $key): array
     {
         return array_filter(is_array($parent[$key] ?? null) ? $parent[$key] : [], is_array(...));
-    }
-
-    private static function zone(): string
-    {
-        return (string) config('eyiwetemi.timezone');
     }
 }

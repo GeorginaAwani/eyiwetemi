@@ -1,7 +1,8 @@
 /** JSON requests to the app outside Inertia (the sign-in card, live checks). Laravel reads the XSRF cookie. */
 export type JsonResult<T> = { status: number; data: Partial<T> };
 
-const xsrf = (): string => decodeURIComponent(document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/)?.[1] ?? '');
+/** The XSRF cookie, for the X-XSRF-TOKEN header on requests the app sends itself. */
+export const xsrf = (): string => decodeURIComponent(document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/)?.[1] ?? '');
 
 /** Never throws: no connection comes back as status 0. */
 export async function json<T = Record<string, unknown>>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, body?: Record<string, unknown>): Promise<JsonResult<T>> {

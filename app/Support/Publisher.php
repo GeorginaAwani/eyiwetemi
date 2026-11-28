@@ -133,8 +133,7 @@ class Publisher
     public static function publishDue(): int
     {
         $due = WorkItem::query()
-            ->where('status', PublishStatus::Scheduled)
-            ->where('scheduled_at', '<=', now())
+            ->dueToPublish()
             ->orderBy('scheduled_at')
             ->get();
 

@@ -6,6 +6,7 @@ import { CommentRow, CommentRowT, FollowRow, FollowRowT, LikeGroup, LikeGroups, 
 import SiteLayout from '@/Layouts/SiteLayout';
 import { Cover, WorkCard } from '@/types/works';
 import { paths } from '@/lib/paths';
+import { pluralWord } from '@/lib/text';
 
 type Props = {
     me: { name: string; username: string; seed: string; joined: string };
@@ -152,7 +153,7 @@ export default function Profile({ me, shared, place, following, likes, comments 
                                         </div>
                                         {w.open > 0 && (
                                             <div className="pf-fx2">
-                                                {w.open} open<span className="pf-mk">{w.open === 1 ? 'mark' : 'marks'}</span>
+                                                {w.open} open<span className="pf-mk">{pluralWord(w.open, 'mark')}</span>
                                             </div>
                                         )}
                                     </div>

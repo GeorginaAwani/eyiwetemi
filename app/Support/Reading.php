@@ -34,6 +34,14 @@ class Reading
     }
 
     /**
+     * The time zone the site keeps its days in: West Africa Time.
+     */
+    public static function timezone(): string
+    {
+        return (string) config('eyiwetemi.timezone');
+    }
+
+    /**
      * A day as the site writes it, in West Africa Time: "19 Nov", with the year when it isn't this year.
      */
     public static function day(?CarbonInterface $at): ?string
@@ -42,8 +50,8 @@ class Reading
             return null;
         }
 
-        $local = $at->copy()->setTimezone(config('eyiwetemi.timezone'));
-        $thisYear = now(config('eyiwetemi.timezone'))->year;
+        $local = $at->copy()->setTimezone(self::timezone());
+        $thisYear = now(self::timezone())->year;
 
         return $local->year === $thisYear ? $local->format('j M') : $local->format('j M Y');
     }
@@ -57,8 +65,8 @@ class Reading
             return null;
         }
 
-        $local = $at->copy()->setTimezone(config('eyiwetemi.timezone'));
-        $thisYear = now(config('eyiwetemi.timezone'))->year;
+        $local = $at->copy()->setTimezone(self::timezone());
+        $thisYear = now(self::timezone())->year;
 
         return $local->year === $thisYear ? $local->format('M') : $local->format('M Y');
     }
