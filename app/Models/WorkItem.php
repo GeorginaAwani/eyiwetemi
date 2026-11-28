@@ -88,12 +88,6 @@ class WorkItem extends Model
         return $this->hasMany(ReadingProgress::class);
     }
 
-    /** @return HasMany<PlotPoint, $this> */
-    public function plotPoints(): HasMany
-    {
-        return $this->hasMany(PlotPoint::class);
-    }
-
     /**
      * Chapters and pieces readers can open: published, and their time has come.
      */
@@ -101,13 +95,5 @@ class WorkItem extends Model
     protected function released(Builder $query): Builder
     {
         return $query->where('status', PublishStatus::Published)->where('published_at', '<=', now());
-    }
-
-    /**
-     * Whether a published item has draft edits that are not live yet.
-     */
-    public function hasUnpublishedChanges(): bool
-    {
-        return $this->status === PublishStatus::Published && $this->draft_body !== $this->live_body;
     }
 }

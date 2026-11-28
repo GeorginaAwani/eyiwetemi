@@ -100,12 +100,6 @@ class User extends Authenticatable
         return $this->hasMany(LoginLink::class);
     }
 
-    /** @return HasMany<UsernameHold, $this> */
-    public function usernameHolds(): HasMany
-    {
-        return $this->hasMany(UsernameHold::class);
-    }
-
     /** @return BelongsToMany<Work, $this> */
     public function reviewableWorks(): BelongsToMany
     {

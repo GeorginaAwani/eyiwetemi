@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['email', 'name', 'note', 'token_hash', 'invited_by', 'expires_at', 'accepted_at', 'accepted_user_id', 'cancelled_at'])]
@@ -54,14 +53,6 @@ class ReviewerInvite extends Model
     public function works(): BelongsToMany
     {
         return $this->belongsToMany(Work::class, 'reviewer_invite_work')->withTimestamps();
-    }
-
-    /**
-     * @return BelongsTo<User, $this>
-     */
-    public function acceptedUser(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'accepted_user_id');
     }
 
     public function isExpired(): bool

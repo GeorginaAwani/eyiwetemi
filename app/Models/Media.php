@@ -6,7 +6,6 @@ use Database\Factories\MediaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['disk', 'path', 'original_name', 'mime', 'size', 'width', 'height', 'variant_widths', 'alt', 'credit', 'focal_x', 'focal_y', 'uploaded_by'])]
 class Media extends Model
@@ -28,11 +27,5 @@ class Media extends Model
             'focal_x' => 'decimal:4',
             'focal_y' => 'decimal:4',
         ];
-    }
-
-    /** @return BelongsTo<User, $this> */
-    public function uploader(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'uploaded_by');
     }
 }
