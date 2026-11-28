@@ -48,15 +48,19 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         if (self::isAdmin($request)) {
+            /* the writing room and the opening screen draw their own page, not the admin shell these props feed */
+            $drawsShell = ! $request->routeIs('admin.works.write', 'admin.works.opening');
+            $shellFor = fn (): bool => $drawsShell && $request->session()->get('admin.verified') && $request->user()?->isAuthor();
+
             return [
                 ...parent::share($request),
                 'auth' => [
                     'user' => fn (): ?array => $request->session()->get('admin.verified') ? $request->user()?->only(['name', 'email']) : null,
                 ],
                 'siteUrl' => rtrim((string) config('app.url'), '/').'/',
-                'writingNow' => fn (): array => $request->session()->get('admin.verified') && $request->user()?->isAuthor() ? DeskPage::writingNow() : [],
-                'newWork' => fn (): ?array => $request->session()->get('admin.verified') && $request->user()?->isAuthor() ? WorksAdmin::newWorkChoices() : null,
-                'commentsNew' => fn (): int => $request->session()->get('admin.verified') && $request->user()?->isAuthor() ? array_sum(CommentsInbox::counts()) : 0,
+                'writingNow' => fn (): array => $shellFor() ? DeskPage::writingNow() : [],
+                'newWork' => fn (): ?array => $shellFor() ? WorksAdmin::newWorkChoices() : null,
+                'commentsNew' => fn (): int => $shellFor() ? array_sum(CommentsInbox::counts()) : 0,
             ];
         }
 
