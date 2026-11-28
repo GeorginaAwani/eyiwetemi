@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['disk', 'path', 'original_name', 'mime', 'size', 'width', 'height', 'alt', 'credit', 'focal_x', 'focal_y', 'uploaded_by'])]
+#[Fillable(['disk', 'path', 'original_name', 'mime', 'size', 'width', 'height', 'variant_widths', 'alt', 'credit', 'focal_x', 'focal_y', 'uploaded_by'])]
 class Media extends Model
 {
     /** @use HasFactory<MediaFactory> */
@@ -24,6 +24,7 @@ class Media extends Model
     protected function casts(): array
     {
         return [
+            'variant_widths' => 'array',
             'focal_x' => 'decimal:4',
             'focal_y' => 'decimal:4',
         ];
