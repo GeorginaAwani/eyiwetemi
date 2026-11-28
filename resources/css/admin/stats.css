@@ -245,9 +245,6 @@ button.st-f:not(.on) b{color:var(--text)}
 /* big numbers: compact from 100,000; exact number in a tooltip */
 .st-f{min-width:0}
 .st-f b{overflow:hidden;text-overflow:clip;max-width:100%}
-.st-f.tipb{position:relative}
-.st-f.tipb::before{content:attr(data-tip);position:absolute;left:20px;bottom:calc(100% + 10px);padding:7px 11px;border-radius:8px;background:var(--ink);color:var(--bg);font-family:var(--A);font-size:13px;font-weight:500;white-space:nowrap;opacity:0;transform:translateY(3px);pointer-events:none;transition:opacity var(--d1),transform var(--d1);z-index:3}
-.st-f.tipb:hover::before,.st-f.tipb:focus-visible::before,.st-f.tv::before{opacity:1;transform:none}
 /* ===== 2h Stats in the prototype (on top of stats2h/r1.css) ===== */
 .st-pane{transition:opacity var(--d2) var(--ease-soft)}
 .st-pane.st-dim{opacity:.45}

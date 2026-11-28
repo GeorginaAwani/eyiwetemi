@@ -44,7 +44,6 @@
 .brow .book{flex-shrink:0;box-shadow:0 10px 22px var(--shadow)}
 .brow .tt{font-family:var(--CD);font-size:28px;line-height:32px;color:var(--ink);margin-top:6px}
 .brow .st{margin-top:8px}
-.brl{display:flex;align-items:center;margin-top:10px;font-size:17px;color:var(--ink)}
 .w2{display:grid;grid-template-columns:240px minmax(0,680px);column-gap:96px;justify-content:center;align-items:start}
 .w2s{position:sticky;top:120px}
 .mfacts{display:flex;flex-direction:column;gap:16px;margin-top:34px}

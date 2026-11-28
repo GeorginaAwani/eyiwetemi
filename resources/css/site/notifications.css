@@ -72,7 +72,6 @@
 .npg .frow{transition:opacity var(--d3) var(--ease-soft)}
 .npg .frow.unf .fth,.npg .frow.unf .fm{opacity:.45;transition:opacity var(--d3) var(--ease-soft)}
 .npg .fnone{font-family:var(--NR);font-style:italic;font-size:18px;color:var(--muted);padding:40px 0 0}
-.npg #newCount{transition:opacity var(--d2)}
 @media (prefers-reduced-motion:reduce){
   .npg .pr,.npg .frow{animation:ntFade 300ms linear both;animation-delay:0s}
   @keyframes ntFade{from{opacity:0}}
