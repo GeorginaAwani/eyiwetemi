@@ -221,6 +221,7 @@ class HomePageTest extends TestCase
         $this->piece('poem', 'Third poem', 5);
         $this->piece('essay', 'Second essay', 4);
         $this->piece('essay', 'Third essay', 5);
+        $this->get('/');
         $withThreeEach = $this->queriesRunBy(fn () => $this->get('/')->assertInertia(fn (Assert $page) => $page
             ->has('novels.more', 2)
             ->has('stories.more', 2)

@@ -112,7 +112,7 @@ class SiteSharing
      */
     public static function change(?string $slug, array $changes): void
     {
-        $settings = self::settings();
+        $settings = self::settings(fresh: true);
         $entry = [...self::entry($settings, $slug), ...$changes];
 
         if ($slug === null) {
@@ -125,13 +125,14 @@ class SiteSharing
     }
 
     /**
-     * The stored settings, each entry filled in with its defaults.
+     * The stored settings, each entry filled in with its defaults. A change reads them fresh, past the shared pieces,
+     * so it never writes back a copy that is already out of date.
      *
      * @return array{site: Entry, works: array<string, Entry>}
      */
-    private static function settings(): array
+    private static function settings(bool $fresh = false): array
     {
-        $stored = SiteSetting::get('sharing');
+        $stored = $fresh ? SiteSetting::get('sharing') : SiteCache::setting('sharing');
         $stored = is_array($stored) ? $stored : [];
         $works = is_array($stored['works'] ?? null) ? $stored['works'] : [];
 
