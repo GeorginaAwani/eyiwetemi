@@ -190,7 +190,7 @@ export function CommentRow({ row, n }: { row: CommentRowT; n: number }) {
                         <path d="M9 14 4 9l5-5" />
                         <path d="M4 9h11a5 5 0 0 1 5 5v6" />
                     </svg>
-                    {plural(row.replies, 'reply')}
+                    {plural(row.replies, 'reply', 'replies')}
                 </span>
             </div>
             {row.reply && (
