@@ -13,6 +13,8 @@ class HomeController extends Controller
      */
     public function __invoke(): Response
     {
-        return Inertia::render('Home', (new HomePage)->toArray());
+        $page = (new HomePage)->toArray();
+
+        return Inertia::render('Home', $page)->withViewData(['heroCover' => $page['hero']['cover'] ?? null]);
     }
 }

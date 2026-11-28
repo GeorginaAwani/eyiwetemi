@@ -46,7 +46,7 @@ type Props = {
         href: string | null;
         kind: string;
         unitPlural: string;
-        cover: string | null;
+        cover: { src: string | null; srcset: string | null; width: number | null; height: number | null } | null;
         kindLabel: string;
         thumb: { src: string | null; color: string | null };
     };
@@ -948,10 +948,10 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
             <div className="prog" id="prog" aria-hidden="true">
                 <i style={{ width: `${(pct * 100).toFixed(1)}%` }} />
             </div>
-            {work.cover && (
+            {work.cover?.src && (
                 <div className="covwrap">
                     <div className="book mat pcov">
-                        <img src={work.cover} alt="" />
+                        <img src={work.cover.src} alt="" />
                         <i className="glint" />
                     </div>
                 </div>

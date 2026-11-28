@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Comment;
+use App\Models\Media;
 use App\Models\Note;
 use App\Models\User;
 use App\Models\Work;
@@ -75,6 +76,19 @@ class NotificationsPageTest extends TestCase
             'unread' => 1,
             'rows' => [['title' => 'Tolu replied to your comment on Night bus', 'small' => '“Same! I missed my stop.”', 'href' => '/library/'.$work->slug.'#comments', 'thumb' => ['type' => 'avatar']]],
         ]);
+    }
+
+    public function test_a_notification_about_a_cover_shows_its_smallest_copy_as_the_thumbnail(): void
+    {
+        $user = User::factory()->create();
+        $media = Media::factory()->create(['path' => 'covers/gate.webp', 'width' => 1200, 'height' => 1800, 'variant_widths' => [120, 240, 480, 960]]);
+        $novel = Work::factory()->novel()->public()->published()->create(['title' => 'The Ember Gate', 'cover_media_id' => $media->id]);
+        $this->notify($user, ['kind' => 'work', 'work_id' => $novel->id], now()->subHour());
+
+        $this->actingAs($user)->get('/notifications')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('page.rows.0.thumb.type', 'cover')
+            ->where('page.rows.0.thumb.src', '/storage/covers/gate-w120.webp')
+        );
     }
 
     public function test_older_pages_and_marking_read(): void

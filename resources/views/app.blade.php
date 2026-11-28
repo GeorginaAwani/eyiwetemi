@@ -19,6 +19,13 @@
 
         <title inertia>eyiwetemi</title>
 
+        @isset($heroCover)
+        @if ($heroCover['src'])
+        {{-- The hero cover is the first picture Home shows; its sizes must match the hero's sizes attribute (168 px). --}}
+        <link rel="preload" as="image" href="{{ $heroCover['src'] }}" fetchpriority="high"@if ($heroCover['srcset']) imagesrcset="{{ $heroCover['srcset'] }}" imagesizes="168px"@endif>
+        @endif
+        @endisset
+
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Libre+Caslon+Display&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
