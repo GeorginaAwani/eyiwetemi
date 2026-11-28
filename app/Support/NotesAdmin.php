@@ -36,7 +36,7 @@ class NotesAdmin
             'works' => self::works(),
             'open' => $open,
             'w' => $work,
-            'now' => now(self::zone())->format('Y-m-d\TH:i'),
+            'now' => now(Reading::timezone())->format('Y-m-d\TH:i'),
         ];
     }
 
@@ -58,7 +58,7 @@ class NotesAdmin
             PublishStatus::Scheduled => 'sch',
             default => 'draft',
         };
-        $zone = self::zone();
+        $zone = Reading::timezone();
         $photo = $note->draftMedia;
 
         return [
@@ -160,10 +160,5 @@ class NotesAdmin
             'likes',
             'likes as new_likes_count' => fn (Builder $likes): Builder => $likes->where('created_at', '>', $since),
         ];
-    }
-
-    private static function zone(): string
-    {
-        return (string) config('eyiwetemi.timezone');
     }
 }

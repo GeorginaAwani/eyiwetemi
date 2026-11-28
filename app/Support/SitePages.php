@@ -227,7 +227,7 @@ class SitePages
      */
     public static function wat(?CarbonInterface $at): ?string
     {
-        return $at?->copy()->setTimezone(self::zone())->format('Y-m-d\TH:i');
+        return $at?->copy()->setTimezone(Reading::timezone())->format('Y-m-d\TH:i');
     }
 
     /**
@@ -235,7 +235,7 @@ class SitePages
      */
     public static function fromWat(string $local): CarbonImmutable
     {
-        return CarbonImmutable::createFromFormat('Y-m-d H:i', $local, self::zone())->startOfMinute()->utc();
+        return CarbonImmutable::createFromFormat('Y-m-d H:i', $local, Reading::timezone())->startOfMinute()->utc();
     }
 
     /**
@@ -291,7 +291,7 @@ class SitePages
             $check = $checks->get(hash('sha256', $url));
 
             if ($check !== null) {
-                $links[$url] = ['ok' => $check->ok, 'checkedOn' => $check->checked_at->setTimezone(self::zone())->format('Y-m-d')];
+                $links[$url] = ['ok' => $check->ok, 'checkedOn' => $check->checked_at->setTimezone(Reading::timezone())->format('Y-m-d')];
             }
         }
 
@@ -353,10 +353,5 @@ class SitePages
         }
 
         return implode("\n", array_map(fn (mixed $part): string => (string) $part, $parts));
-    }
-
-    private static function zone(): string
-    {
-        return (string) config('eyiwetemi.timezone');
     }
 }

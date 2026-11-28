@@ -37,7 +37,7 @@ class NewsletterAdmin
                 default => 's',
             },
             'weekly' => NewsletterPlan::weekly(),
-            'now' => now(self::zone())->format('Y-m-d\TH:i'),
+            'now' => now(Reading::timezone())->format('Y-m-d\TH:i'),
             'next' => self::next($next),
             'sent' => self::sent(),
             'subscribers' => self::counts(),
@@ -63,7 +63,7 @@ class NewsletterAdmin
             ->values()
             ->all();
 
-        $at = $send->scheduled_for->copy()->setTimezone(self::zone());
+        $at = $send->scheduled_for->copy()->setTimezone(Reading::timezone());
 
         return [
             'id' => $send->id,
@@ -101,7 +101,7 @@ class NewsletterAdmin
 
         return $sends->map(fn (NewsletterSend $send): array => [
             'id' => $send->id,
-            'day' => $send->scheduled_for->copy()->setTimezone(self::zone())->format('Y-m-d'),
+            'day' => $send->scheduled_for->copy()->setTimezone(Reading::timezone())->format('Y-m-d'),
             'status' => $send->status->value,
             'what' => self::what($rowsBySend->get($send->id, collect()), $described),
             'sent' => (int) $send->sent_count,
@@ -119,7 +119,7 @@ class NewsletterAdmin
     private static function counts(): array
     {
         $since = now()->subDays(7);
-        $thisMonth = now(self::zone())->startOfMonth();
+        $thisMonth = now(Reading::timezone())->startOfMonth();
         $growth = [];
 
         for ($monthsBack = 11; $monthsBack >= 0; $monthsBack--) {
@@ -336,7 +336,7 @@ class NewsletterAdmin
             'id' => $subscriber->id,
             'email' => $unmasked ? $subscriber->email : self::mask($subscriber->email),
             'kinds' => self::kindsLabel($subscriber->kinds),
-            'joined' => ($subscriber->confirmed_at ?? $subscriber->created_at)->copy()->setTimezone(self::zone())->format('Y-m-d'),
+            'joined' => ($subscriber->confirmed_at ?? $subscriber->created_at)->copy()->setTimezone(Reading::timezone())->format('Y-m-d'),
         ];
     }
 
@@ -362,10 +362,5 @@ class NewsletterAdmin
         }
 
         return implode(', ', array_map(fn (string $kind): string => NewsletterItem::KIND_LABELS[$kind], $ordered));
-    }
-
-    private static function zone(): string
-    {
-        return (string) config('eyiwetemi.timezone');
     }
 }

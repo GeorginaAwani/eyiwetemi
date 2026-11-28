@@ -257,7 +257,7 @@ class DeskPage
      */
     private static function week(): array
     {
-        $today = now(self::zone())->startOfDay();
+        $today = now(Reading::timezone())->startOfDay();
         $weekStart = $today->copy()->subDays(6);
         $previousStart = $weekStart->copy()->subDays(7);
 
@@ -767,7 +767,7 @@ class DeskPage
      */
     public static function when(CarbonInterface $at): string
     {
-        $zone = self::zone();
+        $zone = Reading::timezone();
         $seconds = max(0, now()->getTimestamp() - $at->getTimestamp());
 
         if ($seconds < 60) {
@@ -802,7 +802,7 @@ class DeskPage
      */
     private static function stamp(CarbonInterface $at, bool $twelveHour): string
     {
-        return self::dayStamp($at).', '.$at->copy()->setTimezone(self::zone())->format($twelveHour ? 'g:i a' : 'H:i');
+        return self::dayStamp($at).', '.$at->copy()->setTimezone(Reading::timezone())->format($twelveHour ? 'g:i a' : 'H:i');
     }
 
     /**
@@ -810,9 +810,9 @@ class DeskPage
      */
     private static function dayStamp(CarbonInterface $at): string
     {
-        $local = $at->copy()->setTimezone(self::zone());
+        $local = $at->copy()->setTimezone(Reading::timezone());
 
-        return $local->format($local->year === now(self::zone())->year ? 'D j M' : 'D j M Y');
+        return $local->format($local->year === now(Reading::timezone())->year ? 'D j M' : 'D j M Y');
     }
 
     /**
@@ -829,10 +829,5 @@ class DeskPage
     private static function writePath(Work $work, WorkItem $item): string
     {
         return '/works/'.$work->slug.'/write/'.$item->id;
-    }
-
-    private static function zone(): string
-    {
-        return (string) config('eyiwetemi.timezone');
     }
 }
