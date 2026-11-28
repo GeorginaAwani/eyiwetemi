@@ -3,10 +3,7 @@
 namespace App\Support;
 
 use App\Enums\WorkKind;
-use App\Models\Comment;
-use App\Models\Note;
 use App\Models\Work;
-use App\Models\WorkItem;
 
 /**
  * How a notification reads, the same on the site and in its email:
@@ -21,15 +18,18 @@ class NotificationPresenter
 {
     /**
      * @param  array<string, mixed>  $data
+     * @param  NotificationTargets|null  $targets  what a page of notifications points at, loaded once; loaded for this one when left out
      * @return array{title: string, small: string, href: string, thumb: array<string, mixed>}|null null when the thing is gone or hidden
      */
-    public static function present(array $data): ?array
+    public static function present(array $data, ?NotificationTargets $targets = null): ?array
     {
+        $targets ??= NotificationTargets::loadFor([$data]);
+
         return match ($data['kind'] ?? null) {
-            'chapter' => self::chapter((int) ($data['work_item_id'] ?? 0)),
-            'work' => self::work((int) ($data['work_id'] ?? 0)),
-            'note' => self::note((int) ($data['note_id'] ?? 0)),
-            'reply' => self::reply((int) ($data['comment_id'] ?? 0)),
+            'chapter' => self::chapter((int) ($data['work_item_id'] ?? 0), $targets),
+            'work' => self::work((int) ($data['work_id'] ?? 0), $targets),
+            'note' => self::note((int) ($data['note_id'] ?? 0), $targets),
+            'reply' => self::reply((int) ($data['comment_id'] ?? 0), $targets),
             'site_change' => self::siteChange((string) ($data['page'] ?? ''), (string) ($data['line'] ?? '')),
             default => null,
         };
@@ -49,10 +49,10 @@ class NotificationPresenter
         };
     }
 
-    private static function chapter(int $id): ?array
+    private static function chapter(int $id, NotificationTargets $targets): ?array
     {
-        $item = WorkItem::query()->released()->find($id, ['id', 'work_id', 'title', 'live_words']);
-        $work = $item ? WorkPresenter::query()->find($item->work_id) : null;
+        $item = $targets->item($id);
+        $work = $item ? $targets->work($item->work_id) : null;
         $row = $work ? WorkPresenter::numbered($work)->first(fn (array $row): bool => $row['item']->id === $item->id) : null;
         if (! $row) {
             return null;
@@ -68,9 +68,9 @@ class NotificationPresenter
         ];
     }
 
-    private static function work(int $id): ?array
+    private static function work(int $id, NotificationTargets $targets): ?array
     {
-        $work = WorkPresenter::query()->find($id);
+        $work = $targets->work($id);
         if (! $work) {
             return null;
         }
@@ -94,13 +94,13 @@ class NotificationPresenter
         ];
     }
 
-    private static function note(int $id): ?array
+    private static function note(int $id, NotificationTargets $targets): ?array
     {
-        $note = Note::query()->released()->find($id, ['id', 'live_text', 'work_id']);
+        $note = $targets->note($id);
         if (! $note) {
             return null;
         }
-        $work = $note->work_id ? WorkPresenter::query()->find($note->work_id) : null;
+        $work = $note->work_id ? $targets->work($note->work_id) : null;
 
         return [
             'title' => $work ? 'A note on '.$work->title : 'A new note',
@@ -110,10 +110,10 @@ class NotificationPresenter
         ];
     }
 
-    private static function reply(int $id): ?array
+    private static function reply(int $id, NotificationTargets $targets): ?array
     {
-        $reply = Comment::query()->whereNull('hidden_at')->with('user:id,name,avatar_seed,role')->find($id, ['id', 'user_id', 'work_id', 'work_item_id', 'body']);
-        $work = $reply ? WorkPresenter::query()->find($reply->work_id) : null;
+        $reply = $targets->reply($id);
+        $work = $reply ? $targets->work($reply->work_id) : null;
         if (! $reply || ! $work || ! $reply->user) {
             return null;
         }
@@ -126,7 +126,7 @@ class NotificationPresenter
             'small' => '“'.trim((string) $reply->body).'”',
             'href' => ($row && $isLong ? WorkPresenter::itemHref($work, $row['number']) : WorkPresenter::href($work)).'#comments',
             'thumb' => $reply->user->isAuthor()
-                ? ['type' => 'photo', 'src' => ReaderPage::authorPhoto()]
+                ? ['type' => 'photo', 'src' => $targets->authorPhoto()]
                 : ['type' => 'avatar', 'seed' => $reply->user->avatar_seed],
         ];
     }

@@ -9,6 +9,7 @@ use App\Models\Work;
 use App\Models\WorkItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -101,5 +102,55 @@ class NotificationsPageTest extends TestCase
         $this->get('/notifications')->assertOk();
         auth()->logout();
         $this->get('/notifications')->assertRedirect('/');
+    }
+
+    public function test_the_page_and_the_bell_run_the_same_queries_however_many_notifications_they_show(): void
+    {
+        $user = User::factory()->create();
+        $work = Work::factory()->novel()->public()->published()->create(['title' => 'The Ember Gate']);
+        foreach (range(1, 3) as $n) {
+            WorkItem::factory()->chapter()->published()->for($work)->create(['position' => $n, 'live_words' => 3450]);
+        }
+        $story = Work::factory()->story()->public()->published()->create(['title' => 'Night bus']);
+        WorkItem::factory()->piece()->published()->for($story)->create();
+        $note = Note::factory()->published()->create(['work_id' => $work->id]);
+        $mine = Comment::factory()->for($user)->create(['work_id' => $story->id]);
+        $reply = Comment::factory()->replyTo($mine)->for(User::factory()->create(['name' => 'Tolu Ade']))->create();
+        $targets = [
+            ['kind' => 'chapter', 'work_item_id' => $work->items()->where('position', 2)->value('id')],
+            ['kind' => 'work', 'work_id' => $story->id],
+            ['kind' => 'note', 'note_id' => $note->id],
+            ['kind' => 'reply', 'comment_id' => $reply->id],
+        ];
+
+        foreach (range(0, 3) as $i) {
+            $this->notify($user, $targets[$i], now()->subHours($i + 1));
+        }
+        $pageWithFour = $this->queriesRunBy(fn () => $this->actingAs($user)->get('/notifications')->assertInertia(fn (Assert $page) => $page->has('page.rows', 4)));
+        $bellWithFour = $this->queriesRunBy(fn () => $this->actingAs($user)->getJson('/notifications/menu')->assertJsonCount(4, 'rows'));
+
+        foreach (range(4, 15) as $i) {
+            $this->notify($user, $targets[$i % 4], now()->subHours($i + 1));
+        }
+        $pageWithSixteen = $this->queriesRunBy(fn () => $this->actingAs($user)->get('/notifications')->assertInertia(fn (Assert $page) => $page->has('page.rows', 16)));
+        $bellWithSixteen = $this->queriesRunBy(fn () => $this->actingAs($user)->getJson('/notifications/menu')->assertJsonCount(4, 'rows'));
+
+        $this->assertSame($pageWithFour, $pageWithSixteen);
+        $this->assertSame($bellWithFour, $bellWithSixteen);
+    }
+
+    /**
+     * How many queries one request runs.
+     */
+    private function queriesRunBy(callable $request): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $request();
+        $count = count(DB::getQueryLog());
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+
+        return $count;
     }
 }
