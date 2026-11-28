@@ -289,13 +289,20 @@ class WorkPresenter
     }
 
     /**
-     * The text of one chapter or piece (left out of the list query so long novels stay light).
+     * The text of each work's first chapter or piece, keyed by work id, read in one query (the texts are left out of
+     * the list query so long novels stay light). Works with nothing out have no text.
      *
-     * @return array<string, mixed>|null
+     * @param  iterable<int, Work>  $works  with their items loaded, as query() loads them
+     * @return array<int, array<string, mixed>|null>
      */
-    public static function body(WorkItem $item): ?array
+    public static function firstBodies(iterable $works): array
     {
-        return WorkItem::query()->whereKey($item->id)->first(['id', 'live_body'])?->live_body;
+        $firstIds = collect($works)
+            ->mapWithKeys(fn (Work $work): array => [$work->id => self::numbered($work)->first()['item']->id ?? null])
+            ->filter();
+        $texts = $firstIds->isEmpty() ? collect() : WorkItem::query()->whereKey($firstIds->values()->all())->get(['id', 'live_body'])->keyBy('id');
+
+        return $firstIds->map(fn (int $id): ?array => $texts[$id]->live_body ?? null)->all();
     }
 
     /**

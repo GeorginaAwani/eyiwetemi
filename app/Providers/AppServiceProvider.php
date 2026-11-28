@@ -5,15 +5,18 @@ namespace App\Providers;
 use App\Models\Character;
 use App\Models\Comment;
 use App\Models\Note;
+use App\Models\Notice;
 use App\Models\PlotThread;
 use App\Models\Series;
 use App\Models\SitePage;
+use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\Work;
 use App\Models\WorkItem;
 use App\Models\WorldEntry;
 use App\Support\ReviewerInvites;
 use App\Support\ShareMeta;
+use App\Support\SiteCache;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -42,6 +45,12 @@ class AppServiceProvider extends ServiceProvider
 
         /* the reading site's page shell carries the link preview: the work's own, or the site's */
         View::composer('app', fn (ViewInstance $view) => $view->with('shareMeta', ShareMeta::for(request())));
+
+        /* the site's shared pieces (settings, the notice, the Library's counts) are kept until one of these is saved or deleted */
+        foreach ([SiteSetting::class, Notice::class, Work::class] as $model) {
+            $model::saved(fn () => SiteCache::forget());
+            $model::deleted(fn () => SiteCache::forget());
+        }
 
         /* a guest who opened a reviewer invite and then signed in or made an account is a reviewer now */
         Event::listen(Login::class, function (Login $login): void {

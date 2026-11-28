@@ -205,6 +205,34 @@ class HomePageTest extends TestCase
         );
     }
 
+    public function test_the_page_runs_the_same_queries_however_many_works_its_sections_list(): void
+    {
+        $this->novel('Lead novel', [30]);
+        $this->piece('story', 'Lead story', 3);
+        $this->piece('poem', 'Lead poem', 3);
+        $this->piece('essay', 'Lead essay', 3);
+        $this->get('/');
+        $withOneEach = $this->queriesRunBy(fn () => $this->get('/')->assertOk());
+
+        $this->novel('Second novel', [20]);
+        $this->novel('Third novel', [10]);
+        $this->piece('story', 'Second story', 4);
+        $this->piece('story', 'Third story', 5);
+        $this->piece('poem', 'Second poem', 4);
+        $this->piece('poem', 'Third poem', 5);
+        $this->piece('essay', 'Second essay', 4);
+        $this->piece('essay', 'Third essay', 5);
+        $this->get('/');
+        $withThreeEach = $this->queriesRunBy(fn () => $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->has('novels.more', 2)
+            ->has('stories.more', 2)
+            ->has('poems.more', 2)
+            ->has('essays.more', 2)
+        ));
+
+        $this->assertSame($withOneEach, $withThreeEach);
+    }
+
     public function test_the_hero_cover_is_preloaded_at_the_hero_size_with_its_copies(): void
     {
         $media = Media::factory()->create(['path' => 'covers/gate.webp', 'width' => 1200, 'height' => 1800, 'variant_widths' => [120, 240, 480, 960]]);

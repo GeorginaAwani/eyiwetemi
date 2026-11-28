@@ -412,4 +412,16 @@ class AdminWriteTest extends TestCase
         $this->assertSame(0, $item->fresh()->draft_revision);
         $this->assertSame(0, $item->fresh()->draft_words);
     }
+
+    public function test_the_writing_room_is_given_no_admin_shell_props_though_the_desk_shows_the_draft(): void
+    {
+        $work = Work::factory()->novel()->create(['title' => 'The Tide House', 'slug' => 'the-tide-house']);
+        $item = WorkItem::factory()->chapter()->for($work)->create(['draft_saved_at' => now()]);
+
+        $this->asAdmin()->get($this->adminUrl('/'))
+            ->assertInertia(fn ($page) => $page->has('writingNow', 1));
+
+        $this->asAdmin()->get($this->writeUrl($item))
+            ->assertInertia(fn ($page) => $page->where('writingNow', [])->where('newWork', null)->where('commentsNew', 0));
+    }
 }

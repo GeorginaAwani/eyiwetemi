@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\Notice;
-use App\Models\SiteSetting;
 
 class SiteChrome
 {
@@ -30,7 +29,7 @@ class SiteChrome
         return [
             'email' => self::email(),
             'line' => self::line(),
-            'links' => SocialNetworks::links((array) SiteSetting::get('links', [])),
+            'links' => SocialNetworks::links((array) SiteCache::setting('links', [])),
             'library' => LibraryCounts::get(),
         ];
     }
@@ -40,7 +39,7 @@ class SiteChrome
      */
     public static function email(): string
     {
-        return (string) (SiteSetting::get('contact')['email'] ?? 'hello@eyiwetemi.com');
+        return (string) (SiteCache::setting('contact')['email'] ?? 'hello@eyiwetemi.com');
     }
 
     /**
@@ -48,7 +47,7 @@ class SiteChrome
      */
     public static function line(): string
     {
-        return (string) (SiteSetting::get('footer')['line'] ?? 'Everything here is free to read.');
+        return (string) (SiteCache::setting('footer')['line'] ?? 'Everything here is free to read.');
     }
 
     /**
@@ -62,11 +61,21 @@ class SiteChrome
     }
 
     /**
-     * The notice that is up right now, if any.
+     * The notice that is up right now, if any, from the site's shared pieces.
      *
      * @return array{id: int, text: string, href: string|null, go: string|null}|null
      */
     public static function notice(): ?array
+    {
+        return SiteCache::pieces()['notice'];
+    }
+
+    /**
+     * The notice that is up right now, read from the database. The shared pieces read this when they are not kept.
+     *
+     * @return array{id: int, text: string, href: string|null, go: string|null}|null
+     */
+    public static function liveNotice(): ?array
     {
         $notice = Notice::query()->live()->latest('starts_at')->first();
 

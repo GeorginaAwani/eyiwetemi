@@ -34,6 +34,19 @@ class SiteSetting extends Model
     }
 
     /**
+     * Read several site settings in one query, keyed by name. A key with no row is left out.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, mixed>
+     */
+    public static function many(array $keys): array
+    {
+        return static::query()->whereIn('key', $keys)->get()
+            ->mapWithKeys(fn (SiteSetting $setting): array => [$setting->key => $setting->value])
+            ->all();
+    }
+
+    /**
      * Create or replace a site setting.
      */
     public static function put(string $key, mixed $value): void

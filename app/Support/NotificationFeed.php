@@ -34,9 +34,11 @@ class NotificationFeed
         }
 
         $found = $query->limit($size + 1)->get(['id', 'data', 'read_at', 'created_at']);
+        $shownOnPage = $found->take($size)->values();
+        $targets = NotificationTargets::loadFor($shownOnPage->map(fn (DatabaseNotification $n): array => (array) $n->data)->all());
 
         return [
-            'rows' => $found->take($size)->map(fn (DatabaseNotification $n): ?array => $this->row($n))->filter()->values()->all(),
+            'rows' => $shownOnPage->map(fn (DatabaseNotification $n): ?array => $this->row($n, $targets))->filter()->values()->all(),
             'more' => $found->count() > $size,
         ];
     }
@@ -64,9 +66,9 @@ class NotificationFeed
     /**
      * @return array<string, mixed>|null
      */
-    private function row(DatabaseNotification $notification): ?array
+    private function row(DatabaseNotification $notification, NotificationTargets $targets): ?array
     {
-        $shown = NotificationPresenter::present((array) $notification->data);
+        $shown = NotificationPresenter::present((array) $notification->data, $targets);
         if ($shown === null) {
             return null;
         }
