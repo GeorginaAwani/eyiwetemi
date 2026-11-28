@@ -26,24 +26,49 @@ export default function ContentsPage({
     const changed = new Set(change?.ids ?? []);
 
     useEffect(() => {
-        const spy = () => {
-            const y = innerHeight * 0.3;
-            let cur = sections[0]?.id;
-            sections.forEach((s) => {
-                const el = document.getElementById(s.id);
-                if (el && el.getBoundingClientRect().top <= y) cur = s.id;
+        const ids = sections.map((s) => s.id);
+        /* a section is past once its top has risen above 30% down the screen; the observer reports each crossing, so scrolling only checks the end of the page */
+        const past = new Set<string>();
+        const pick = () => {
+            let cur = ids[0];
+            ids.forEach((id) => {
+                if (past.has(id)) cur = id;
             });
-            if (
-                innerHeight + scrollY >=
-                document.documentElement.scrollHeight - 4
-            )
-                cur = sections[sections.length - 1]?.id;
+            if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4)
+                cur = ids[ids.length - 1];
             setCurrent(cur);
         };
-        addEventListener("scroll", spy, { passive: true });
-        spy();
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach(({ target, boundingClientRect }) => {
+                    if (boundingClientRect.top <= innerHeight * 0.3) past.add(target.id);
+                    else past.delete(target.id);
+                });
+                pick();
+            },
+            { rootMargin: "0px 0px -70% 0px" },
+        );
+        ids.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) observer.observe(el);
+        });
 
-        return () => removeEventListener("scroll", spy);
+        let frame = 0;
+        const onScroll = () => {
+            if (!frame)
+                frame = requestAnimationFrame(() => {
+                    frame = 0;
+                    pick();
+                });
+        };
+        addEventListener("scroll", onScroll, { passive: true });
+        pick();
+
+        return () => {
+            observer.disconnect();
+            removeEventListener("scroll", onScroll);
+            cancelAnimationFrame(frame);
+        };
     }, [sections]);
 
     const go = (e: MouseEvent<HTMLAnchorElement>, id: string) => {

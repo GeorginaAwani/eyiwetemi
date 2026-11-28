@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CSSProperties, FormEvent, Fragment, ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { CSSProperties, FormEvent, Fragment, ReactNode, memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Bloom from '@/Components/site/Bloom';
 import Runs, { Run } from '@/Components/site/Runs';
 import { Review, useReviewMarks } from '@/Components/site/ReviewMarks';
@@ -143,7 +143,7 @@ const I = {
 };
 
 /** The text itself: paragraphs (first after a break unindented), headings, lists, pictures, stanzas. */
-function Body({ blocks, poem, paragraph }: { blocks: Block[]; poem: boolean; paragraph?: (id: string | null, runs: Run[], className: string, key: number) => ReactNode }) {
+function BodyText({ blocks, poem, paragraph }: { blocks: Block[]; poem: boolean; paragraph?: (id: string | null, runs: Run[], className: string, key: number) => ReactNode }) {
     const out: ReactNode[] = [];
     let first = true;
     const stanzas: ReactNode[] = [];
@@ -249,6 +249,9 @@ function Body({ blocks, poem, paragraph }: { blocks: Block[]; poem: boolean; par
 
     return <>{poem && out.length === 0 ? null : out}</>;
 }
+
+/* Memoised: the bar and the progress bar re-render the page, not the text. */
+const Body = memo(BodyText);
 
 /* ---------- reading settings (kept between visits, shared with Settings later) ---------- */
 type ReadSettings = { size: number; font: 'serif' | 'sans'; width: 'narrow' | 'wide'; lines: 'close' | 'airy'; sound: 'off' | 'rain' | 'night' | 'cafe' };
@@ -723,7 +726,6 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
     const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => 'white' as const);
     const [panel, setPanel] = useState<PanelName>(null);
     const [barShown, setBarShown] = useState(false);
-    const [pct, setPct] = useState(0);
     const { auth } = usePage().props;
     const [st, setSt] = useState<ReadSettings>(() => loadSettings(auth.user?.reading));
     const firstSettings = useRef(true);
@@ -767,25 +769,41 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    /* progress, the bar on scroll-up, and where you are in the text */
+    /* progress, the bar on scroll-up, and where you are in the text: one pass per frame, written straight to the DOM so scrolling never re-renders the page */
     const saveAt = useRef(0);
-    const onScroll = useCallback(() => {
+    const progressFill = useRef<HTMLElement>(null);
+    const fillWidth = useRef('');
+    const pctText = useRef<HTMLElement>(null);
+    const frame = useRef(0);
+    const barOn = useRef(false);
+    const showBar = useCallback((on: boolean) => {
+        if (barOn.current !== on) {
+            barOn.current = on;
+            setBarShown(on);
+        }
+    }, []);
+    const measure = useCallback(() => {
         const el = txt.current;
-        const hdr = document.getElementById('hdr');
         if (!el) {
             return;
         }
         const y = window.scrollY;
         const r = el.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, (window.innerHeight * 0.6 - r.top) / r.height));
-        setPct(p);
-        document.documentElement.style.setProperty('--hh', `${hdr?.offsetHeight ?? 96}px`);
-        requestAnimationFrame(() => document.documentElement.classList.toggle('hh0', !!hdr?.classList.contains('hide')));
+        const width = `${(p * 100).toFixed(1)}%`;
+        if (progressFill.current && fillWidth.current !== width) {
+            fillWidth.current = width;
+            progressFill.current.style.width = width;
+        }
+        const pct = `${Math.round(p * 100)}%`;
+        if (pctText.current && pctText.current.textContent !== pct) {
+            pctText.current.textContent = pct;
+        }
         if (panelRef.current === null || panelRef.current === 'snd') {
             if (y < lastY.current - 6 && r.top < -40) {
-                setBarShown(true);
+                showBar(true);
             } else if (y > lastY.current + 6 || r.top > 0) {
-                setBarShown(false);
+                showBar(false);
             }
         }
         lastY.current = y;
@@ -811,7 +829,17 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
         } catch {
             /* nowhere to keep it */
         }
-    }, [key]);
+    }, [key, showBar]);
+
+    /* scroll events arriving in one frame share one measure */
+    const onScroll = useCallback(() => {
+        if (!frame.current) {
+            frame.current = requestAnimationFrame(() => {
+                frame.current = 0;
+                measure();
+            });
+        }
+    }, [measure]);
 
     useEffect(() => {
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -820,8 +848,41 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
         return () => {
             window.removeEventListener('scroll', onScroll);
             window.removeEventListener('resize', onScroll);
+            cancelAnimationFrame(frame.current);
+            frame.current = 0;
         };
     }, [onScroll]);
+
+    /* the header's height (where the progress bar sits) and whether it's hidden: watched when they change, not read on every scroll */
+    useEffect(() => {
+        const root = document.documentElement;
+        const hdr = document.getElementById('hdr');
+        const syncHeight = () => {
+            const hh = `${hdr?.offsetHeight ?? 96}px`;
+            if (root.style.getPropertyValue('--hh') !== hh) {
+                root.style.setProperty('--hh', hh);
+            }
+        };
+        const syncHidden = () => {
+            const hidden = !!hdr?.classList.contains('hide');
+            if (root.classList.contains('hh0') !== hidden) {
+                root.classList.toggle('hh0', hidden);
+            }
+        };
+        syncHeight();
+        syncHidden();
+        const hiding = new MutationObserver(syncHidden);
+        const sizing = new ResizeObserver(syncHeight);
+        if (hdr) {
+            hiding.observe(hdr, { attributes: true, attributeFilter: ['class'] });
+            sizing.observe(hdr, { box: 'border-box' });
+        }
+
+        return () => {
+            hiding.disconnect();
+            sizing.disconnect();
+        };
+    }, []);
 
     /* back where you left off (?start reads from the top) */
     useEffect(() => {
@@ -852,7 +913,7 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
                 window.clearTimeout(b);
             };
         }
-        onScroll();
+        measure();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [url]);
 
@@ -870,7 +931,7 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
             setListening(true);
         }
         if (!isPhone()) {
-            setBarShown(true);
+            showBar(true);
         }
     };
 
@@ -907,7 +968,7 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
             )}
             {inBar && !item.isPiece && (
                 <span className="b2t">
-                    {item.label} · <b id="pct">{Math.round(pct * 100)}%</b>
+                    {item.label} · <b id="pct" ref={pctText}>0%</b>
                 </span>
             )}
             <button type="button" className={`tool${panel === 'set' ? ' on' : ''}`} aria-label="Reading" onClick={(e) => (e.stopPropagation(), open('set'))}>
@@ -946,7 +1007,7 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
     return (
         <SiteLayout title={item.isPiece ? work.title : `${title} · ${work.title}`} notice={false}>
             <div className="prog" id="prog" aria-hidden="true">
-                <i style={{ width: `${(pct * 100).toFixed(1)}%` }} />
+                <i ref={progressFill} style={{ width: '0.0%' }} />
             </div>
             {work.cover && (
                 <div className="covwrap">
