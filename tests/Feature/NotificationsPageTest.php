@@ -125,6 +125,7 @@ class NotificationsPageTest extends TestCase
         foreach (range(0, 3) as $i) {
             $this->notify($user, $targets[$i], now()->subHours($i + 1));
         }
+        $this->actingAs($user)->get('/notifications');
         $pageWithFour = $this->queriesRunBy(fn () => $this->actingAs($user)->get('/notifications')->assertInertia(fn (Assert $page) => $page->has('page.rows', 4)));
         $bellWithFour = $this->queriesRunBy(fn () => $this->actingAs($user)->getJson('/notifications/menu')->assertJsonCount(4, 'rows'));
 
