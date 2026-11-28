@@ -571,7 +571,6 @@ export default function Settings({ account, notifications, reading, status }: Pr
                 );
             }, 480);
         },
-        // eslint-disable-next-line react-hooks/exhaustive-deps
         [me.username, me.name],
     );
     const saveUser = async (e: FormEvent) => {

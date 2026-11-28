@@ -239,7 +239,6 @@ export default function SignIn(props: Props) {
         }
 
         return () => window.removeEventListener('pageshow', pageshow);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     /* ---------- the two countdowns: Send again, and the pause ---------- */
@@ -264,7 +263,6 @@ export default function SignIn(props: Props) {
         const t = window.setTimeout(() => setPauseLeft(pauseLeft - 1), 1000);
 
         return () => window.clearTimeout(t);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pauseLeft]);
 
     /* ---------- email ---------- */

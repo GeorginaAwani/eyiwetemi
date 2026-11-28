@@ -25,7 +25,6 @@ export default function Opening({ work, quote }: Props) {
         if (!quote.q) {
             window.setTimeout(() => q.current?.focus(), prefersReducedMotion() ? 0 : 400);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {

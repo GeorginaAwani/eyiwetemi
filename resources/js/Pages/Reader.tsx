@@ -758,7 +758,6 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
             saveToAccount(st);
         }
         firstSettings.current = false;
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [st]);
     useEffect(() => duckAmbient(listening), [listening]);
     useEffect(() => () => playAmbient('off', false), []);
@@ -770,7 +769,6 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
         window.addEventListener('pointerdown', start, { once: true });
 
         return () => window.removeEventListener('pointerdown', start);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     /* progress, the bar on scroll-up, and where you are in the text: one pass per frame, written straight to the DOM so scrolling never re-renders the page */
@@ -918,7 +916,6 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
             };
         }
         measure();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [url]);
 
     /* Esc closes panels */

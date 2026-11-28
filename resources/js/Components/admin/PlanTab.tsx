@@ -97,7 +97,6 @@ function NotesField({ html, placeholder, big = false, label, labelledBy, onSave 
         if (el.current) {
             el.current.innerHTML = html;
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     const save = () => {
         window.clearTimeout(timer.current);
@@ -826,7 +825,6 @@ function RelLabel({ initial, onSave }: { initial: string; onSave: (v: string) =>
         if (el.current) {
             el.current.textContent = initial;
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
@@ -1070,7 +1068,6 @@ function PointText({ initial, onSave, autoFocus }: { initial: string; onSave: (v
                 el.current.focus();
             }
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
