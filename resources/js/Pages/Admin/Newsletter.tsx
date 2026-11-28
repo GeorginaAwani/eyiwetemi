@@ -7,6 +7,7 @@ import { atFmt, bye, DAY, dDay, dShort, grow, inA, MONTH, pd, phone, settle, shr
 import AdminLayout from '../../Layouts/AdminLayout';
 import { json } from '../../lib/http';
 import { prefersReducedMotion as RM } from '../../lib/motion';
+import { plural } from '../../lib/text';
 
 /* ------------------------------------------------------------------ data */
 type Kind = 'novels' | 'stories' | 'poems' | 'essays' | 'notes';
@@ -496,7 +497,7 @@ export default function Newsletter(props: Props) {
                                 <button className="nt-fold" type="button" data-fold={k} aria-expanded="false" key={k} onClick={() => unfold(k)}>
                                     <span className="m">{MONTH[Number(k.slice(5)) - 1]}</span>
                                     <span className="n">
-                                        {countSends(byMonth.get(k)!)} {countSends(byMonth.get(k)!) === 1 ? 'send' : 'sends'}
+                                        {plural(countSends(byMonth.get(k)!), 'send')}
                                     </span>
                                     {I.chev18}
                                 </button>
@@ -516,7 +517,7 @@ export default function Newsletter(props: Props) {
                                 <button className="nt-fold y" type="button" data-fold={y} aria-expanded="false" key={y} onClick={() => unfold(y)}>
                                     <span className="m">{y}</span>
                                     <span className="n">
-                                        {n} {n === 1 ? 'send' : 'sends'}
+                                        {plural(n, 'send')}
                                     </span>
                                     {I.chev18}
                                 </button>

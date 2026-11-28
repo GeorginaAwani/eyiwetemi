@@ -7,6 +7,7 @@ import { inertWhen } from '@/lib/dom';
 import { fieldErrors, json } from '@/lib/http';
 import { forgetReading } from '@/Components/site/Offline';
 import { currentTheme, prefersReducedMotion, setThemeFrom, subscribeTheme, THEMES, Theme } from '@/lib/motion';
+import { plural } from '@/lib/text';
 
 type Account = {
     name: string;
@@ -341,7 +342,7 @@ function DeleteCard({ open, onClose, username, comments }: { open: boolean; onCl
                 </button>
                 <div className="au-st">
                     <h2 id="delT">Delete your account?</h2>
-                    <p>Your likes, follows and {comments === 1 ? '1 comment' : `${comments} comments`} are deleted. Replies from others stay, under “Comment deleted”.</p>
+                    <p>Your likes, follows and {plural(comments, 'comment')} are deleted. Replies from others stay, under “Comment deleted”.</p>
                     <div className="au-f">
                         <label className="au-l" htmlFor="delIn">
                             Type <b style={{ color: 'var(--ink)' }}>{username}</b> to confirm

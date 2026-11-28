@@ -9,6 +9,7 @@ import { KSelect, loading, Unfold } from '../Controls';
 import { Globe, Plus, Ring } from '../Icons';
 import { ChapterRow, StateFact, watDay, watTime, watWhen } from './chapters';
 import { ChaptersIcon, Clock15, Clock18, PlanIcon, SweepIcon, VersionsIcon } from './icons';
+import { plural } from '../../../lib/text';
 
 export type VersionRow = { id: number; label: string; at: string; words: number; added: number; cut: number };
 export type PublishState = { state: 'draft' | 'sch' | 'pub' | 'chg' | 'unpub'; scheduledAt: string | null; liveAt: string | null; audience: string; versions: VersionRow[] };
@@ -345,7 +346,7 @@ export function PublishControls({
                         <div className="w-chk">
                             <SweepIcon />
                             <span>
-                                {unswept} {unswept === 1 ? 'name' : 'names'} not swept
+                                {plural(unswept, 'name')} not swept
                             </span>
                             <button
                                 className="w-act"

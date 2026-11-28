@@ -23,6 +23,16 @@ class ImageStore
     private const QUALITY = 84;
 
     /**
+     * The validation rules for an uploaded picture: a JPG, PNG or WebP no bigger than the given size.
+     *
+     * @return list<string>
+     */
+    public static function uploadRules(int $maxKilobytes = 15360): array
+    {
+        return ['file', 'mimes:jpg,jpeg,png,webp', 'max:'.$maxKilobytes];
+    }
+
+    /**
      * @param  string  $field  the form field, for the error message
      */
     public static function store(UploadedFile $file, string $folder, int $maxSide, User $by, string $field): Media

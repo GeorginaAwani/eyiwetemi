@@ -107,7 +107,6 @@ export function settle(el: Element | null) {
     el.classList.add('settle');
 }
 export const phone = () => window.innerWidth <= 600;
-export const xsrf = (): string => decodeURIComponent(document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/)?.[1] ?? '');
 
 /** A label that changes: the old words lift away and the new ones settle in. */
 export function turn(el: Element | null, change: () => void) {

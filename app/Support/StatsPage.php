@@ -68,7 +68,7 @@ class StatsPage
     public static function props(string $range): array
     {
         $range = in_array($range, self::RANGES, true) ? $range : self::DEFAULT_RANGE;
-        $today = now(self::zone())->startOfDay();
+        $today = now(Reading::timezone())->startOfDay();
         $span = self::span($range, $today);
         $previous = $span['previous'];
         $fromDay = $span['from']->toDateString();
@@ -367,13 +367,13 @@ class StatsPage
 
         return array_map(function (string $key) use ($span, $currentMonth, $events): array {
             if ($span['monthly']) {
-                $month = Carbon::createFromFormat('Y-m-d', $key.'-01', self::zone())->startOfDay();
+                $month = Carbon::createFromFormat('Y-m-d', $key.'-01', Reading::timezone())->startOfDay();
                 $tip = $month->format('F Y').($key === $currentMonth ? ', so far' : '');
 
                 return ['lab' => $month->format('M'), 'tip' => $tip, 'ev' => null, 'y' => (int) $month->format('Y')];
             }
 
-            $day = Carbon::createFromFormat('Y-m-d', $key, self::zone())->startOfDay();
+            $day = Carbon::createFromFormat('Y-m-d', $key, Reading::timezone())->startOfDay();
 
             return ['lab' => $day->format('j M'), 'tip' => $day->format('D j M'), 'ev' => $events[$key] ?? null];
         }, $span['keys']);
@@ -408,7 +408,7 @@ class StatsPage
             $numbers = self::numbersOf($work);
 
             foreach ($dated as $item) {
-                $day = $item->published_at->copy()->setTimezone(self::zone())->toDateString();
+                $day = $item->published_at->copy()->setTimezone(Reading::timezone())->toDateString();
 
                 if (! isset($wanted[$day])) {
                     continue;
@@ -601,11 +601,6 @@ class StatsPage
     {
         $first = DailyStat::query()->min('day');
 
-        return $first === null ? null : Carbon::parse((string) $first, self::zone())->startOfDay();
-    }
-
-    private static function zone(): string
-    {
-        return (string) config('eyiwetemi.timezone');
+        return $first === null ? null : Carbon::parse((string) $first, Reading::timezone())->startOfDay();
     }
 }

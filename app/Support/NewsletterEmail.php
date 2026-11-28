@@ -41,7 +41,7 @@ class NewsletterEmail
         return [
             'dark' => $dark,
             'palette' => self::palette($dark),
-            'date' => $send->scheduled_for->copy()->setTimezone(self::zone())->format('l j F'),
+            'date' => $send->scheduled_for->copy()->setTimezone(Reading::timezone())->format('l j F'),
             'lines' => self::paragraphs($send->intro_lines),
             'photo' => self::photo(),
             'items' => $items->map(fn (array $item): array => self::sendItem($item))->all(),
@@ -206,10 +206,5 @@ class NewsletterEmail
     private static function fromNewsletter(string $path): string
     {
         return $path.(str_contains($path, '?') ? '&' : '?').'from=newsletter';
-    }
-
-    private static function zone(): string
-    {
-        return (string) config('eyiwetemi.timezone');
     }
 }

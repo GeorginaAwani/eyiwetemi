@@ -11,8 +11,9 @@ import ChaptersTab, { Contents } from '../../Components/admin/ChaptersTab';
 import PlanTab, { Plan } from '../../Components/admin/PlanTab';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { heading } from '../../lib/headings';
-import { json } from '../../lib/http';
+import { json, xsrf } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
+import { pluralWord } from '../../lib/text';
 
 type Tab = 'chapters' | 'plan' | 'settings';
 type Reviewer = { kind: 'user' | 'invite'; id: number; name: string; seed: string; state: 'on' | 'invited' | 'expired' };
@@ -82,8 +83,6 @@ const VIS: ['private' | 'reviewers' | 'public', string, string, string][] = [
     ['public', 'globe', 'Public', 'Everyone, published chapters only'],
 ];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-const xsrf = () => decodeURIComponent(document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/)?.[1] ?? '');
 
 /** The names of people losing access, as a sentence: "Adaeze, Ruth and Chioma". */
 const names = (list: Reviewer[]) => {
@@ -759,7 +758,7 @@ function WhoCanSee({
     const shown = asking || w.visibility;
     const single = w.kind === 'story' || w.kind === 'poem' || w.kind === 'essay';
     const unitWord = w.kind === 'collection' ? (({ poem: 'poem', essay: 'essay' } as Record<string, string>)[w.collectionKind] ?? 'story') : 'chapter';
-    const plural = (n: number) => (n === 1 ? unitWord : unitWord === 'story' ? 'stories' : unitWord + 's');
+    const plural = (n: number) => pluralWord(n, unitWord, unitWord === 'story' ? 'stories' : unitWord + 's');
 
     function publicText(): string {
         const { live, drafts, ever } = w.published;

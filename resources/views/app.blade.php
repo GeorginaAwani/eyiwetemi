@@ -21,8 +21,8 @@
 
         @isset($heroCover)
         @if ($heroCover['src'])
-        {{-- The hero cover is the first picture Home shows; its sizes must match the hero's sizes attribute (168 px). --}}
-        <link rel="preload" as="image" href="{{ $heroCover['src'] }}" fetchpriority="high"@if ($heroCover['srcset']) imagesrcset="{{ $heroCover['srcset'] }}" imagesizes="168px"@endif>
+        {{-- The hero cover is the first picture Home shows; its sizes must match the width the hero draws it at. --}}
+        <link rel="preload" as="image" href="{{ $heroCover['src'] }}" fetchpriority="high"@if ($heroCover['srcset']) imagesrcset="{{ $heroCover['srcset'] }}" imagesizes="{{ $heroCoverSizes ?? '168px' }}"@endif>
         @endif
         @endisset
 

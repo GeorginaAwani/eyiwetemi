@@ -8,6 +8,7 @@ import { Unfold } from '../Controls';
 import { BoxTick, Close, Plus, Ring } from '../Icons';
 import { FoldIcon, PinIcon, PovIcon } from './icons';
 import { Hit, hitsInJson, hitsInView, keepCase, replaceInJson, replaceInView, SweepName, termsOf } from './sweep';
+import { plural } from '../../../lib/text';
 
 type Page = { id: number; number: number; body: Record<string, unknown> | null };
 type Props = {
@@ -94,7 +95,7 @@ export default function SweepPanel({ view, slug, itemId, multi, novel, unit, nam
             <div className="w-ph">
                 <h2>Sweep</h2>
                 <span className="k-meta" id="swN">
-                    {scope !== 'names' && total ? `${total} ${total === 1 ? 'match' : 'matches'}` : ''}
+                    {scope !== 'names' && total ? plural(total, 'match', 'matches') : ''}
                 </span>
             </div>
             <nav className="k-wtabs w-st" role="tablist">

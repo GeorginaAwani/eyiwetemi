@@ -115,7 +115,7 @@ class SiteController extends Controller
     public function portrait(Request $request): JsonResponse
     {
         $request->validate(
-            ['image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240']],
+            ['image' => ['required', ...ImageStore::uploadRules(10240)]],
             ['image.mimes' => 'That isn’t a picture we can use. Try a JPG, PNG or WebP.', 'image.max' => 'That picture is too big. Try one under 10 MB.'],
         );
 

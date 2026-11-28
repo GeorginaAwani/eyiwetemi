@@ -10,6 +10,7 @@ import { loading, Unfold } from './Controls';
 import { ChapterRow, StateFact } from './editor/chapters';
 import { FoldIcon, GripIcon, Link15, PovIcon } from './editor/icons';
 import { BoxTick, CloudOff, Plus, Ring, Search } from './Icons';
+import { plural } from '../../lib/text';
 
 export type Contents = { rows: ChapterRow[]; opening: { q: string; by: string } | null; pool: { id: number; title: string; meta: string }[] };
 type Look = { slug: string; kind: string; collectionKind: string; headingStyle: string; partWord: string; partStyle: string; showPartNumbers: boolean };
@@ -222,7 +223,7 @@ export default function ChaptersTab({ work, contents }: { work: Look; contents: 
                 ) : (
                     <span />
                 )}
-                <span className="p">{r.pages ? `≈ ${r.pages} ${r.pages === 1 ? 'page' : 'pages'}` : 'Empty'}</span>
+                <span className="p">{r.pages ? `≈ ${plural(r.pages, 'page')}` : 'Empty'}</span>
                 <span className="s">
                     {r.ref ? (
                         <>
@@ -275,7 +276,7 @@ export default function ChaptersTab({ work, contents }: { work: Look; contents: 
         }
         const allPub = kids.length > 0 && kids.every((c) => c.state === 'pub');
         const closed = folds[r.id] ?? allPub;
-        const meta = kids.length ? `${kids.length} ${kids.length === 1 ? 'chapter' : 'chapters'}${allPub ? ' · all published' : ''}` : 'No chapters yet';
+        const meta = kids.length ? `${plural(kids.length, 'chapter')}${allPub ? ' · all published' : ''}` : 'No chapters yet';
         blocks.push(
             <div key={r.id} className={`wa-pt${closed ? ' fold' : ''}${moved.current === r.id ? ' moved' : ''}`} data-id={r.id} onKeyDown={(e) => keys(e, r.id)}>
                 <span className="g" data-grip tabIndex={-1} aria-label={`Move ${(work.partWord || 'part').toLowerCase()}`} onPointerDown={(e) => grab(e, r.id)}>
@@ -299,10 +300,10 @@ export default function ChaptersTab({ work, contents }: { work: Look; contents: 
 
     return (
         <div id="chap" className={`w-chap${coll ? ' w-coll' : ''}`}>
-            <KeepHere slug={work.slug} rows={rows} count={`${chapters.length} ${chapters.length === 1 ? unit : units}`} />
+            <KeepHere slug={work.slug} rows={rows} count={plural(chapters.length, unit, units)} />
             <div className="wa-ct">
                 <span className="k-meta">
-                    {chapters.length} {chapters.length === 1 ? unit : units}
+                    {plural(chapters.length, unit, units)}
                     {novel ? ` · ≈ ${pages.toLocaleString('en-GB')} pages` : ''}
                 </span>
                 <div className="acts">

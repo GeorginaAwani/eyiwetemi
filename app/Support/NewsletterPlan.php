@@ -133,7 +133,7 @@ class NewsletterPlan
     {
         $weekly = self::weekly();
         [$hour, $minute] = array_map(intval(...), explode(':', $weekly['time']));
-        $local = CarbonImmutable::instance($after)->setTimezone(self::zone());
+        $local = CarbonImmutable::instance($after)->setTimezone(Reading::timezone());
 
         $daysAhead = ($weekly['day'] - $local->dayOfWeek + 7) % 7;
         $slot = $local->startOfDay()->addDays($daysAhead)->setTime($hour, $minute);
@@ -269,10 +269,5 @@ class NewsletterPlan
         return $query
             ->where($column, '<=', $until)
             ->when($since !== null, fn (Builder $query) => $query->where($column, '>', $since));
-    }
-
-    private static function zone(): string
-    {
-        return (string) config('eyiwetemi.timezone');
     }
 }

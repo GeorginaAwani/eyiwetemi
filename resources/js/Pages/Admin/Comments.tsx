@@ -7,6 +7,7 @@ import AdminLayout from '../../Layouts/AdminLayout';
 import { beacon, json } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
 import { isOnline, noConnection, onConnection } from '../../lib/offline';
+import { plural } from '../../lib/text';
 
 type Reply = { id: number; who: string; seed: string; me: boolean; at: string; text: string; wait?: boolean };
 type RComment = { id: number; who: string; seed: string; at: string; text: string; likes: number; liked: boolean; hidden: boolean; new: boolean; replies: Reply[] };
@@ -740,7 +741,7 @@ export default function Comments(props: Props) {
             <>
                 {d.hits !== null && (
                     <p className="cm-hits">
-                        {d.hits} {d.hits === 1 ? 'comment' : 'comments'}
+                        {plural(d.hits, 'comment')}
                     </p>
                 )}
                 <div className="b-st">
@@ -779,7 +780,7 @@ export default function Comments(props: Props) {
                             Show more
                         </button>
                         <span className="k-meta">
-                            {d.groups.length} of {d.total} {d.total === 1 ? 'place' : 'places'}
+                            {d.groups.length} of {plural(d.total, 'place')}
                         </span>
                     </div>
                 )}
@@ -795,7 +796,7 @@ export default function Comments(props: Props) {
             <>
                 {d.hits !== null && (
                     <p className="cm-hits">
-                        {total} {total === 1 ? 'note' : 'notes'}
+                        {plural(total, 'note')}
                     </p>
                 )}
                 {d.open.length ? (

@@ -24,7 +24,7 @@ class WorkCoverController extends Controller
     public function store(Request $request, Work $work): JsonResponse
     {
         $request->validate(
-            ['cover' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:15360']],
+            ['cover' => ['required', ...ImageStore::uploadRules()]],
             ['cover.mimes' => 'That isn’t a picture we can use. Try a JPG, PNG or WebP.', 'cover.max' => 'That picture is too big. Try one under 15 MB.'],
         );
 

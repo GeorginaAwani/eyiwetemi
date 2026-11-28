@@ -1,7 +1,7 @@
 import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { KSelect } from '../Controls';
-import { inA, phone, turn, xsrf } from '../notes/lines';
-import { json } from '../../../lib/http';
+import { inA, phone, turn } from '../notes/lines';
+import { json, xsrf } from '../../../lib/http';
 import type { SiteCtx } from '../../../Pages/Admin/Site';
 import { Cov, Field, I, SavedMark, SaveMark, Work } from './kit';
 

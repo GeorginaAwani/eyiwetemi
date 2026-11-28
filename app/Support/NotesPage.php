@@ -44,7 +44,7 @@ class NotesPage
 
         if ($notes->count() === self::PAGE) {
             $last = $notes->last();
-            $monthStart = $last->published_at->copy()->setTimezone($this->zone())->startOfMonth();
+            $monthStart = $last->published_at->copy()->setTimezone(Reading::timezone())->startOfMonth();
             $notes = $notes->concat($this->olderThan($last)->where('published_at', '>=', $monthStart)->get());
         }
 
@@ -96,9 +96,9 @@ class NotesPage
         $liked = ReaderMarks::liked('note', $notes->pluck('id'));
 
         return $notes
-            ->groupBy(fn (Note $note): string => $note->published_at->copy()->setTimezone($this->zone())->format('Y-m'))
+            ->groupBy(fn (Note $note): string => $note->published_at->copy()->setTimezone(Reading::timezone())->format('Y-m'))
             ->map(function (Collection $group, string $key) use ($liked): array {
-                $first = $group->first()->published_at->copy()->setTimezone($this->zone());
+                $first = $group->first()->published_at->copy()->setTimezone(Reading::timezone());
 
                 return [
                     'key' => $key,
@@ -128,10 +128,5 @@ class NotesPage
             'likes' => $note->likes_count,
             'liked' => $liked->contains($note->id),
         ];
-    }
-
-    private function zone(): string
-    {
-        return (string) config('eyiwetemi.timezone');
     }
 }

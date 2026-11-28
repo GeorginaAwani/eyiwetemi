@@ -244,6 +244,14 @@ class HomePageTest extends TestCase
         );
     }
 
+    public function test_a_wide_hero_cover_cropped_to_the_hero_box_is_preloaded_at_its_drawn_width(): void
+    {
+        $media = Media::factory()->create(['path' => 'covers/gate.webp', 'width' => 960, 'height' => 640, 'variant_widths' => [120, 240, 480]]);
+        $this->novel('The Ember Gate', [1], ['cover_media_id' => $media->id]);
+
+        $this->get('/')->assertOk()->assertSee('imagesizes="378px"', false);
+    }
+
     public function test_the_hero_cover_without_copies_is_preloaded_as_the_original_alone(): void
     {
         $media = Media::factory()->create(['path' => 'covers/gate.webp', 'width' => 1200, 'height' => 1800, 'variant_widths' => null]);

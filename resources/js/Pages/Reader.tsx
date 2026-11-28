@@ -13,6 +13,7 @@ import { json } from '@/lib/http';
 import { useReadCount } from '@/lib/count';
 import { CloudOff, useOfflineReading } from '@/Components/site/Offline';
 import { isOnline, onConnection } from '@/lib/offline';
+import { pluralWord } from '@/lib/text';
 
 type Block =
     | { type: 'p'; id: string | null; runs: Run[] }
@@ -614,7 +615,7 @@ function Comments({ itemId, thread, setThread, why, online }: { itemId: number; 
                                 <button type="button" className="more mrep" onClick={() => setOpenReplies((o) => ({ ...o, [top.id]: true }))}>
                                     <i />
                                     <span>
-                                        Show {more} more {more === 1 ? 'reply' : 'replies'}
+                                        Show {more} more {pluralWord(more, 'reply', 'replies')}
                                     </span>
                                 </button>
                             )}
@@ -682,7 +683,7 @@ function Comments({ itemId, thread, setThread, why, online }: { itemId: number; 
                 <button type="button" className="more mcom" onClick={() => setShown((s) => s + 5)}>
                     <i />
                     <span>
-                        Show {left} more {left === 1 ? 'comment' : 'comments'}
+                        Show {left} more {pluralWord(left, 'comment')}
                     </span>
                 </button>
             )}
