@@ -55,15 +55,23 @@ class AppServiceProvider extends ServiceProvider
 
         /* a chapter or piece changes the Library and the feeds only when what they show changes: a draft's autosave doesn't */
         WorkItem::saved(function (WorkItem $item): void {
-            if ($item->wasChanged(SiteCache::ITEM_FIELDS)) {
+            if ($item->wasRecentlyCreated || $item->wasChanged(SiteCache::ITEM_FIELDS)) {
                 SiteCache::forget();
             }
         });
         WorkItem::deleted(fn () => SiteCache::forget());
 
+        /* a note changes the feeds only when its published state or text changes */
+        Note::saved(function (Note $note): void {
+            if ($note->wasRecentlyCreated || $note->wasChanged(SiteCache::NOTE_FIELDS)) {
+                SiteCache::forget();
+            }
+        });
+        Note::deleted(fn () => SiteCache::forget());
+
         /* her photo is the About page's live portrait, so only a change to what readers see forgets it, not a draft's autosave */
         SitePage::saved(function (SitePage $page): void {
-            if ($page->wasChanged('live')) {
+            if ($page->wasRecentlyCreated || $page->wasChanged('live')) {
                 SiteCache::forget();
             }
         });
