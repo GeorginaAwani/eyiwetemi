@@ -38,6 +38,7 @@ import { prefersReducedMotion } from '../../lib/motion';
 import { deviceKind, localDraft, noConnection, sendWaitingDrafts, useOnline, writingItem } from '../../lib/offline';
 import { tone } from '../../lib/tone';
 import { plural, pluralWord } from '../../lib/text';
+import { useDismiss } from '../../lib/useDismiss';
 
 type Work = {
     slug: string;
@@ -1296,6 +1297,8 @@ function SoundtrackField({ initial, url, setSave }: { initial: Soundtrack; url: 
     const input = useRef<HTMLInputElement>(null);
     const button = useRef<HTMLButtonElement>(null);
 
+    useDismiss([pop, button], () => setOpen(false), { escape: false, outside: 'click', when: open });
+
     useEffect(() => {
         if (!open) {
             return;
@@ -1303,13 +1306,8 @@ function SoundtrackField({ initial, url, setSave }: { initial: Soundtrack; url: 
         setValue(track?.url ?? '');
         setBad('');
         const t = window.setTimeout(() => input.current?.focus(), prefersReducedMotion() ? 0 : 120);
-        const outside = () => setOpen(false);
-        document.addEventListener('click', outside);
 
-        return () => {
-            window.clearTimeout(t);
-            document.removeEventListener('click', outside);
-        };
+        return () => window.clearTimeout(t);
     }, [open]);
 
     async function store(link: string) {
@@ -1422,15 +1420,7 @@ function PlusMenu({ view, kind, onImage, run }: { view: EditorView | null; kind:
     if (top !== null) {
         last.current = top;
     }
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-        const close = (e: MouseEvent) => !(e.target as HTMLElement).closest('#plm,#plus') && setOpen(false);
-        document.addEventListener('mousedown', close);
-
-        return () => document.removeEventListener('mousedown', close);
-    }, [open]);
+    useDismiss([], () => setOpen(false), { escape: false, ignore: '#plm,#plus', when: open });
     const items: [string, JSX.Element, string, () => void][] = [
         ['quote', <QuoteIcon />, 'Quote', () => run(toggleQuote(kind) as never)],
         ...(kind !== 'poem' ? [['brk', <BreakIcon />, 'Scene break', () => run(sceneBreak(true) as never)] as [string, JSX.Element, string, () => void]] : []),

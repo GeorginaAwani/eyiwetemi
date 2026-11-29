@@ -9,6 +9,7 @@ import { fieldErrors, json } from '@/lib/http';
 import { forgetReading } from '@/Components/site/Offline';
 import { currentTheme, prefersReducedMotion, setThemeFrom, subscribeTheme, THEMES, Theme } from '@/lib/motion';
 import { plural } from '@/lib/text';
+import { useDismiss } from '@/lib/useDismiss';
 
 type Account = {
     name: string;
@@ -292,6 +293,8 @@ function DeleteCard({ open, onClose, username, comments }: { open: boolean; onCl
     const card = useRef<HTMLDivElement>(null);
     const last = useRef<HTMLElement | null>(null);
 
+    useDismiss([], () => onClose(), { outside: false, when: open });
+
     useEffect(() => {
         if (!open) {
             return;
@@ -300,16 +303,9 @@ function DeleteCard({ open, onClose, username, comments }: { open: boolean; onCl
         setTyped('');
         setHelp(null);
         const t = window.setTimeout(() => card.current?.querySelector('input')?.focus({ preventScroll: true }), prefersReducedMotion() ? 0 : 220);
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                onClose();
-            }
-        };
-        document.addEventListener('keydown', onKey);
 
         return () => {
             window.clearTimeout(t);
-            document.removeEventListener('keydown', onKey);
             last.current?.focus({ preventScroll: true });
         };
     }, [open, onClose]);
