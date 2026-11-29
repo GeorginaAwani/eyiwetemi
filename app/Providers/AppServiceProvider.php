@@ -47,11 +47,19 @@ class AppServiceProvider extends ServiceProvider
         /* the reading site's page shell carries the link preview: the work's own, or the site's */
         View::composer('app', fn (ViewInstance $view) => $view->with('shareMeta', ShareMeta::for(request())));
 
-        /* the site's shared pieces (settings, the notice, the Library's counts, her photo) are kept until one of these is saved or deleted */
-        foreach ([SiteSetting::class, Notice::class, Work::class, Media::class] as $model) {
+        /* the site's shared pieces (settings, the notice, the Library's counts, her photo, the catalogue) are kept until one of these is saved or deleted */
+        foreach ([SiteSetting::class, Notice::class, Work::class, Series::class, Media::class] as $model) {
             $model::saved(fn () => SiteCache::forget());
             $model::deleted(fn () => SiteCache::forget());
         }
+
+        /* a chapter or piece changes the Library and the feeds only when what they show changes: a draft's autosave doesn't */
+        WorkItem::saved(function (WorkItem $item): void {
+            if ($item->wasChanged(SiteCache::ITEM_FIELDS)) {
+                SiteCache::forget();
+            }
+        });
+        WorkItem::deleted(fn () => SiteCache::forget());
 
         /* her photo is the About page's live portrait, so only a change to what readers see forgets it, not a draft's autosave */
         SitePage::saved(function (SitePage $page): void {

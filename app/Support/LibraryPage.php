@@ -23,18 +23,21 @@ class LibraryPage
     /** @var Collection<int, Work> */
     private Collection $works;
 
-    /** @var array<int, array<string, mixed>|null>|null First chapter or piece text by work id, loaded once. */
-    private ?array $bodies = null;
+    /** @var array<int, array<string, mixed>|null> Text of each story, poem and essay piece by item id, from the catalogue. */
+    private array $bodies;
 
     /** @var Collection<int, int>|null Ids of the works the signed-in reader follows, loaded once. */
     private ?Collection $followed = null;
 
     public function __construct()
     {
-        $this->works = WorkPresenter::query()->get()
+        $catalogue = SiteCache::catalogue();
+
+        $this->works = $catalogue['works']
             ->sortByDesc(fn (Work $work): int => WorkPresenter::updatedAt($work)?->getTimestamp() ?? 0)
             ->sortBy(fn (Work $work): int => $work->status === WorkStatus::ComingSoon ? 1 : 0)
             ->values();
+        $this->bodies = $catalogue['bodies'];
     }
 
     /**
@@ -293,9 +296,9 @@ class LibraryPage
      */
     private function firstBody(Work $work): ?array
     {
-        $this->bodies ??= WorkPresenter::firstBodies($this->works);
+        $first = WorkPresenter::numbered($work)->first();
 
-        return $this->bodies[$work->id] ?? null;
+        return $first ? ($this->bodies[$first['item']->id] ?? null) : null;
     }
 
     private function kindWord(Work $work): string

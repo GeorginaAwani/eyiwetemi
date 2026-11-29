@@ -6,6 +6,8 @@ use App\Enums\SitePageKey;
 use App\Models\Media;
 use App\Models\SitePage;
 use App\Models\SiteSetting;
+use App\Models\Work;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -17,7 +19,10 @@ use Illuminate\Support\Facades\DB;
  * The minute is for what changes by the clock alone: a notice that starts or ends with nothing written. A notice
  * can therefore show or linger up to a minute past its time; the counts and settings only change by writes.
  *
- * The author's photo is kept the same way: it is forgotten when the About page's live copy or a picture changes.
+ * The author's photo is kept the same way: it is forgotten when the About page's live copy or a picture changes. The
+ * Library's catalogue (its works, chapters and first texts) is forgotten when a work, a series, a picture, a chapter's
+ * published state or text, or the About page changes. A chapter reordered by a bulk update (no model event) forgets
+ * it where the reorder happens; anything else written without an event is picked up within the minute.
  *
  * @phpstan-type Pieces array{settings: array<string, mixed>, notice: array<string, mixed>|null, counts: array{all: int, novel: int, story: int, poem: int, essay: int}}
  */
@@ -31,6 +36,15 @@ class SiteCache
 
     /** The cache key her photo for her own comments is kept under. */
     public const AUTHOR_PHOTO_KEY = 'site.author-photo';
+
+    /** The cache key the Library's catalogue is kept under. */
+    public const CATALOGUE_KEY = 'site.library-catalogue';
+
+    /**
+     * The fields of a chapter or piece that the Library and the feeds show. A save that changes none of them (a draft's
+     * autosave, say) leaves the kept copies as they are.
+     */
+    public const ITEM_FIELDS = ['work_id', 'type', 'position', 'piece_work_id', 'title', 'description', 'status', 'published_at', 'live_words', 'live_body', 'live_text'];
 
     /** The settings the pieces hold: contact and footer, links, and the share previews. */
     public const SETTINGS = ['contact', 'footer', 'links', 'sharing'];
@@ -63,6 +77,17 @@ class SiteCache
         return Cache::memo()->remember(self::AUTHOR_PHOTO_KEY, self::TTL, fn (): array => ['src' => self::readAuthorPhoto()])['src'];
     }
 
+    /**
+     * The Library's catalogue: the listed works with their chapters and pieces, and the texts of the stories, poems and
+     * essays. See LibraryCatalogue for what it holds and what stays out.
+     *
+     * @return array{works: Collection<int, Work>, bodies: array<int, array<string, mixed>|null>}
+     */
+    public static function catalogue(): array
+    {
+        return Cache::memo()->remember(self::CATALOGUE_KEY, self::TTL, fn (): array => LibraryCatalogue::compute());
+    }
+
     private static function readAuthorPhoto(): ?string
     {
         $id = SitePage::query()->firstWhere('key', SitePageKey::About)?->live['image'] ?? null;
@@ -85,5 +110,6 @@ class SiteCache
     {
         Cache::memo()->forget(self::KEY);
         Cache::memo()->forget(self::AUTHOR_PHOTO_KEY);
+        Cache::memo()->forget(self::CATALOGUE_KEY);
     }
 }

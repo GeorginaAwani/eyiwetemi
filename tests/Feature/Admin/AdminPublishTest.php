@@ -15,6 +15,7 @@ use App\Support\WorksAdmin;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class AdminPublishTest extends TestCase
@@ -439,6 +440,19 @@ class AdminPublishTest extends TestCase
         $this->assertSame(1, $c->fresh()->position);
         $this->assertSame(2, $a->fresh()->position);
         $this->assertSame(3, $b->fresh()->position);
+    }
+
+    public function test_a_reorder_shows_in_the_library_at_once(): void
+    {
+        $work = Work::factory()->novel()->public()->published()->create(['title' => 'Paper Boats']);
+        $first = WorkItem::factory()->chapter()->published()->for($work)->create(['position' => 1, 'title' => 'First', 'published_at' => now()->subDays(5)]);
+        $second = WorkItem::factory()->chapter()->published()->for($work)->create(['position' => 2, 'title' => 'Second', 'published_at' => now()->subDays(4)]);
+        $this->get('/library?tab=novel')->assertInertia(fn (Assert $page) => $page->where('panels.novel.lead.chapters.0.label', 'Chapter 2 · Second'));
+
+        $this->asAdmin()->patchJson($this->adminUrl('/works/'.$work->slug.'/items/order'), ['ids' => [$second->id, $first->id]])->assertOk();
+
+        /* the admin request moved this client to the admin host, so the reading site is asked for by its own address */
+        $this->get(config('app.url').'/library?tab=novel')->assertInertia(fn (Assert $page) => $page->where('panels.novel.lead.chapters.0.label', 'Chapter 2 · First'));
     }
 
     public function test_a_reorder_list_missing_an_id_is_refused_and_changes_nothing(): void
