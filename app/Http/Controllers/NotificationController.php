@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\OlderNotificationsRequest;
 use App\Support\NotificationFeed;
 use App\Support\ProfilePage;
 use Illuminate\Http\JsonResponse;
@@ -27,10 +28,8 @@ class NotificationController extends Controller
         ]);
     }
 
-    public function older(Request $request): JsonResponse
+    public function older(OlderNotificationsRequest $request): JsonResponse
     {
-        $request->validate(['before' => ['required', 'uuid']]);
-
         return response()->json((new NotificationFeed($request->user()))->page($request->string('before')->toString()));
     }
 
