@@ -9,6 +9,7 @@ use App\Enums\Visibility;
 use App\Enums\WorkItemType;
 use App\Enums\WorkKind;
 use App\Enums\WorkStatus;
+use App\Http\Controllers\Admin\Plan\ResearchController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CheckWorkTitleRequest;
 use App\Http\Requests\Admin\StoreWorkRequest;
@@ -226,7 +227,7 @@ class WorkController extends Controller
             /* the plan's uploaded pictures and PDFs go with the work too */
             $research = Media::query()
                 ->whereIn('id', ResearchItem::query()->where('work_id', $work->id)->whereNotNull('media_id')->pluck('media_id'))
-                ->where('path', 'like', PlanController::RESEARCH_FOLDER.'/%')
+                ->where('path', 'like', ResearchController::RESEARCH_FOLDER.'/%')
                 ->get();
             SlugHistory::query()->where('sluggable_type', $work->getMorphClass())->where('sluggable_id', $work->id)->delete();
             $work->delete();

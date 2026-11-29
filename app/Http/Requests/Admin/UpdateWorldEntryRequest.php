@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Http\Controllers\Admin\PlanController;
+use App\Http\Controllers\Admin\Plan\PlanEditController;
 use App\Models\Work;
 use App\Models\WorldEntry;
 use Illuminate\Foundation\Http\FormRequest;
@@ -38,7 +38,7 @@ class UpdateWorldEntryRequest extends FormRequest
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'typedAs' => ['sometimes', 'nullable', 'string', 'max:120'],
             'description' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'notes' => ['sometimes', 'nullable', 'string', 'max:'.PlanController::MAX_HTML],
+            'notes' => ['sometimes', 'nullable', 'string', 'max:'.PlanEditController::MAX_HTML],
             'group' => ['sometimes', 'required', 'integer', Rule::exists('world_groups', 'id')->where('work_id', $work->id)],
         ];
     }

@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Http\Controllers\Admin\PlanController;
+use App\Http\Controllers\Admin\Plan\PlanEditController;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -21,7 +21,7 @@ class UpdatePlanNotesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'html' => ['present', 'nullable', 'string', 'max:'.PlanController::MAX_HTML],
+            'html' => ['present', 'nullable', 'string', 'max:'.PlanEditController::MAX_HTML],
         ];
     }
 }
