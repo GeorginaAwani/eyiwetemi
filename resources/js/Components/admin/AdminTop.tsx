@@ -2,7 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { currentTheme, setThemeFrom, subscribeTheme, THEMES } from '../../lib/motion';
 import { useDismiss } from '../../lib/useDismiss';
-import { External, ThemeIcon, Tick } from './Icons';
+import { External, ThemeIconAdmin, Tick } from './Icons';
 
 export const ADMIN_THEME_KEY = 'eyiAdmTheme';
 
@@ -61,7 +61,7 @@ export function ThemeMenu() {
                     setOpen(!open);
                 }}
             >
-                <ThemeIcon />
+                <ThemeIconAdmin />
             </button>
             <div ref={menu} className={`ad-menu${open ? ' open' : ''}`} id="tMenu" role="menu" onKeyDown={arrows}>
                 {THEMES.map((t) => (
@@ -89,7 +89,7 @@ export function ThemeMenu() {
 
 /** The wordmark and "Admin": both lead back to the reading site. */
 export function Brand() {
-    const { siteUrl } = usePage().props as unknown as { siteUrl: string };
+    const { siteUrl } = usePage().props;
 
     return (
         <div className="ad-brand">
@@ -106,7 +106,7 @@ export function Brand() {
 
 /** View site ↗ */
 export function ViewSite() {
-    const { siteUrl } = usePage().props as unknown as { siteUrl: string };
+    const { siteUrl } = usePage().props;
 
     return (
         <a className="ad-site" href={siteUrl} aria-label="View site">

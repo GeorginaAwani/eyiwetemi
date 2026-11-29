@@ -1,8 +1,10 @@
 import { CSSProperties, Fragment, ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { KSelect, wait } from '../../Components/admin/Controls';
-import Cover, { CoverData } from '../../Components/admin/Cover';
-import { Ring } from '../../Components/admin/Icons';
+import Cover from '../../Components/admin/Cover';
+import { CoverData } from '../../types/works';
+import { WorkSummary } from '../../types/admin';
+import { Ring, Clock, Pause, Play, Minus, Plus, Close, Chevron, Send, Bounce, Stop, Saved, EyeWide, Sheet, Search, Undo, Screen, Mobile, Sun, Moon, DotSmall } from '../../Components/admin/Icons';
 import { atFmt, bye, DAY, dDay, dShort, grow, inA, MONTH, pd, phone, settle, shrink, tFmt, TIMES, turn, ymd } from '../../Components/admin/notes/lines';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { json } from '../../lib/http';
@@ -15,7 +17,6 @@ type Kind = 'novels' | 'stories' | 'poems' | 'essays' | 'notes';
 type Item = { key: string; kind: Kind; title: string; where: string; text: string; when: string; scheduled: boolean; cover: CoverData | null; out: boolean };
 type Next = { id: number; at: string; moved: boolean; held: boolean; after: string; lines: string; readers: number; items: Item[] };
 type Sent = { id: number; day: string; status: 'sent' | 'held' | 'skipped'; what: string; sent: number; bounced: number; stopped: number };
-type WorkRow = { slug: string; title: string; kind: string; cover: CoverData };
 type Subs = { total: number; newThisWeek: number; stoppedThisWeek: number; growth: number[]; kinds: Record<Kind, number>; unconfirmed: number };
 type SubRow = { id: number; email: string; kinds: string; joined: string };
 type Props = {
@@ -25,8 +26,8 @@ type Props = {
     next: Next;
     sent: Sent[];
     subscribers: Subs;
-    welcome: { lines: string; works: WorkRow[] };
-    works: WorkRow[];
+    welcome: { lines: string; works: WorkSummary[] };
+    works: WorkSummary[];
 };
 
 const KINDS: [Kind, string][] = [
@@ -40,123 +41,37 @@ const KIND = Object.fromEntries(KINDS) as Record<Kind, string>;
 const DAYL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const WORK_KIND: Record<string, string> = { novel: 'Novel', story: 'Short story', poem: 'Poem', essay: 'Essay', collection: 'Collection' };
 
-/* ------------------------------------------------------------------ icons (the prototype's set) */
-const line = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
-const ic = (size: number, width: number, d: ReactNode) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" {...line} strokeWidth={width} aria-hidden="true">
-        {d}
-    </svg>
-);
-const P = {
-    clock: (
-        <>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-        </>
-    ),
-    pause: (
-        <>
-            <rect x="6.5" y="5" width="3.5" height="14" rx="1" />
-            <rect x="14" y="5" width="3.5" height="14" rx="1" />
-        </>
-    ),
-    play: <path d="M8 5.5v13l10.5-6.5z" />,
-    minus: <path d="M6 12h12" />,
-    plus: <path d="M12 5v14M5 12h14" />,
-    x: <path d="M6 6l12 12M18 6 6 18" />,
-    chev: <path d="m6 9 6 6 6-6" />,
-    send: <path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z" />,
-    bounce: (
-        <>
-            <path d="M4 8h11a5 5 0 0 1 0 10H9" />
-            <path d="M8 4 4 8l4 4" />
-        </>
-    ),
-    stop: (
-        <>
-            <circle cx="12" cy="12" r="8.5" />
-            <path d="M6 6l12 12" />
-        </>
-    ),
-    tick: <path d="m5 12.5 4.5 4.5L19 7" />,
-    eye: (
-        <>
-            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
-            <circle cx="12" cy="12" r="3" />
-        </>
-    ),
-    note: (
-        <>
-            <path d="M6 3h9l4 4v14H6z" />
-            <path d="M14 3v5h5" />
-        </>
-    ),
-    search: (
-        <>
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-        </>
-    ),
-    undo: (
-        <>
-            <path d="M9 7 4 12l5 5" />
-            <path d="M4 12h11a5 5 0 0 1 0 10h-2" />
-        </>
-    ),
-    screen: (
-        <>
-            <rect x="3" y="4.5" width="18" height="12" rx="1.8" />
-            <path d="M9 20h6M12 16.5V20" />
-        </>
-    ),
-    phone: (
-        <>
-            <rect x="7" y="3" width="10" height="18" rx="2.2" />
-            <path d="M11 18h2" />
-        </>
-    ),
-    sun: (
-        <>
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" />
-        </>
-    ),
-    moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
-};
+/* ------------------------------------------------------------------ icons (the admin's set, by name) */
 const I = {
-    clock14: ic(14, 1.8, P.clock),
-    clock15: ic(15, 1.8, P.clock),
-    clock17: ic(17, 1.8, P.clock),
-    pause14: ic(14, 1.8, P.pause),
-    pause15: ic(15, 1.8, P.pause),
-    pause16: ic(16, 1.8, P.pause),
-    play16: ic(16, 1.8, P.play),
-    minus16: ic(16, 1.8, P.minus),
-    plus16: ic(16, 2, P.plus),
-    x15: ic(15, 1.8, P.x),
-    x16: ic(16, 1.8, P.x),
-    x18: ic(18, 1.8, P.x),
-    chev16: ic(16, 1.8, P.chev),
-    chev18: ic(18, 1.8, P.chev),
-    send14: ic(14, 1.8, P.send),
-    send16: ic(16, 1.8, P.send),
-    bounce14: ic(14, 1.8, P.bounce),
-    stop14: ic(14, 1.8, P.stop),
-    tick15: ic(15, 2.4, P.tick),
-    tick16: ic(16, 2.2, P.tick),
-    eye17: ic(17, 1.8, P.eye),
-    note17: ic(17, 1.8, P.note),
-    search: ic(18, 1.8, P.search),
-    undo16: ic(16, 1.8, P.undo),
-    screen16: ic(16, 1.8, P.screen),
-    phone16: ic(16, 1.8, P.phone),
-    sun16: ic(16, 1.8, P.sun),
-    moon16: ic(16, 1.8, P.moon),
-    dot: (
-        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="3" fill="currentColor" />
-        </svg>
-    ),
+    clock14: <Clock size={14} aria join />,
+    clock15: <Clock size={15} aria join />,
+    clock17: <Clock size={17} aria join />,
+    pause14: <Pause size={14} />,
+    pause15: <Pause />,
+    pause16: <Pause size={16} />,
+    play16: <Play />,
+    minus16: <Minus />,
+    plus16: <Plus size={16} width={2} />,
+    x15: <Close size={15} />,
+    x16: <Close size={16} />,
+    x18: <Close size={18} />,
+    chev16: <Chevron size={16} />,
+    chev18: <Chevron />,
+    send14: <Send size={14} />,
+    send16: <Send />,
+    bounce14: <Bounce />,
+    stop14: <Stop />,
+    tick15: <Saved />,
+    tick16: <Saved size={16} width={2.2} />,
+    eye17: <EyeWide />,
+    note17: <Sheet size={17} />,
+    search: <Search />,
+    undo16: <Undo />,
+    screen16: <Screen />,
+    phone16: <Mobile />,
+    sun16: <Sun />,
+    moon16: <Moon />,
+    dot: <DotSmall />,
 };
 
 /** The subscribers over the last twelve months. */
@@ -1325,7 +1240,7 @@ function WhenPop({
 }
 
 /* ------------------------------------------------------------------ Add a work (to the welcome letter) */
-function AddWork({ cls, style, box, works, onPick }: { cls: string; style: CSSProperties; box: React.RefObject<HTMLDivElement>; works: WorkRow[]; onPick: (w: WorkRow) => void }) {
+function AddWork({ cls, style, box, works, onPick }: { cls: string; style: CSSProperties; box: React.RefObject<HTMLDivElement>; works: WorkSummary[]; onPick: (w: WorkSummary) => void }) {
     const [find, setFind] = useState('');
     const [act, setAct] = useState(0);
     const input = useRef<HTMLInputElement>(null);

@@ -4,6 +4,7 @@ import { bye, inA, turn } from '../notes/lines';
 import { json } from '../../../lib/http';
 import type { SiteCtx } from '../../../Pages/Admin/Site';
 import { dragSort, Field, flipFrom, I, moved, SavedMark, SaveMark } from './kit';
+import { SocialIcon } from '../../site/Icons';
 
 export type ContactData = {
     email: string;
@@ -11,59 +12,6 @@ export type ContactData = {
     links: { network: string; handle: string }[];
 };
 
-/* each site's mark (the public footer uses the same) */
-const MARKS: Record<string, React.ReactNode> = {
-    X: (
-        <>
-            <path d="M4.5 4h4.2L19.5 20h-4.2z" />
-            <path d="M19 4l-5.9 6.8M5 20l5.9-6.8" />
-        </>
-    ),
-    Instagram: (
-        <>
-            <rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4.8" />
-            <circle cx="12" cy="12" r="3.9" />
-            <circle cx="17.1" cy="6.9" r=".6" fill="currentColor" />
-        </>
-    ),
-    Goodreads: (
-        <>
-            <circle cx="11.5" cy="10" r="4.6" />
-            <path d="M16.1 4.5v9.8a5 5 0 0 1-9.4 2.4" />
-        </>
-    ),
-    TikTok: (
-        <>
-            <path d="M13.5 3.8v11a3.6 3.6 0 1 1-3.6-3.6" />
-            <path d="M13.5 3.8c.5 2.8 2.4 4.4 5.3 4.6" />
-        </>
-    ),
-    Threads: (
-        <>
-            <path d="M16.5 11.2c-.6-2.6-2.4-3.7-4.6-3.7-2.6 0-4.4 1.9-4.4 4.5s1.8 4.5 4.6 4.5c2.3 0 4-1.3 4-3.3 0-1.7-1.3-2.7-3.2-2.7-1.6 0-2.7.8-2.7 2 0 1 .8 1.7 2 1.7 1.8 0 2.8-1.6 2.7-4.3" />
-            <path d="M19.5 8.5C18.4 5.3 15.6 3.5 12 3.5 6.9 3.5 3.8 7 3.8 12s3.1 8.5 8.2 8.5c3.3 0 5.9-1.6 7-4.2" />
-        </>
-    ),
-    YouTube: (
-        <>
-            <rect x="2.8" y="5.5" width="18.4" height="13" rx="4" />
-            <path d="m10.2 9.3 4.6 2.7-4.6 2.7z" />
-        </>
-    ),
-    Facebook: <path d="M14.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H9v3h2.5V21" />,
-    Substack: <path d="M5.5 4.5h13M5.5 8h13M5.5 11.5h13v8.5l-6.5-3.6L5.5 20z" />,
-    Website: (
-        <>
-            <circle cx="12" cy="12" r="8.5" />
-            <path d="M3.5 12h17M12 3.5c2.4 2.5 3.4 5.3 3.4 8.5s-1 6-3.4 8.5c-2.4-2.5-3.4-5.3-3.4-8.5s1-6 3.4-8.5z" />
-        </>
-    ),
-};
-const mark = (n: string) => (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {MARKS[n]}
-    </svg>
-);
 const isWeb = (n: string) => n === 'Website' || n === 'Substack';
 
 /** Contact: her email and footer line, and her links elsewhere (drag to order), as the footer shows them. */
@@ -175,7 +123,7 @@ export default function ContactTab({ s, contact, networks, setContact }: { s: Si
                             >
                                 {I.grip15}
                             </button>
-                            <span className="sp-li">{mark(l.network)}</span>
+                            <span className="sp-li"><SocialIcon network={l.network} /></span>
                             <KSelect
                                 className="sp-ks sp-lsel"
                                 buttonClassName="k-sbtn sp-sel sm"
@@ -255,7 +203,7 @@ export default function ContactTab({ s, contact, networks, setContact }: { s: Si
                                         .filter((l) => l.handle)
                                         .map((l, i) => (
                                             <span className="ic nw-tip" tabIndex={0} data-tip={l.network} key={i}>
-                                                {mark(l.network)}
+                                                <SocialIcon network={l.network} />
                                             </span>
                                         ))}
                                 </span>

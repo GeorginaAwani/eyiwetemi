@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom';
 import { EditorState, Selection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { KSelect, wait } from '../../Components/admin/Controls';
-import { Ring } from '../../Components/admin/Icons';
+import { Ring, Heart, Photo, Bell, BellOff, LinkIcon, Trash, Check, CloudSlash, PenOutline, Clock, Globe, Book, Chevron, Close, Saved, Plus, Search, Lock, AlertDot, DotSmall } from '../../Components/admin/Icons';
 import { isEmptyDoc, Json, markActive, noteDoc, notePlugins, setLink, toggleBold, toggleItalic } from '../../Components/admin/notes/editor';
 import { ago, atFmt, bye, dDay, dShort, EASE, grow, inA, MONTH, pd, phone, settle, shrink, tFmt, TIMES, ymd } from '../../Components/admin/notes/lines';
 import AdminLayout from '../../Layouts/AdminLayout';
+import { WorkSummary } from '../../types/admin';
 import { beacon, json, xsrf } from '../../lib/http';
 import { prefersReducedMotion as RM } from '../../lib/motion';
 import { plural } from '../../lib/text';
@@ -29,127 +30,39 @@ type NoteRow = {
     likes: number;
     newLikes: number;
 };
-type WorkRow = { slug: string; title: string; kind: string; public: boolean; followers: number };
+type WorkRow = Pick<WorkSummary, 'slug' | 'title' | 'kind'> & { public: boolean; followers: number };
 type Props = { notes: NoteRow[]; works: WorkRow[]; open: number | null; w: string; now: string };
 
-/* ------------------------------------------------------------------ icons (the prototype's set) */
-const line = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
-const ic = (size: number, width: number, d: ReactNode) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" {...line} strokeWidth={width} aria-hidden="true">
-        {d}
-    </svg>
-);
-const D = {
-    heart: <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" />,
-    img: (
-        <>
-            <rect x="3.5" y="5" width="17" height="14" rx="2" />
-            <circle cx="9" cy="10" r="1.6" />
-            <path d="m4 17 5-5 4 4 2.5-2.5L20 17" />
-        </>
-    ),
-    bell: (
-        <>
-            <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
-            <path d="M10 20.5a2.2 2.2 0 0 0 4 0" />
-        </>
-    ),
-    belloff: (
-        <>
-            <path d="M3 3l18 18" />
-            <path d="M8.3 5.9A6 6 0 0 1 18 11v4.2M16.5 18H4.5L6 16v-5c0-.9.2-1.7.5-2.5" />
-            <path d="M10 20.5a2.2 2.2 0 0 0 4 0" />
-        </>
-    ),
-    link: (
-        <>
-            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
-            <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
-        </>
-    ),
-    trash: <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" />,
-    check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
-    cloud: (
-        <>
-            <path d="M3 3l18 18" />
-            <path d="M7 18h10.5a3.5 3.5 0 0 0 1.2-6.8A6 6 0 0 0 8.7 7.3M5.2 9.8A4.2 4.2 0 0 0 7 18" />
-        </>
-    ),
-    pen: <path d="M4 20h4L19 9l-4-4L4 16z" />,
-    clock: (
-        <>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-        </>
-    ),
-    globe: (
-        <>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" />
-        </>
-    ),
-    book: (
-        <>
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-        </>
-    ),
-    chev: <path d="m6 9 6 6 6-6" />,
-    x: <path d="M6 6l12 12M18 6 6 18" />,
-    tick: <path d="m5 12.5 4.5 4.5L19 7" />,
-    plus: <path d="M12 5v14M5 12h14" />,
-    search: (
-        <>
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-        </>
-    ),
-    lock: (
-        <>
-            <rect x="5" y="11" width="14" height="9" rx="2" />
-            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-        </>
-    ),
-    alert: (
-        <>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7.5v5.5M12 16.5v.01" />
-        </>
-    ),
-};
+/* ------------------------------------------------------------------ icons (the admin's set, by name) */
 const I = {
-    heart15: ic(15, 1.8, D.heart),
-    img18: ic(18, 1.8, D.img),
-    img20: ic(20, 1.8, D.img),
-    bell18: ic(18, 1.8, D.bell),
-    belloff18: ic(18, 1.8, D.belloff),
-    link18: ic(18, 1.8, D.link),
-    link20: ic(20, 1.8, D.link),
-    trash17: ic(17, 1.8, D.trash),
-    check17: ic(17, 1.8, D.check),
-    cloud15: ic(15, 1.8, D.cloud),
-    pen15: ic(15, 1.8, D.pen),
-    clock15: ic(15, 1.8, D.clock),
-    clock16: ic(16, 1.8, D.clock),
-    clock17: ic(17, 1.8, D.clock),
-    globe15: ic(15, 1.8, D.globe),
-    book17: ic(17, 1.8, D.book),
-    chev16: ic(16, 1.8, D.chev),
-    chev18: ic(18, 1.8, D.chev),
-    chev20: ic(20, 1.8, D.chev),
-    x16: ic(16, 1.8, D.x),
-    x17: ic(17, 1.8, D.x),
-    x18: ic(18, 1.8, D.x),
-    tick15: ic(15, 2.4, D.tick),
-    plus18: ic(18, 2, D.plus),
-    search: ic(18, 1.8, D.search),
-    lock14: ic(14, 1.8, D.lock),
-    alert15: ic(15, 2, D.alert),
-    dot: (
-        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="3" fill="currentColor" />
-        </svg>
-    ),
+    heart15: <Heart />,
+    img18: <Photo />,
+    img20: <Photo size={20} />,
+    bell18: <Bell />,
+    belloff18: <BellOff />,
+    link18: <LinkIcon />,
+    link20: <LinkIcon size={20} />,
+    trash17: <Trash />,
+    check17: <Check />,
+    cloud15: <CloudSlash />,
+    pen15: <PenOutline />,
+    clock15: <Clock size={15} aria join />,
+    clock16: <Clock size={16} aria join />,
+    clock17: <Clock size={17} aria join />,
+    globe15: <Globe size={15} width={1.8} />,
+    book17: <Book size={17} />,
+    chev16: <Chevron size={16} />,
+    chev18: <Chevron />,
+    chev20: <Chevron size={20} />,
+    x16: <Close size={16} />,
+    x17: <Close size={17} />,
+    x18: <Close size={18} />,
+    tick15: <Saved />,
+    plus18: <Plus size={18} width={2} />,
+    search: <Search />,
+    lock14: <Lock size={14} />,
+    alert15: <AlertDot />,
+    dot: <DotSmall />,
 };
 
 const offline = () => !navigator.onLine;
@@ -1265,6 +1178,20 @@ export default function Notes(props: Props) {
 }
 
 /* ------------------------------------------------------------------ one note, open */
+type NoteCardProps = {
+    note: NoteRow;
+    fresh: boolean;
+    followers: number;
+    wlab: ReactNode;
+    popFor: Pop['kind'] | null;
+    viewRef: React.MutableRefObject<EditorView | null>;
+    flushRef: React.MutableRefObject<() => Promise<void>>;
+    onSaved: (n: NoteRow) => void;
+    onAct: (a: string, btn: HTMLElement) => void;
+    onFocus: (on: boolean) => void;
+    onLink: () => boolean;
+};
+
 function NoteCard({
     note,
     fresh,
@@ -1277,19 +1204,7 @@ function NoteCard({
     onAct,
     onFocus,
     onLink,
-}: {
-    note: NoteRow;
-    fresh: boolean;
-    followers: number;
-    wlab: ReactNode;
-    popFor: Pop['kind'] | null;
-    viewRef: React.MutableRefObject<EditorView | null>;
-    flushRef: React.MutableRefObject<() => Promise<void>>;
-    onSaved: (n: NoteRow) => void;
-    onAct: (a: string, btn: HTMLElement) => void;
-    onFocus: (on: boolean) => void;
-    onLink: () => boolean;
-}) {
+}: NoteCardProps) {
     const host = useRef<HTMLDivElement>(null);
     const box = useRef<HTMLDivElement>(null);
     const [save, setSave] = useState<'saved' | 'saving' | 'device'>(() => (localStorage.getItem(KEEP + note.id) ? 'device' : 'saved'));
@@ -1495,6 +1410,16 @@ function NoteCard({
 }
 
 /* ------------------------------------------------------------------ About a work: a listbox with a find field */
+type AboutPopProps = {
+    cls: string;
+    style: CSSProperties;
+    box: React.RefObject<HTMLDivElement>;
+    note: NoteRow;
+    works: WorkRow[];
+    isPub: (s: string | null) => boolean;
+    onPick: (slug: string) => void;
+};
+
 function AboutPop({
     cls,
     style,
@@ -1503,15 +1428,7 @@ function AboutPop({
     works,
     isPub,
     onPick,
-}: {
-    cls: string;
-    style: CSSProperties;
-    box: React.RefObject<HTMLDivElement>;
-    note: NoteRow;
-    works: WorkRow[];
-    isPub: (s: string | null) => boolean;
-    onPick: (slug: string) => void;
-}) {
+}: AboutPopProps) {
     const opts: [string, string, string][] = [
         ['', 'No work', ''],
         ...(note.work && !isPub(note.work) ? [[note.work, works.find((w) => w.slug === note.work)?.title ?? '', 'Not public'] as [string, string, string]] : []),
@@ -1595,6 +1512,17 @@ function AboutPop({
 }
 
 /* ------------------------------------------------------------------ Schedule: a day and a time, WAT */
+type SchedulePopProps = {
+    cls: string;
+    style: CSSProperties;
+    box: React.RefObject<HTMLDivElement>;
+    note: NoteRow;
+    now: string;
+    onClose: () => void;
+    onDone: (n: NoteRow, folds: boolean) => void;
+    flush: () => Promise<void>;
+};
+
 function SchedulePop({
     cls,
     style,
@@ -1604,16 +1532,7 @@ function SchedulePop({
     onClose,
     onDone,
     flush,
-}: {
-    cls: string;
-    style: CSSProperties;
-    box: React.RefObject<HTMLDivElement>;
-    note: NoteRow;
-    now: string;
-    onClose: () => void;
-    onDone: (n: NoteRow, folds: boolean) => void;
-    flush: () => Promise<void>;
-}) {
+}: SchedulePopProps) {
     const today = now.slice(0, 10);
     const days = [...Array(30)].map((_, i) => {
         const x = pd(today);

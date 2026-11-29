@@ -128,7 +128,7 @@ export default function Site(props: Props) {
     const [notice, setNotice] = useState(props.notice);
     const [contact, setContact] = useState(props.contact);
     const [sharing, setSharing] = useState(props.sharing);
-    const siteUrl = (usePage().props as { siteUrl?: string }).siteUrl ?? 'https://eyiwetemi.com';
+    const siteUrl = usePage().props.siteUrl ?? 'https://eyiwetemi.com';
     const [toast, setToast] = useState<{
         msg: string;
         href?: string;

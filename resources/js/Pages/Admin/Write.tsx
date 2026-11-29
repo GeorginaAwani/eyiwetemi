@@ -5,7 +5,6 @@ import { EditorView } from 'prosemirror-view';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Brand, ThemeMenu, ViewSite } from '../../Components/admin/AdminTop';
 import { KSelect, Unfold } from '../../Components/admin/Controls';
-import { BreakIcon, FootnoteIcon, FullIcon, ImageIcon, KeyboardDown, LinkIcon, ListIcon, MusicIcon, QuoteIcon } from '../../Components/admin/editor/icons';
 import {
     addFootnote,
     asPoem,
@@ -31,7 +30,7 @@ import { hitsInView, markNames, SweepName, termsOf, wordRx } from '../../Compone
 import SweepPanel from '../../Components/admin/editor/SweepPanel';
 import { CommentsPanel, locate, MarkCard, marksPlugin, Note, NoteReply, setMarks } from '../../Components/admin/editor/marks';
 import type { Plan } from '../../Components/admin/PlanTab';
-import { Alert, BackSmall, Close, CloudOff, Laptop, Phone, Plus, Ring, Saved as Tick } from '../../Components/admin/Icons';
+import { Alert, BackSmall, Close, CloudOff, Laptop, Phone, Plus, Ring, Saved as Tick, LinkIcon, Quote, Footnote, List, Picture, Break, Full, Chevron, Music } from '../../Components/admin/Icons';
 import { heading } from '../../lib/headings';
 import { json, xsrf } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
@@ -151,7 +150,7 @@ export default function Write({ work, item: fromServer, draft, characters: chars
         noteHost.current.contentEditable = 'false';
     }
     const toggleNote = useRef<(id: number) => void>(() => undefined);
-    const me = (usePage().props as unknown as { auth: { user: { name: string } | null } }).auth.user;
+    const me = usePage().props.auth.user;
     const characters = plan ? plan.chars.map((c) => ({ id: c.id, name: c.name })) : chars0;
     const [quote, setQuote] = useState<Quote>(item.quote);
     const [tick, setTick] = useState(0);
@@ -783,7 +782,7 @@ export default function Write({ work, item: fromServer, draft, characters: chars
                     <SaveNote state={save} flash={flashed} id="sv" />
                     <ViewSite />
                     <button className="ad-ic fo" id="foB" type="button" aria-label="Full screen" aria-pressed={focus} onClick={() => setFocus(true)}>
-                        <FullIcon />
+                        <Full />
                     </button>
                     <ThemeMenu />
                     <PublishControls
@@ -885,7 +884,7 @@ export default function Write({ work, item: fromServer, draft, characters: chars
                                     <SoundtrackField initial={item.soundtrack} url={url} setSave={setSave} />
                                     {!quote && (
                                         <button className="wc-qb" type="button" id="qB" onClick={() => setQuote({ q: '', by: '' })}>
-                                            <QuoteIcon size={15} />
+                                            <Quote size={15} />
                                             <span>Quote</span>
                                         </button>
                                     )}
@@ -1011,24 +1010,24 @@ export default function Write({ work, item: fromServer, draft, characters: chars
                         <i className="w-g it">I</i>
                     </button>
                     <button type="button" aria-label="Quote" onClick={() => run(toggleQuote(kind))}>
-                        <QuoteIcon />
+                        <Quote />
                     </button>
                     <button type="button" aria-label="Footnote" onClick={() => run(addFootnote)}>
-                        <FootnoteIcon />
+                        <Footnote />
                     </button>
                     {kind === 'essay' && (
                         <>
                             <button type="button" aria-label="List" onClick={() => run(bulletList())}>
-                                <ListIcon />
+                                <List />
                             </button>
                             <button type="button" aria-label="Image" onClick={() => file.current?.click()}>
-                                <ImageIcon />
+                                <Picture />
                             </button>
                         </>
                     )}
                     {(kind === 'novel' || kind === 'story') && (
                         <button type="button" aria-label="Scene break" onClick={() => run(sceneBreak(false))}>
-                            <BreakIcon />
+                            <Break />
                         </button>
                     )}
                     <button
@@ -1053,14 +1052,14 @@ export default function Write({ work, item: fromServer, draft, characters: chars
                             getSelection()?.removeAllRanges();
                         }}
                     >
-                        <KeyboardDown />
+                        <Chevron size={20} />
                     </button>
                 </div>
             )}
             <div className="w-fx" id="fx">
                 <SaveNote state={save} flash={flashed} id="sv2" />
                 <button className="ad-ic" id="fxB" type="button" aria-label="Leave full screen" onClick={() => setFocus(false)}>
-                    <FullIcon />
+                    <Full />
                 </button>
             </div>
             {card && plan && plan.chars.find((c) => c.id === card.id) && (
@@ -1215,7 +1214,7 @@ function PartOpener({
             ) : (
                 <div className="q-row pt">
                     <button className="wc-qb" type="button" id="qB" onClick={() => setQuote({ q: '', by: '' })}>
-                        <QuoteIcon size={15} />
+                        <Quote size={15} />
                         <span>Quote</span>
                     </button>
                 </div>
@@ -1346,7 +1345,7 @@ function SoundtrackField({ initial, url, setSave }: { initial: Soundtrack; url: 
                     setOpen(!open);
                 }}
             >
-                <MusicIcon />
+                <Music />
                 <span className={`wc-ed${track ? '' : ' w-phx'}`} id="sndL">
                     {track?.label ?? 'Soundtrack'}
                 </span>
@@ -1422,10 +1421,10 @@ function PlusMenu({ view, kind, onImage, run }: { view: EditorView | null; kind:
     }
     useDismiss([], () => setOpen(false), { escape: false, ignore: '#plm,#plus', when: open });
     const items: [string, JSX.Element, string, () => void][] = [
-        ['quote', <QuoteIcon />, 'Quote', () => run(toggleQuote(kind) as never)],
-        ...(kind !== 'poem' ? [['brk', <BreakIcon />, 'Scene break', () => run(sceneBreak(true) as never)] as [string, JSX.Element, string, () => void]] : []),
-        ...(kind === 'essay' ? [['ul', <ListIcon />, 'List', () => run(bulletList() as never)] as [string, JSX.Element, string, () => void]] : []),
-        ...(kind === 'essay' || kind === 'story' ? [['img', <ImageIcon />, 'Image', onImage] as [string, JSX.Element, string, () => void]] : []),
+        ['quote', <Quote />, 'Quote', () => run(toggleQuote(kind) as never)],
+        ...(kind !== 'poem' ? [['brk', <Break />, 'Scene break', () => run(sceneBreak(true) as never)] as [string, JSX.Element, string, () => void]] : []),
+        ...(kind === 'essay' ? [['ul', <List />, 'List', () => run(bulletList() as never)] as [string, JSX.Element, string, () => void]] : []),
+        ...(kind === 'essay' || kind === 'story' ? [['img', <Picture />, 'Image', onImage] as [string, JSX.Element, string, () => void]] : []),
     ];
 
     return (
@@ -1530,7 +1529,7 @@ function SelectionBar({ view, kind, linking, setLinking, run }: { view: EditorVi
                         <LinkIcon />
                     </button>
                     <button type="button" aria-label="Quote" title="Quote" className={view && inQuote(view.state) ? 'act' : undefined} onClick={() => run(toggleQuote(kind) as never)}>
-                        <QuoteIcon />
+                        <Quote />
                     </button>
                     <button
                         type="button"
@@ -1541,7 +1540,7 @@ function SelectionBar({ view, kind, linking, setLinking, run }: { view: EditorVi
                             run(addFootnote as never);
                         }}
                     >
-                        <FootnoteIcon />
+                        <Footnote />
                     </button>
                 </>
             )}

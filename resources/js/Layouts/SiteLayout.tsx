@@ -42,7 +42,7 @@ export default function SiteLayout({
     const { url, props } = usePage();
     const signedIn = props.auth.user !== null;
     /* arriving with something to finish (back from Google, a reset link, a private page): the card opens by itself */
-    const arriving = Boolean((props as { signin?: unknown }).signin) && !signedIn;
+    const arriving = Boolean(props.signin) && !signedIn;
 
     /* once asked for, the card and search stay mounted; each new request is a new value they open on */
     const [signInAsked, setSignInAsked] = useState<SignInDetail | null>(null);

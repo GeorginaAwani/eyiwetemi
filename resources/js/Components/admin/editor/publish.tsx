@@ -7,9 +7,8 @@ import { json } from '../../../lib/http';
 import { prefersReducedMotion } from '../../../lib/motion';
 import { useDismiss } from '../../../lib/useDismiss';
 import { KSelect, loading, Unfold } from '../Controls';
-import { Globe, Plus, Ring } from '../Icons';
+import { Globe, Plus, Ring, Chapters, Versions, Clock, Sweep, Plan } from '../Icons';
 import { ChapterRow, StateFact, watDay, watTime, watWhen } from './chapters';
-import { ChaptersIcon, Clock15, Clock18, PlanIcon, SweepIcon, VersionsIcon } from './icons';
 import { plural } from '../../../lib/text';
 
 export type VersionRow = { id: number; label: string; at: string; words: number; added: number; cut: number };
@@ -282,7 +281,7 @@ export function PublishControls({
                     aria-label={s === 'sch' ? `Scheduled for ${schText} WAT` : 'Schedule'}
                     onClick={() => (!online ? (setOffFor('sch'), setKind(kind === 'off' && offFor === 'sch' ? '' : 'off')) : setKind(kind === 'sch' ? '' : 'sch'))}
                 >
-                    <Clock15 />
+                    <Clock size={15} aria join />
                     <span>{schText}</span>
                 </button>
             )}
@@ -337,7 +336,7 @@ export function PublishControls({
                             <h2>{s === 'chg' ? 'Update' : s === 'sch' ? 'Publish now' : 'Publish'}</h2>
                         </div>
                         <div className="w-chk">
-                            <SweepIcon />
+                            <Sweep />
                             <span>
                                 {plural(unswept, 'name')} not swept
                             </span>
@@ -412,7 +411,7 @@ export function PublishControls({
                                     }
                                 }}
                             >
-                                {s !== 'sch' && <Clock18 />}
+                                {s !== 'sch' && <Clock size={18} width={2} aria join />}
                                 <span>{s === 'sch' ? 'Save' : 'Schedule'}</span>
                                 <Ring />
                             </button>
@@ -542,11 +541,11 @@ export function BarPanels({
     }, [panel, pub.versions]);
 
     const buttons: [Panel, JSX.Element, string, number][] = [
-        ...(work.multi ? [['chap', <ChaptersIcon />, Units, 0] as [Panel, JSX.Element, string, number]] : []),
-        ...(planNode ? [['plan', <PlanIcon />, 'Plan', 0] as [Panel, JSX.Element, string, number]] : []),
+        ...(work.multi ? [['chap', <Chapters />, Units, 0] as [Panel, JSX.Element, string, number]] : []),
+        ...(planNode ? [['plan', <Plan />, 'Plan', 0] as [Panel, JSX.Element, string, number]] : []),
         ...(commentsNode ? [['com', PI.chat(19), 'Comments', commentsCount] as [Panel, JSX.Element, string, number]] : []),
-        ...(sweepNode ? [['sweep', <SweepIcon size={19} />, 'Sweep', sweepCount] as [Panel, JSX.Element, string, number]] : []),
-        ...(part ? [] : [['ver', <VersionsIcon />, 'Versions', 0] as [Panel, JSX.Element, string, number]]),
+        ...(sweepNode ? [['sweep', <Sweep size={19} />, 'Sweep', sweepCount] as [Panel, JSX.Element, string, number]] : []),
+        ...(part ? [] : [['ver', <Versions />, 'Versions', 0] as [Panel, JSX.Element, string, number]]),
     ];
 
     const newItem = (type: 'chapter' | 'part') => {

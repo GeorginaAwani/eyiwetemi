@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
-import Cover, { CoverData } from '../../Components/admin/Cover';
+import Cover from '../../Components/admin/Cover';
+import { CoverData } from '../../types/works';
 import { Broken, Dot, Heart, Pen, Pin, Plus } from '../../Components/admin/Icons';
 import { openNewWork } from '../../Components/admin/NewWork';
 import AdminLayout from '../../Layouts/AdminLayout';

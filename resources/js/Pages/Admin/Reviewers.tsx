@@ -8,6 +8,7 @@ import { json } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
 
 type Tab = 'all' | 'inv';
+type Props = { people: Person[]; works: WorkChoice[]; open: string | null };
 
 /** A row leaves: its height closes as it fades (a plain fade with reduced motion). */
 async function bye(el: Element | null) {
@@ -175,7 +176,7 @@ function Body({ p, works, onChange, onGone }: { p: Person; works: WorkChoice[]; 
  * Reviewers: everyone who reads before readers do, and the invites still waiting. Rows unfold into the works they
  * can see; Invite a reviewer opens the dialog.
  */
-export default function Reviewers({ people: initial, works, open: firstOpen }: { people: Person[]; works: WorkChoice[]; open: string | null }) {
+export default function Reviewers({ people: initial, works, open: firstOpen }: Props) {
     const [people, setPeople] = useState(initial);
     const [tab, setTab] = useState<Tab>('all');
     const [query, setQuery] = useState('');

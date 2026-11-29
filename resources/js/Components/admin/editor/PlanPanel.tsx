@@ -3,9 +3,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { json } from '../../../lib/http';
 import { plainName } from '../../../lib/tone';
 import { Unfold } from '../Controls';
-import { Plus, Search } from '../Icons';
+import { Plus, Search, Chevron, Launch, Location, LinkIcon, Picture, Lines, Sheet } from '../Icons';
 import type { Plan } from '../PlanTab';
-import { ExtIcon, FileIcon19, FoldIcon, ImgIcon19, LinkIcon19, NoteIcon19, PinIcon } from './icons';
 import { wordRx } from './sweep';
 
 type Char = Plan['chars'][number];
@@ -165,7 +164,7 @@ export default function PlanPanel({ plan, setPlan, slug, itemId, isPart, text, p
                             ))}
                             {ents.map((e) => (
                                 <Link key={e.id} className="pl-chip lk" href={`/works/${slug}?tab=plan&s=world&e=${e.id}`}>
-                                    <PinIcon size={14} />
+                                    <Location size={14} />
                                     {e.name}
                                 </Link>
                             ))}
@@ -200,7 +199,7 @@ export default function PlanPanel({ plan, setPlan, slug, itemId, isPart, text, p
                         <button type="button" className="pp-h" aria-expanded={open === `c${c.id}`} onClick={() => setOpen(open === `c${c.id}` ? '' : `c${c.id}`)}>
                             <span className="nm">{c.name}</span>
                             <span className="rl">{c.role}</span>
-                            <FoldIcon />
+                            <Chevron size={16} />
                         </button>
                         <Unfold show={open === `c${c.id}`}>
                             <div className="pl-card in">
@@ -226,7 +225,7 @@ export default function PlanPanel({ plan, setPlan, slug, itemId, isPart, text, p
                                     <button type="button" className="pp-h" aria-expanded={open === `e${e.id}`} onClick={() => setOpen(open === `e${e.id}` ? '' : `e${e.id}`)}>
                                         <span className="nm">{e.name}</span>
                                         <span className="rl">{e.description}</span>
-                                        <FoldIcon />
+                                        <Chevron size={16} />
                                     </button>
                                     <Unfold show={open === `e${e.id}`}>
                                         <div className="pl-card in">
@@ -296,8 +295,11 @@ export default function PlanPanel({ plan, setPlan, slug, itemId, isPart, text, p
     );
 }
 
+/* the research kinds' icons, stable components (a map built per render would remount them) */
+const RESEARCH_ICONS: Record<Plan['research'][number]['kind'], () => JSX.Element> = { link: () => <LinkIcon size={19} />, img: () => <Picture size={19} />, note: () => <Lines size={19} />, file: () => <Sheet size={19} /> };
+
 function ResRow({ r, slug }: { r: Plan['research'][number]; slug: string }) {
-    const Icon = { link: LinkIcon19, img: ImgIcon19, note: NoteIcon19, file: FileIcon19 }[r.kind];
+    const Icon = RESEARCH_ICONS[r.kind];
     const inner = (
         <>
             <span className="lead">
@@ -314,7 +316,7 @@ function ResRow({ r, slug }: { r: Plan['research'][number]; slug: string }) {
             <span className="t">{r.title || 'Untitled'}</span>
             {r.kind === 'link' ? (
                 <span className="k-fact">
-                    <ExtIcon />
+                    <Launch />
                     {(() => {
                         try {
                             return new URL(r.url).host.replace(/^www\./, '');

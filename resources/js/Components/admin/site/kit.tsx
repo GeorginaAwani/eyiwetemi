@@ -1,8 +1,9 @@
 import { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
-import { CoverData } from '../Cover';
+import { CoverData } from '../../../types/works';
 import { after, EASE } from '../notes/lines';
 import { prefersReducedMotion as RM } from '../../../lib/motion';
+import { Chevron, Close, Tick, Saved, Pen, History, GripDots, BookSpine, DeskTable, Sheet, QuoteMark, Plus, Upload, Crop, Undo, Minus, Broken, Clock, Website, ExternalArrow, Calendar, Search, Pin, Sun, PhotoKit, Chain, Dot } from '../Icons';
 
 /* The Site pages' shared pieces (prototype 2g): icons, a row that unfolds into a card, typing areas, drag to reorder. */
 
@@ -158,193 +159,50 @@ export const isLink = (v: string, inText = false) =>
 export const fullUrl = (v: string) => (v.trim() === '' ? null : /^https?:\/\//i.test(v.trim()) ? v.trim() : 'https://' + v.trim());
 export const bareUrl = (v: string | null) => (v ?? '').replace(/^https?:\/\//i, '');
 
-/* ------------------------------------------------------------------ icons (the prototype's set) */
-const stroke = {
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeLinecap: 'round',
-    strokeLinejoin: 'round',
-} as const;
-const ic = (size: number, width: number, d: ReactNode, cls?: string) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" {...stroke} strokeWidth={width} aria-hidden="true" className={cls}>
-        {d}
-    </svg>
-);
-const D = {
-    chev: <path d="m6 9 6 6 6-6" />,
-    x: <path d="M6 6l12 12M18 6 6 18" />,
-    tick: <path d="m5 12.5 4.5 4.5L19 7" />,
-    pen: (
-        <>
-            <path d="M4 20h4L19 9l-4-4L4 16z" />
-            <path d="m13.5 6.5 4 4" />
-        </>
-    ),
-    hist: (
-        <>
-            <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
-            <path d="M3.5 4.5v4h4" />
-            <path d="M12 8v4.5l3 2" />
-        </>
-    ),
-    grip: (
-        <>
-            <circle cx="9" cy="6.5" r="1.1" />
-            <circle cx="15" cy="6.5" r="1.1" />
-            <circle cx="9" cy="12" r="1.1" />
-            <circle cx="15" cy="12" r="1.1" />
-            <circle cx="9" cy="17.5" r="1.1" />
-            <circle cx="15" cy="17.5" r="1.1" />
-        </>
-    ),
-    book: (
-        <>
-            <path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z" />
-            <path d="M5 16.5a3 3 0 0 1 3-3h11" />
-        </>
-    ),
-    desk: (
-        <>
-            <path d="M3 9.5h18" />
-            <path d="M5 9.5V20M19 9.5V20" />
-            <path d="M7 9.5V5.5h10v4" />
-        </>
-    ),
-    note: (
-        <>
-            <path d="M6 3h9l4 4v14H6z" />
-            <path d="M14 3v5h5" />
-        </>
-    ),
-    quote: <path d="M5 17c0-4 1-7 5-9M14 17c0-4 1-7 5-9" />,
-    plus: <path d="M12 5v14M5 12h14" />,
-    up: <path d="M12 16V5m-5 5 5-5 5 5M5 20h14" />,
-    crop: (
-        <>
-            <path d="M7 3v14h14" />
-            <path d="M3 7h14v14" />
-        </>
-    ),
-    undo: (
-        <>
-            <path d="M9 7 4 12l5 5" />
-            <path d="M4 12h11a5 5 0 0 1 0 10h-2" />
-        </>
-    ),
-    minus: <path d="M6 12h12" />,
-    broken: (
-        <>
-            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-2.4-6.8" />
-            <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 2.4 6.8" />
-            <path d="M4 4l3 3M20 20l-3-3" />
-        </>
-    ),
-    clock: (
-        <>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-        </>
-    ),
-    globe: (
-        <>
-            <circle cx="12" cy="12" r="8.5" />
-            <path d="M3.5 12h17M12 3.5c2.4 2.5 3.4 5.3 3.4 8.5s-1 6-3.4 8.5c-2.4-2.5-3.4-5.3-3.4-8.5s1-6 3.4-8.5z" />
-        </>
-    ),
-    ext: <path d="M8 16 16 8M9.5 8H16v6.5" />,
-    cal: (
-        <>
-            <rect x="3.5" y="5" width="17" height="15" rx="2" />
-            <path d="M3.5 10h17M8 3v4M16 3v4" />
-        </>
-    ),
-    search: (
-        <>
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-        </>
-    ),
-    pin: (
-        <>
-            <path d="M9 4h6l-1 5 3.5 3.5h-11L10 9z" />
-            <path d="M12 12.5V20" />
-        </>
-    ),
-    sun: (
-        <>
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" />
-        </>
-    ),
-    img: (
-        <>
-            <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-            <circle cx="9" cy="10" r="1.8" />
-            <path d="m20.5 16-5-5L6 19.5" />
-        </>
-    ),
-    link: (
-        <>
-            <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
-            <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
-        </>
-    ),
-};
+/* ------------------------------------------------------------------ icons (the site's set, by name) */
 export const I = {
-    chev16: ic(16, 1.8, D.chev),
-    chev18: ic(18, 1.8, D.chev),
-    x14: ic(14, 1.8, D.x),
-    x15: ic(15, 1.8, D.x),
-    x16: ic(16, 1.8, D.x),
-    x18: ic(18, 1.8, D.x),
-    tick13: (
-        <svg width="13" height="13" viewBox="0 0 24 24" {...stroke} strokeWidth="2.6" aria-hidden="true">
-            <path pathLength={1} d="m5 12.5 4.5 4.5L19 7" />
-        </svg>
-    ),
-    tick15: ic(15, 2.4, D.tick),
-    pen14: ic(14, 1.8, D.pen),
-    pen15: ic(15, 1.8, D.pen),
-    pen17: ic(17, 1.8, D.pen),
-    hist14: ic(14, 1.8, D.hist),
-    hist15: ic(15, 1.8, D.hist),
-    hist17: ic(17, 1.8, D.hist),
-    grip15: ic(15, 1.8, D.grip),
-    book15: ic(15, 1.8, D.book),
-    book17: ic(17, 1.8, D.book),
-    desk17: ic(17, 1.8, D.desk),
-    note17: ic(17, 1.8, D.note),
-    quote15: ic(15, 1.8, D.quote),
-    plus15: ic(15, 2, D.plus),
-    plus16: ic(16, 2, D.plus),
-    up16: ic(16, 1.8, D.up),
-    crop16: ic(16, 1.8, D.crop),
-    undo15: ic(15, 1.8, D.undo),
-    undo16: ic(16, 1.8, D.undo),
-    minus15: ic(15, 1.8, D.minus),
-    broken15: ic(15, 1.8, D.broken),
-    broken16: ic(16, 1.8, D.broken),
-    clock14: ic(14, 1.8, D.clock),
-    clock15: ic(15, 1.8, D.clock),
-    globe14: ic(14, 1.8, D.globe),
-    ext14: ic(14, 2, D.ext),
-    cal15: ic(15, 1.8, D.cal),
-    search: ic(18, 1.8, D.search),
-    pin16: ic(16, 1.8, D.pin),
-    sun15: ic(15, 1.8, D.sun),
-    sun16: ic(16, 1.8, D.sun),
-    img15: ic(15, 1.8, D.img),
-    link15: ic(15, 1.8, D.link),
-    dot: (
-        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" fill="currentColor" />
-        </svg>
-    ),
-    ltick: (
-        <svg width="14" height="14" viewBox="0 0 24 24" {...stroke} strokeWidth="3" aria-hidden="true">
-            <path pathLength={1} d="m5 12.5 4.5 4.5L19 7" />
-        </svg>
-    ),
+    chev16: <Chevron size={16} />,
+    chev18: <Chevron />,
+    x14: <Close size={14} />,
+    x15: <Close size={15} />,
+    x16: <Close size={16} />,
+    x18: <Close size={18} />,
+    tick13: <Tick size={13} width={2.6} aria />,
+    tick15: <Saved />,
+    pen14: <Pen size={14} width={1.8} />,
+    pen15: <Pen size={15} width={1.8} />,
+    pen17: <Pen size={17} width={1.8} />,
+    hist14: <History size={14} />,
+    hist15: <History />,
+    hist17: <History size={17} />,
+    grip15: <GripDots />,
+    book15: <BookSpine />,
+    book17: <BookSpine size={17} />,
+    desk17: <DeskTable />,
+    note17: <Sheet size={17} />,
+    quote15: <QuoteMark />,
+    plus15: <Plus size={15} width={2} />,
+    plus16: <Plus size={16} width={2} />,
+    up16: <Upload />,
+    crop16: <Crop />,
+    undo15: <Undo size={15} />,
+    undo16: <Undo />,
+    minus15: <Minus size={15} />,
+    broken15: <Broken size={15} />,
+    broken16: <Broken />,
+    clock14: <Clock size={14} aria join />,
+    clock15: <Clock size={15} aria join />,
+    globe14: <Website />,
+    ext14: <ExternalArrow />,
+    cal15: <Calendar />,
+    search: <Search />,
+    pin16: <Pin />,
+    sun15: <Sun size={15} />,
+    sun16: <Sun />,
+    img15: <PhotoKit />,
+    link15: <Chain />,
+    dot: <Dot />,
+    ltick: <Tick aria />,
 };
 
 /* ------------------------------------------------------------------ a row that unfolds into a card */

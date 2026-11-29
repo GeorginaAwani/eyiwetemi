@@ -63,7 +63,7 @@ const keptPaths = (): string[] => {
 
 export function useOfflineReading({ number, nextHref, chapters }: { number: number; nextHref: string | null; chapters: Chapter[] }) {
     const online = useOnline();
-    const version = (usePage() as unknown as { version: string | null }).version ?? '';
+    const version = usePage().version ?? '';
     const [pill, setPill] = useState<{ text: string; show: boolean }>({ text: '', show: false });
     const pillTimer = useRef(0);
     const nextNumber = nextHref ? (chapters.find((c) => c.href && pathOf(c.href) === pathOf(nextHref))?.number ?? null) : null;
