@@ -1,3 +1,5 @@
+import "../../../css/admin/plan.css";
+import "../../../css/admin/notes.css";
 import { Head, router } from '@inertiajs/react';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import AdminTop from '../../Components/admin/AdminTop';

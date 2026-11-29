@@ -1,3 +1,4 @@
+import "../../../../css/admin/newsletter.css";
 import { useState } from 'react';
 import { KSelect, SaveState, Unfold } from '../Controls';
 import NameField from '../NameField';

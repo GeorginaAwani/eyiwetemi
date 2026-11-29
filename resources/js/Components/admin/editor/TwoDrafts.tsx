@@ -1,3 +1,4 @@
+import "../../../../css/admin/plan.css";
 import { useState } from 'react';
 import { blocksOf, diff } from './publish';
 import { Laptop, Phone, Ring } from '../Icons';

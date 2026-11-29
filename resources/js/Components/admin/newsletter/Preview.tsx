@@ -1,3 +1,6 @@
+import "../../../../css/admin/people.css";
+import "../../../../css/admin/newsletter.css";
+import "../../../../css/admin/site.css";
 import { useEffect, useRef, useState } from 'react';
 import { KSelect } from '../Controls';
 import { phone } from '../notes/lines';

@@ -1,3 +1,5 @@
+import "../../../css/admin/plan.css";
+import "../../../css/admin/newsletter.css";
 import { Link, router } from '@inertiajs/react';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { json, xsrf } from '../../lib/http';

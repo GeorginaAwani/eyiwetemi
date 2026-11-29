@@ -1,3 +1,7 @@
+import "../../../css/admin/people.css";
+import "../../../css/admin/notes.css";
+import "../../../css/admin/newsletter.css";
+import "../../../css/admin/stats.css";
 import { Link } from '@inertiajs/react';
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';

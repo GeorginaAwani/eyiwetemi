@@ -1,3 +1,5 @@
+import "../../../css/admin/write.css";
+import "../../../css/admin/plan.css";
 import { Head, Link } from '@inertiajs/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Brand, ThemeMenu, ViewSite } from '../../Components/admin/AdminTop';

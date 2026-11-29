@@ -1,3 +1,5 @@
+import "../../../../css/admin/plan.css";
+import "../../../../css/admin/newsletter.css";
 import { Link } from '@inertiajs/react';
 import { EditorView } from 'prosemirror-view';
 import { useEffect, useRef, useState } from 'react';

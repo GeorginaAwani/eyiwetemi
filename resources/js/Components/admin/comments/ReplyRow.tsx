@@ -1,3 +1,4 @@
+import "../../../../css/admin/people.css";
 import { Av, PI } from '../People';
 import { hl } from './hl';
 import { Reply, Props } from './types';

@@ -1,3 +1,5 @@
+import "../../../../css/admin/write.css";
+import "../../../../css/admin/plan.css";
 import { useLayoutEffect, useRef } from 'react';
 import { Quote } from '../Icons';
 import { EditableTitle } from './EditableTitle';

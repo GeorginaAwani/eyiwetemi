@@ -1,3 +1,6 @@
+import "../../../../css/admin/plan.css";
+import "../../../../css/admin/newsletter.css";
+import "../../../../css/admin/stats.css";
 import { ReactNode, useEffect, useRef } from 'react';
 import { prefersReducedMotion as RM } from '../../../lib/motion';
 

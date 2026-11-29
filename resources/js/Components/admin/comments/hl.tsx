@@ -1,3 +1,4 @@
+import "../../../../css/admin/people.css";
 import { ReactNode } from 'react';
 
 /** The search term marked where it appears. */

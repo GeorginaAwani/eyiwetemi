@@ -1,3 +1,5 @@
+import "../../../../css/admin/newsletter.css";
+import "../../../../css/admin/site.css";
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { bye, EASE, inA, MONTH, pd, turn } from '../notes/lines';
 import { prefersReducedMotion as RM } from '../../../lib/motion';

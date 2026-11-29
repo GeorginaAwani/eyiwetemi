@@ -1,3 +1,4 @@
+import "../../css/admin/people.css";
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import AdminTop from '../Components/admin/AdminTop';

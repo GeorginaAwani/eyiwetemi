@@ -1,3 +1,4 @@
+import "../../../../css/admin/plan.css";
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { loading, Unfold } from '../Controls';

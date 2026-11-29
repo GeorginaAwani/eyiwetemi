@@ -1,3 +1,5 @@
+import "../../../css/admin/people.css";
+import "../../../css/admin/newsletter.css";
 import { Link } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { wait } from '../../Components/admin/Controls';

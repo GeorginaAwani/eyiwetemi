@@ -1,3 +1,7 @@
+import "../../../css/admin/plan.css";
+import "../../../css/admin/people.css";
+import "../../../css/admin/notes.css";
+import "../../../css/admin/newsletter.css";
 import { CSSProperties, Fragment, ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Selection } from 'prosemirror-state';

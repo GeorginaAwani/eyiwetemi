@@ -1,3 +1,5 @@
+import "../../../css/admin/write.css";
+import "../../../css/admin/plan.css";
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { createPortal } from 'react-dom';
 import { EditorState } from 'prosemirror-state';

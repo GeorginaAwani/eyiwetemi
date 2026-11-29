@@ -239,3 +239,6 @@ a.nw-dk:hover b{color:var(--accent)}a.nw-dk b{transition:color var(--d1)}
 .nw-o .nl-oh{display:flex;align-items:center}.nw-o .nl-oh>[data-a=x]{margin-left:auto}
 /* never two rules stacked: the card footer rule is the list end */
 .nw-o .nw-its .nw-it:last-child{border-bottom:0}
+/* Preview pane fade-out (moved here from app.css so it still wins over the rule at line 157 at equal specificity) */
+.nw-pane.nt-out{opacity:0;filter:blur(4px)}
+@media (prefers-reduced-motion:reduce){.nw-pane.nt-out{filter:none}}

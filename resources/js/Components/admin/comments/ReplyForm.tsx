@@ -1,3 +1,4 @@
+import "../../../../css/admin/people.css";
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Unfold } from '../Controls';
 import { Av, PI } from '../People';

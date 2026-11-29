@@ -1,3 +1,7 @@
+import "../../../css/admin/works.css";
+import "../../../css/admin/plan.css";
+import "../../../css/admin/people.css";
+import "../../../css/admin/newsletter.css";
 import { FormEvent, KeyboardEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import { inertWhen } from '../../lib/dom';
 import { json } from '../../lib/http';

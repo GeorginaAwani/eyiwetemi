@@ -1,3 +1,4 @@
+import "../../../css/admin/plan.css";
 import { router, usePage } from '@inertiajs/react';
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { inertWhen } from '../../lib/dom';

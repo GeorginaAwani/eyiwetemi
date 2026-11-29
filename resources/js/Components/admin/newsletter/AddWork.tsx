@@ -1,3 +1,4 @@
+import "../../../../css/admin/notes.css";
 import { CSSProperties, useEffect, useRef, useState } from 'react';
 import { WorkSummary } from '../../../types/admin';
 import { prefersReducedMotion as RM } from '../../../lib/motion';

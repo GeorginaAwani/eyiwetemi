@@ -1,3 +1,7 @@
+import "../../../css/admin/write.css";
+import "../../../css/admin/plan.css";
+import "../../../css/admin/newsletter.css";
+import "../../../css/admin/site.css";
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';

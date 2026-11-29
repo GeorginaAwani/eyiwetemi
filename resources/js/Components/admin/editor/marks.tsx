@@ -1,3 +1,7 @@
+import "../../../../css/admin/write.css";
+import "../../../../css/admin/plan.css";
+import "../../../../css/admin/people.css";
+import "../../../../css/admin/newsletter.css";
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Node as PMNode } from 'prosemirror-model';
 import { EditorState, Plugin, PluginKey } from 'prosemirror-state';

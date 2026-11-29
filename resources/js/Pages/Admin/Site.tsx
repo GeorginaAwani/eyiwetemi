@@ -1,3 +1,8 @@
+import "../../../css/admin/plan.css";
+import "../../../css/admin/people.css";
+import "../../../css/admin/notes.css";
+import "../../../css/admin/newsletter.css";
+import "../../../css/admin/site.css";
 import { CSSProperties, ReactNode, RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ring } from '../../Components/admin/Icons';

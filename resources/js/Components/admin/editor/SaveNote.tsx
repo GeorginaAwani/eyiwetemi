@@ -1,3 +1,4 @@
+import "../../../../css/admin/write.css";
 import { Flash } from './publish';
 import { Alert, CloudOff, Saved as Tick } from '../Icons';
 import { SaveState } from './types';

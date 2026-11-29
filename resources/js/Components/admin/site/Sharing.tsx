@@ -1,3 +1,6 @@
+import "../../../../css/admin/plan.css";
+import "../../../../css/admin/newsletter.css";
+import "../../../../css/admin/site.css";
 import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { KSelect } from '../Controls';
 import { inA, phone, turn } from '../notes/lines';

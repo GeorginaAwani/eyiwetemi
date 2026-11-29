@@ -1,3 +1,4 @@
+import "../../../../css/admin/newsletter.css";
 import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../../lib/motion';
 import { tone } from '../../../lib/tone';

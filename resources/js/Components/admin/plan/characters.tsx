@@ -1,3 +1,4 @@
+import "../../../../css/admin/plan.css";
 import { useState } from 'react';
 import { plainName } from '../../../lib/tone';
 import { plural } from '../../../lib/text';

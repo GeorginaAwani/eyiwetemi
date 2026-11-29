@@ -1,3 +1,7 @@
+import "../../../../css/admin/write.css";
+import "../../../../css/admin/plan.css";
+import "../../../../css/admin/newsletter.css";
+import "../../../../css/admin/site.css";
 import { baseKeymap, chainCommands, setBlockType, toggleMark } from 'prosemirror-commands';
 import { history, redo, undo } from 'prosemirror-history';
 import { InputRule, inputRules, wrappingInputRule } from 'prosemirror-inputrules';

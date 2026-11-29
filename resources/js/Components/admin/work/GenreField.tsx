@@ -1,3 +1,5 @@
+import "../../../../css/admin/people.css";
+import "../../../../css/admin/site.css";
 import { useRef, useState } from 'react';
 import { Unfold, wait } from '../Controls';
 import { Close, Plus } from '../Icons';

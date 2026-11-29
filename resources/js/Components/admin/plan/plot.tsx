@@ -1,3 +1,4 @@
+import "../../../../css/admin/plan.css";
 import { useLayoutEffect, useRef, useState } from 'react';
 import { DeleteRow } from './shared';
 import { Plan, Api } from './types';

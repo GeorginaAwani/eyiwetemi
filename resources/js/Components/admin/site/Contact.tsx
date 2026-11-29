@@ -1,3 +1,5 @@
+import "../../../../css/admin/newsletter.css";
+import "../../../../css/admin/site.css";
 import { useEffect, useRef, useState } from 'react';
 import { KSelect } from '../Controls';
 import { bye, inA, turn } from '../notes/lines';

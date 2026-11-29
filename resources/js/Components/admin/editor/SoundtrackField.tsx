@@ -1,3 +1,5 @@
+import "../../../../css/admin/write.css";
+import "../../../../css/admin/newsletter.css";
 import { useEffect, useRef, useState } from 'react';
 import { Unfold } from '../Controls';
 import { Alert, Music } from '../Icons';

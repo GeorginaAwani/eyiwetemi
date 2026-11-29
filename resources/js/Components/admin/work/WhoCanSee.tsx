@@ -1,3 +1,8 @@
+import "../../../../css/admin/works.css";
+import "../../../../css/admin/plan.css";
+import "../../../../css/admin/people.css";
+import "../../../../css/admin/newsletter.css";
+import "../../../../css/admin/site.css";
 import { Link } from '@inertiajs/react';
 import { CSSProperties, useEffect, useRef, useState } from 'react';
 import { loading, SaveState, Unfold, wait } from '../Controls';

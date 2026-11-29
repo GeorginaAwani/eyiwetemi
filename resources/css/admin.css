@@ -1,13 +1,5 @@
 /* The admin's styles. A separate bundle from the reading site's (resources/css/app.css), so the two never collide. */
+/* Global admin styles only. Each section's stylesheet (admin/desk.css, works.css, write.css, plan.css, people.css, notes.css, newsletter.css, site.css, stats.css) is imported by the components and pages that render its classes, so it loads with them. */
 @import "./admin/base.css";
 @import "./admin/scripts.css";
-@import "./admin/desk.css";
-@import "./admin/works.css";
-@import "./admin/write.css";
-@import "./admin/plan.css";
-@import "./admin/people.css";
-@import "./admin/notes.css";
-@import "./admin/newsletter.css";
-@import "./admin/site.css";
-@import "./admin/stats.css";
 @import "./admin/app.css";

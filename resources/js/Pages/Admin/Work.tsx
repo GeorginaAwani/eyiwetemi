@@ -1,3 +1,4 @@
+import "../../../css/admin/site.css";
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { SavedNote, SaveState, wait } from '../../Components/admin/Controls';

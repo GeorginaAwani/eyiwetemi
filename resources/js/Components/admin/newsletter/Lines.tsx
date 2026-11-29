@@ -1,3 +1,4 @@
+import "../../../../css/admin/newsletter.css";
 import { useEffect, useRef, useState } from 'react';
 
 /* ------------------------------------------------------------------ plain lines (no formatting in the email's opening) */

@@ -1,3 +1,7 @@
+import "../../../../css/admin/plan.css";
+import "../../../../css/admin/people.css";
+import "../../../../css/admin/notes.css";
+import "../../../../css/admin/newsletter.css";
 import { CSSProperties, useEffect, useState } from 'react';
 import { KSelect, wait } from '../Controls';
 import { Ring } from '../Icons';

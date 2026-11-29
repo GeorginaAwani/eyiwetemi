@@ -1,3 +1,4 @@
+import "../../../../css/admin/plan.css";
 import { useLayoutEffect, useRef } from 'react';
 
 /* ---------------------------------------------------------------- notes: small rich text, markdown shortcuts as she types and on paste */

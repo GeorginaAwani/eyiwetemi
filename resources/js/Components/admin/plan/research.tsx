@@ -1,3 +1,5 @@
+import "../../../../css/admin/plan.css";
+import "../../../../css/admin/newsletter.css";
 import { useRef, useState } from 'react';
 import { plural } from '../../../lib/text';
 import { KSelect, Unfold } from '../Controls';

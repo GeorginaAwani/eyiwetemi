@@ -15,8 +15,7 @@
 .nw-pvb.ph iframe.nw-frame{width:360px;border-radius:12px}
 .nw-pvb iframe.nw-frame.out{opacity:0;filter:blur(4px)}
 .nw-pane{transition:opacity 160ms var(--ease-soft),filter 160ms var(--ease-soft)}
-.nw-pane.nt-out{opacity:0;filter:blur(4px)}
-@media (prefers-reduced-motion:reduce){.nw-pvb iframe.nw-frame.out,.nw-pane.nt-out{filter:none}}
+@media (prefers-reduced-motion:reduce){.nw-pvb iframe.nw-frame.out{filter:none}}
 .sp-ri:not(:has(img)){background:var(--surf)}
 .sc-por0{display:block;width:9.5em;height:9.5em;border-radius:50%;background:#E9DFD3;box-shadow:0 0 0 .5em #F5F0E6,0 0 0 .58em #9A4762}
 .sp-hb{white-space:nowrap}
@@ -32,5 +31,4 @@
 /* 320px: the phone menu sheet stays inside the screen (the page edge is 16px there, not 20px) and the Home preview's lead stacks so its button fits */
 @media (max-width:360px){
   .b-swf{left:-16px;right:-16px;padding-left:16px;padding-right:16px}
-  .sp-hl{flex-direction:column;align-items:flex-start;gap:16px}
 }

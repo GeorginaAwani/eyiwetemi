@@ -1,3 +1,8 @@
+import "../../../../css/admin/write.css";
+import "../../../../css/admin/plan.css";
+import "../../../../css/admin/people.css";
+import "../../../../css/admin/newsletter.css";
+import "../../../../css/admin/site.css";
 import { Link, router } from '@inertiajs/react';
 import { PI } from '../People';
 import { ReactNode, useEffect, useRef, useState } from 'react';

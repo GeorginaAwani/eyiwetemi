@@ -1,3 +1,6 @@
+import "../../../css/admin/write.css";
+import "../../../css/admin/people.css";
+import "../../../css/admin/site.css";
 import { KeyboardEvent, ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { inertWhen } from '../../lib/dom';
 import { prefersReducedMotion } from '../../lib/motion';

@@ -1,3 +1,9 @@
+import "../../../css/admin/desk.css";
+import "../../../css/admin/people.css";
+import "../../../css/admin/notes.css";
+import "../../../css/admin/newsletter.css";
+import "../../../css/admin/site.css";
+import "../../../css/admin/stats.css";
 import { Link } from '@inertiajs/react';
 import Cover from '../../Components/admin/Cover';
 import { CoverData } from '../../types/works';

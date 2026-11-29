@@ -1,3 +1,4 @@
+import "../../../../css/admin/write.css";
 import { EditorView } from 'prosemirror-view';
 import { useRef, useState } from 'react';
 import { bulletList, Kind, sceneBreak, toggleQuote, topBlock } from './plugins';

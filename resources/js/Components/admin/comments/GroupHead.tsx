@@ -1,3 +1,4 @@
+import "../../../../css/admin/people.css";
 import { ReactNode } from 'react';
 import Cover from '../Cover';
 import { hl } from './hl';

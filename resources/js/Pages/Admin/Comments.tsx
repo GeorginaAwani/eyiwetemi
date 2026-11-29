@@ -1,3 +1,5 @@
+import "../../../css/admin/people.css";
+import "../../../css/admin/newsletter.css";
 import { Link } from '@inertiajs/react';
 import { CSSProperties, Fragment, useEffect, useRef, useState } from 'react';
 import { KSelect, Unfold, wait } from '../../Components/admin/Controls';

@@ -1,3 +1,5 @@
+import "../../../../css/admin/notes.css";
+import "../../../../css/admin/site.css";
 import { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { CoverData } from '../../../types/works';

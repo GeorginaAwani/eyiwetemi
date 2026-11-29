@@ -1,3 +1,4 @@
+import "../../../../css/admin/newsletter.css";
 /** The subscribers over the last twelve months. */
 export function Spark({ vals, w = 300, h = 64 }: { vals: number[]; w?: number; h?: number }) {
     if (vals.length < 2) {

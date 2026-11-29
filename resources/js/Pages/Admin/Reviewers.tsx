@@ -1,3 +1,7 @@
+import "../../../css/admin/write.css";
+import "../../../css/admin/plan.css";
+import "../../../css/admin/people.css";
+import "../../../css/admin/newsletter.css";
 import { Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { Unfold, wait } from '../../Components/admin/Controls';

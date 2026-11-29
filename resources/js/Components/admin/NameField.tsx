@@ -1,3 +1,5 @@
+import "../../../css/admin/plan.css";
+import "../../../css/admin/newsletter.css";
 import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../lib/motion';
 import { FieldError, Unfold } from './Controls';

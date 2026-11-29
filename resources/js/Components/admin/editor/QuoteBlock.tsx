@@ -1,3 +1,5 @@
+import "../../../../css/admin/write.css";
+import "../../../../css/admin/plan.css";
 import { useLayoutEffect, useRef } from 'react';
 import { Close } from '../Icons';
 import { prefersReducedMotion } from '../../../lib/motion';
