@@ -72,8 +72,8 @@ type Props = {
     sceneBreak: string | null;
     nav: { prev: string | null; next: string | null; end: string | null; follow: boolean } | null;
     chapters: Chapter[];
-    /** Deferred: the comments arrive just after the page, so they are undefined until then. */
-    comments?: Thread;
+    /** Where this chapter's comments come from; the reader fetches them once the page is open. */
+    commentsUrl: string;
     /** a reviewer of this work: their own marks in the text */
     review?: Review | null;
 };
@@ -541,6 +541,21 @@ function CommentsPlaceholder() {
     );
 }
 
+/** The comments didn't come back: a calm line and a way to ask again, in the place the list would be. */
+function CommentsUnavailable({ onRetry }: { onRetry: () => void }) {
+    return (
+        <section className="cmts" id="comments">
+            <h2 className="ch2">Comments</h2>
+            <div className="cm-none">
+                <p>Comments didn’t load.</p>
+                <button type="button" className="link" onClick={onRetry}>
+                    Try again
+                </button>
+            </div>
+        </section>
+    );
+}
+
 /** Reader comments, oldest first, replies one level under; what you post settles in where it belongs. */
 function Comments({ itemId, thread, setThread, why, online }: { itemId: number; thread: Thread; setThread: (f: (t: Thread) => Thread) => void; why: string; online: boolean }) {
     const [shown, setShown] = useState(thread.shown);
@@ -752,7 +767,7 @@ export default function Reader(props: Props) {
     return <ReaderPage {...props} />;
 }
 
-function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }: Props) {
+function ReaderPage({ work, item, sceneBreak, nav, chapters, commentsUrl, review }: Props) {
     reading = { label: item.isPiece ? undefined : item.label, title: work.title, thumb: work.thumb };
     const { url } = usePage();
     const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => 'white' as const);
@@ -774,8 +789,40 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
     const embed = item.soundtrack ? embedUrl(item.soundtrack.url) : null;
     const key = `eyiPos:${url.split('?')[0]}`;
     const isPhone = () => window.matchMedia('(max-width:900px)').matches;
-    const [thread, setThread] = useState<Thread | null>(comments ?? null);
-    useEffect(() => setThread(comments ?? null), [comments]);
+    const [thread, setThread] = useState<Thread | null>(null);
+    const [threadUrl, setThreadUrl] = useState(commentsUrl);
+    const [commentsFailed, setCommentsFailed] = useState(false);
+    const [commentsTries, setCommentsTries] = useState(0);
+    /* another chapter brings its own comments: the last chapter's leave at once, so none show under the wrong text */
+    if (threadUrl !== commentsUrl) {
+        setThreadUrl(commentsUrl);
+        setThread(null);
+        setCommentsFailed(false);
+    }
+    const viewer = auth.user?.id ?? null;
+    /* fetched once the page is open, and again when the signed-in reader changes (their likes and photo are in it) */
+    useEffect(() => {
+        let current = true;
+        json<Thread>('GET', commentsUrl).then(({ status, data }) => {
+            if (!current) {
+                return;
+            }
+            if (status === 200 && Array.isArray(data.list)) {
+                setThread(data as Thread);
+                setCommentsFailed(false);
+            } else {
+                setCommentsFailed(true);
+            }
+        });
+
+        return () => {
+            current = false;
+        };
+    }, [commentsUrl, viewer, commentsTries]);
+    const retryComments = () => {
+        setCommentsFailed(false);
+        setCommentsTries((n) => n + 1);
+    };
     const itemName = item.isPiece ? work.title : item.label;
     const like = useLike('work_item', item.id, item.liked ?? false, item.likes, whyFor(`Sign in to like ${itemName}`));
     const follow = useFollow('work', work.id, work.following ?? false, { why: `Sign in to follow ${work.title}`, picture: work.thumb });
@@ -1024,8 +1071,8 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
                     }}
                 >
                     {I.bubble}
-                    <span key={thread ? 'in' : 'wait'} className="n">
-                        {thread ? thread.count : <span className="ph-bar ph-count" />}
+                    <span key={thread ? 'in' : commentsFailed ? 'failed' : 'wait'} className="n">
+                        {thread ? thread.count : commentsFailed ? '–' : <span className="ph-bar ph-count" />}
                     </span>
                 </a>
             )}
@@ -1115,6 +1162,8 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
                     )}
                     {thread ? (
                         <Comments itemId={item.id} thread={thread} setThread={(f) => setThread((t) => (t ? f(t) : t))} why={why} online={off.online} />
+                    ) : commentsFailed ? (
+                        <CommentsUnavailable onRetry={retryComments} />
                     ) : (
                         <CommentsPlaceholder />
                     )}

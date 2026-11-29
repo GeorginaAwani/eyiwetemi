@@ -38,6 +38,9 @@ Route::get('/library', [LibraryController::class, 'index'])->name('library');
 Route::get('/library-rows', [LibraryController::class, 'rows'])->name('library.rows');
 Route::get('/library/{slug}', [WorkController::class, 'show'])->name('works.show');
 Route::get('/library/{slug}/{number}', [WorkController::class, 'chapter'])->whereNumber('number')->name('works.chapter');
+/* the comments under a chapter or single piece, fetched once its page is open */
+Route::get('/library/{slug}/comments', [WorkController::class, 'comments'])->middleware('throttle:60,1')->name('works.comments');
+Route::get('/library/{slug}/{number}/comments', [WorkController::class, 'comments'])->whereNumber('number')->middleware('throttle:60,1')->name('works.chapter.comments');
 Route::get('/notes', [NoteController::class, 'index'])->name('notes');
 Route::get('/notes-older', [NoteController::class, 'older'])->name('notes.older');
 Route::get('/in-print', InPrintController::class)->name('in-print');

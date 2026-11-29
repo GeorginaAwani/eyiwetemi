@@ -8,6 +8,7 @@ use App\Models\Work;
 use App\Support\ReaderPage;
 use App\Support\WorkPage;
 use App\Support\WorkPresenter;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -27,15 +28,15 @@ class WorkController extends Controller
             return $work;
         }
 
-        abort_unless(Gate::allows('view', $work), 404);
-
         /* single stories, poems and essays open straight into the reader */
         if (! in_array($work->kind, [WorkKind::Novel, WorkKind::Collection], true)) {
-            $reader = new ReaderPage($work);
-            abort_unless($reader->row() !== null && $reader->isOut($reader->row()['item']), 404);
+            $reader = $this->readerAt($work, null);
+            abort_unless($reader->isOut($reader->row()['item']), 404);
 
             return Inertia::render('Reader', $reader->toArray());
         }
+
+        abort_unless(Gate::allows('view', $work), 404);
 
         return Inertia::render('Work', (new WorkPage($work))->toArray());
     }
@@ -52,17 +53,13 @@ class WorkController extends Controller
             return redirect()->to(parse_url($work->getTargetUrl(), PHP_URL_PATH).'/'.$number, 301);
         }
 
-        abort_unless(Gate::allows('view', $work) && in_array($work->kind, [WorkKind::Novel, WorkKind::Collection], true), 404);
-
-        $reader = new ReaderPage($work, $number);
-        $row = $reader->row();
-        abort_if($row === null || $row['item']->published_at === null, 404);
+        $reader = $this->readerAt($work, $number);
 
         if ($reader->isInPrintOnly($number)) {
             return redirect()->to(WorkPresenter::href($work).'#in-print');
         }
 
-        if (! $reader->isOut($row['item'])) {
+        if (! $reader->isOut($reader->row()['item'])) {
             return Inertia::render('Reader', ['unavailable' => [
                 'work' => ['title' => $work->title, 'href' => WorkPresenter::href($work)],
                 'label' => 'Chapter '.$number,
@@ -73,11 +70,51 @@ class WorkController extends Controller
     }
 
     /**
-     * The work at this address, or a redirect when the address is an old one.
+     * The reader comments under a chapter, or under a single story, poem or essay when there is no number: the
+     * same ones the reader page would draw, for the reader to fetch once the page is open. Anywhere the page would
+     * not show its text (in print only, taken down, or not visible to you) answers not found.
      */
-    private function find(string $slug): Work|RedirectResponse
+    public function comments(string $slug, ?int $number = null): JsonResponse|RedirectResponse
     {
-        $work = Work::query()->with([...WorkPresenter::with(), 'genres'])->firstWhere('slug', $slug);
+        /* only the chapter list the reader numbers from: the comments need nothing else of the work */
+        $work = $this->find($slug, ['items' => WorkPresenter::with()['items']]);
+
+        if ($work instanceof RedirectResponse) {
+            return redirect()->to(parse_url($work->getTargetUrl(), PHP_URL_PATH).($number === null ? '' : '/'.$number).'/comments', 301);
+        }
+
+        $reader = $this->readerAt($work, $number);
+        abort_if($number !== null && $reader->isInPrintOnly($number), 404);
+        abort_unless($reader->isOut($reader->row()['item']), 404);
+
+        return response()->json($reader->comments($reader->row()['item']));
+    }
+
+    /**
+     * The reader for a chapter (or, with no number, a single story, poem or essay) this visitor may open. The page and
+     * its comments both start here, so they stop at the same places: a work they can't see, the wrong kind of address,
+     * a chapter that doesn't exist or was never published.
+     */
+    private function readerAt(Work $work, ?int $number): ReaderPage
+    {
+        $isBook = in_array($work->kind, [WorkKind::Novel, WorkKind::Collection], true);
+        abort_unless(Gate::allows('view', $work) && $isBook === ($number !== null), 404);
+
+        $reader = new ReaderPage($work, $number);
+        $row = $reader->row();
+        abort_if($row === null || $row['item']->published_at === null, 404);
+
+        return $reader;
+    }
+
+    /**
+     * The work at this address, or a redirect when the address is an old one.
+     *
+     * @param  array<string, mixed>|null  $with  the relations to load; the reader's full set when null
+     */
+    private function find(string $slug, ?array $with = null): Work|RedirectResponse
+    {
+        $work = Work::query()->with($with ?? [...WorkPresenter::with(), 'genres'])->firstWhere('slug', $slug);
 
         if ($work !== null) {
             return $work;

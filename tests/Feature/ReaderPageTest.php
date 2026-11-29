@@ -6,7 +6,6 @@ use App\Enums\CollectionKind;
 use App\Enums\PublishStatus;
 use App\Enums\SitePageKey;
 use App\Enums\Visibility;
-use App\Models\Comment;
 use App\Models\Follow;
 use App\Models\Like;
 use App\Models\Media;
@@ -108,66 +107,30 @@ class ReaderPageTest extends TestCase
         $this->actingAs(User::factory()->author()->create())->get('/library/'.$private->slug.'/1')->assertOk();
     }
 
-    public function test_only_reader_comments_show_and_a_deleted_one_keeps_its_replies(): void
+    public function test_the_page_points_at_its_comments_instead_of_carrying_them(): void
     {
         $work = $this->novel(1);
-        $item = $work->items()->first();
-        $reader = User::factory()->reader()->create(['name' => 'Tolu Ade']);
-        $author = User::factory()->author()->create();
-
-        $kept = Comment::factory()->create(['work_id' => $work->id, 'work_item_id' => $item->id, 'user_id' => $reader->id, 'body' => 'The boots!']);
-        Comment::factory()->replyTo($kept)->create(['user_id' => $author->id, 'reply_to_user_id' => $reader->id, 'body' => 'They matter.']);
-        $gone = Comment::factory()->deleted()->create(['work_id' => $work->id, 'work_item_id' => $item->id]);
-        Comment::factory()->replyTo($gone)->create(['user_id' => $author->id, 'body' => 'Read chapter 4.']);
-        Comment::factory()->deleted()->create(['work_id' => $work->id, 'work_item_id' => $item->id]);
-        Comment::factory()->hidden()->create(['work_id' => $work->id, 'work_item_id' => $item->id]);
-        Comment::factory()->review()->create(['work_id' => $work->id, 'work_item_id' => $item->id, 'body' => 'Reviewer note']);
 
         $this->get('/library/'.$work->slug.'/1')->assertInertia(fn (Assert $page) => $page
             ->missing('comments')
-            ->loadDeferredProps(fn (Assert $page) => $page
-                ->where('comments.count', 3)
-                ->count('comments.list', 2)
-                ->where('comments.list.0.body', 'The boots!')
-                ->where('comments.list.0.replies.0.name', 'Georgina')
-                ->where('comments.list.0.replies.0.author', true)
-                ->where('comments.list.0.replies.0.replyTo', 'Tolu Ade')
-                ->where('comments.list.1.deleted', true)
-                ->where('comments.list.1.body', null)
-                ->where('comments.list.1.replies.0.body', 'Read chapter 4.')
-            )
-        );
+            ->where('commentsUrl', '/library/'.$work->slug.'/1/comments'));
     }
 
     public function test_a_signed_in_reader_sees_their_own_likes_and_follow_and_guests_see_none(): void
     {
         $work = $this->novel(1);
         $item = $work->items()->first();
-        $writer = User::factory()->reader()->create();
         $reader = User::factory()->reader()->create();
-        $comment = Comment::factory()->create(['work_id' => $work->id, 'work_item_id' => $item->id, 'user_id' => $writer->id]);
-        $reply = Comment::factory()->replyTo($comment)->create(['user_id' => User::factory()->author()->create()->id]);
         Like::factory()->for($reader)->create(['likeable_type' => 'work_item', 'likeable_id' => $item->id]);
-        Like::factory()->for($reader)->create(['likeable_type' => 'comment', 'likeable_id' => $reply->id]);
         Follow::factory()->for($reader)->create(['followable_type' => 'work', 'followable_id' => $work->id]);
 
         $this->get('/library/'.$work->slug.'/1')->assertInertia(fn (Assert $page) => $page
             ->where('item.liked', false)
-            ->where('work.following', false)
-            ->loadDeferredProps(fn (Assert $page) => $page
-                ->where('comments.list.0.liked', false)
-                ->where('comments.list.0.replies.0.liked', false)
-            )
-        );
+            ->where('work.following', false));
 
         $this->actingAs($reader)->get('/library/'.$work->slug.'/1')->assertInertia(fn (Assert $page) => $page
             ->where('item.liked', true)
-            ->where('work.following', true)
-            ->loadDeferredProps(fn (Assert $page) => $page
-                ->where('comments.list.0.liked', false)
-                ->where('comments.list.0.replies.0.liked', true)
-            )
-        );
+            ->where('work.following', true));
     }
 
     public function test_a_collection_does_not_show_a_piece_that_was_taken_down_on_its_own(): void
