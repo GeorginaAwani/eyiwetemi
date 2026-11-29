@@ -2,23 +2,39 @@ import { CSSProperties, Fragment, ReactNode, useEffect, useLayoutEffect, useRef,
 import { createPortal } from 'react-dom';
 import { KSelect, wait } from '../../Components/admin/Controls';
 import Cover from '../../Components/admin/Cover';
-import { CoverData } from '../../types/works';
 import { WorkSummary } from '../../types/admin';
-import { Ring, Clock, Pause, Play, Minus, Plus, Close, Chevron, Send, Bounce, Stop, Saved, EyeWide, Sheet, Search, Undo, Screen, Mobile, Sun, Moon, DotSmall } from '../../Components/admin/Icons';
-import { atFmt, bye, DAY, dDay, dShort, grow, inA, MONTH, pd, phone, settle, shrink, tFmt, TIMES, turn, ymd } from '../../Components/admin/notes/lines';
+import { Ring } from '../../Components/admin/Icons';
+import {
+    atFmt,
+    tFmt,
+    bye,
+    DAY,
+    dDay,
+    dShort,
+    grow,
+    inA,
+    MONTH,
+    pd,
+    phone,
+    settle,
+    shrink,
+    turn,
+    ymd,
+} from '../../Components/admin/notes/lines';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { json } from '../../lib/http';
 import { prefersReducedMotion as RM } from '../../lib/motion';
 import { plural } from '../../lib/text';
 import { useDismiss } from '../../lib/useDismiss';
+import { Kind, Item, Next, Sent, Subs, SubRow } from '../../Components/admin/newsletter/types';
+import { KINDS, WORK_KIND } from '../../Components/admin/newsletter/constants';
+import { I } from '../../Components/admin/newsletter/icons';
+import { Spark } from '../../Components/admin/newsletter/Spark';
+import { Lines } from '../../Components/admin/newsletter/Lines';
+import { WhenPop } from '../../Components/admin/newsletter/WhenPop';
+import { AddWork } from '../../Components/admin/newsletter/AddWork';
+import { Preview } from '../../Components/admin/newsletter/Preview';
 
-/* ------------------------------------------------------------------ data */
-type Kind = 'novels' | 'stories' | 'poems' | 'essays' | 'notes';
-type Item = { key: string; kind: Kind; title: string; where: string; text: string; when: string; scheduled: boolean; cover: CoverData | null; out: boolean };
-type Next = { id: number; at: string; moved: boolean; held: boolean; after: string; lines: string; readers: number; items: Item[] };
-type Sent = { id: number; day: string; status: 'sent' | 'held' | 'skipped'; what: string; sent: number; bounced: number; stopped: number };
-type Subs = { total: number; newThisWeek: number; stoppedThisWeek: number; growth: number[]; kinds: Record<Kind, number>; unconfirmed: number };
-type SubRow = { id: number; email: string; kinds: string; joined: string };
 type Props = {
     tab: 's' | 'u' | 'w';
     weekly: { day: number; time: string };
@@ -30,68 +46,8 @@ type Props = {
     works: WorkSummary[];
 };
 
-const KINDS: [Kind, string][] = [
-    ['novels', 'Novels'],
-    ['stories', 'Short stories'],
-    ['poems', 'Poetry'],
-    ['essays', 'Essays'],
-    ['notes', 'Notes'],
-];
 const KIND = Object.fromEntries(KINDS) as Record<Kind, string>;
 const DAYL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const WORK_KIND: Record<string, string> = { novel: 'Novel', story: 'Short story', poem: 'Poem', essay: 'Essay', collection: 'Collection' };
-
-/* ------------------------------------------------------------------ icons (the admin's set, by name) */
-const I = {
-    clock14: <Clock size={14} aria join />,
-    clock15: <Clock size={15} aria join />,
-    clock17: <Clock size={17} aria join />,
-    pause14: <Pause size={14} />,
-    pause15: <Pause />,
-    pause16: <Pause size={16} />,
-    play16: <Play />,
-    minus16: <Minus />,
-    plus16: <Plus size={16} width={2} />,
-    x15: <Close size={15} />,
-    x16: <Close size={16} />,
-    x18: <Close size={18} />,
-    chev16: <Chevron size={16} />,
-    chev18: <Chevron />,
-    send14: <Send size={14} />,
-    send16: <Send />,
-    bounce14: <Bounce />,
-    stop14: <Stop />,
-    tick15: <Saved />,
-    tick16: <Saved size={16} width={2.2} />,
-    eye17: <EyeWide />,
-    note17: <Sheet size={17} />,
-    search: <Search />,
-    undo16: <Undo />,
-    screen16: <Screen />,
-    phone16: <Mobile />,
-    sun16: <Sun />,
-    moon16: <Moon />,
-    dot: <DotSmall />,
-};
-
-/** The subscribers over the last twelve months. */
-function Spark({ vals, w = 300, h = 64 }: { vals: number[]; w?: number; h?: number }) {
-    if (vals.length < 2) {
-        return null;
-    }
-    const lo = Math.min(...vals) * 0.9;
-    const hi = Math.max(...vals);
-    const span = hi - lo || 1;
-    const pts = vals.map((v, i) => [Math.round(((i * w) / (vals.length - 1)) * 10) / 10, Math.round((h - 4 - ((v - lo) / span) * (h - 10)) * 10) / 10]);
-    const [x, y] = pts[pts.length - 1];
-
-    return (
-        <svg className="nw-spark" width={w} height={h} viewBox={`-2 -2 ${w + 4} ${h + 4}`} fill="none" aria-label="Subscribers over the last 12 months" role="img">
-            <path d={'M' + pts.map((p) => p.join(',')).join(' L')} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" pathLength={1} className="nw-sp" />
-            <circle cx={x} cy={y} r="3.2" fill="currentColor" />
-        </svg>
-    );
-}
 
 /** How an item is named in a line: its title, else its place ('Chapter 36'), else 'a note'. */
 const short = (i: Item) => i.title || (i.kind === 'notes' ? 'a note' : i.where.replace(/^.*, chapter /, 'Chapter '));
@@ -1106,299 +1062,5 @@ export default function Newsletter(props: Props) {
                 document.body,
             )}
         </AdminLayout>
-    );
-}
-
-/* ------------------------------------------------------------------ plain lines (no formatting in the email's opening) */
-function Lines({ id, value, placeholder, onChange }: { id: string; value: string; placeholder: string; onChange: (v: string) => void }) {
-    const box = useRef<HTMLDivElement>(null);
-    const [empty, setEmpty] = useState(!value.trim());
-
-    useEffect(() => {
-        if (box.current) {
-            box.current.innerText = value;
-        }
-        /* only the first value: after that the box is hers */
-    }, []);
-
-    return (
-        <div className="nw-tw">
-            <div
-                className="nw-ta"
-                id={id}
-                ref={box}
-                contentEditable
-                role="textbox"
-                aria-multiline="true"
-                spellCheck
-                suppressContentEditableWarning
-                onInput={(e) => {
-                    const v = (e.currentTarget as HTMLDivElement).innerText.replace(/\n{3,}/g, '\n\n');
-                    setEmpty(!v.trim());
-                    onChange(v);
-                }}
-                onPaste={(e) => {
-                    e.preventDefault();
-                    document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
-                }}
-                onKeyDown={(e) => {
-                    if ((e.ctrlKey || e.metaKey) && /^[bi]$/i.test(e.key)) {
-                        e.preventDefault();
-                    }
-                }}
-            />
-            <span className={`nw-ph${empty ? ' on' : ''}`} aria-hidden="true">
-                {placeholder}
-            </span>
-        </div>
-    );
-}
-
-/* ------------------------------------------------------------------ a day and a time, WAT */
-function WhenPop({
-    cls,
-    style,
-    box,
-    title,
-    days,
-    day: day0,
-    time: time0,
-    past,
-    back,
-    onBack,
-    onClose,
-    onSave,
-}: {
-    cls: string;
-    style: CSSProperties;
-    box: React.RefObject<HTMLDivElement>;
-    title: string;
-    days: { value: string; label: string }[];
-    day: string;
-    time: string;
-    past: (d: string, t: string) => boolean;
-    back?: string;
-    onBack?: () => void;
-    onClose: () => void;
-    onSave: (d: string, t: string) => Promise<string>;
-}) {
-    const [day, setDay] = useState(day0);
-    const [time, setTime] = useState(time0);
-    const [err, setErr] = useState('');
-    const uid = title.replace(/\W/g, '');
-
-    useEffect(() => {
-        window.setTimeout(() => (box.current?.querySelector('.k-sbtn') as HTMLElement | null)?.focus(), RM() ? 0 : 80);
-    }, []);
-
-    return (
-        <div className={cls} role="dialog" aria-label={title} ref={box} style={style}>
-            <button className="ad-ic x" type="button" aria-label="Close" onClick={onClose}>
-                {I.x16}
-            </button>
-            <h3>{title}</h3>
-            <div className="nt-when">
-                <div className="nt-f">
-                    <span className="k-fl" id={`${uid}D`}>
-                        Day
-                    </span>
-                    <KSelect className="cm-wsw nt-ps" buttonClassName="k-sbtn cm-ws" labelledBy={`${uid}D`} value={day} options={days} onPick={(v) => (setDay(v), setErr(''))} />
-                </div>
-                <div className="nt-f">
-                    <span className="k-fl" id={`${uid}T`}>
-                        Time, WAT
-                    </span>
-                    <KSelect className="cm-wsw nt-ps" buttonClassName="k-sbtn cm-ws" labelledBy={`${uid}T`} value={time} options={TIMES.map((t) => ({ value: t, label: tFmt(t) }))} onPick={(v) => (setTime(v), setErr(''))} />
-                </div>
-            </div>
-            {err && <p className="pp">{err}</p>}
-            <div className="pf">
-                {back && (
-                    <button className="w-act" type="button" onClick={onBack}>
-                        {I.undo16}
-                        <span>{back}</span>
-                    </button>
-                )}
-                <button
-                    className="k-btn sm"
-                    type="button"
-                    disabled={past(day, time)}
-                    onClick={async (e) => {
-                        const b = e.currentTarget;
-                        b.classList.add('busy');
-                        const [msg] = await Promise.all([onSave(day, time), wait(RM() ? 300 : 800)]);
-                        b.classList.remove('busy');
-                        setErr(msg);
-                    }}
-                >
-                    <span>Save</span>
-                    <Ring />
-                </button>
-            </div>
-        </div>
-    );
-}
-
-/* ------------------------------------------------------------------ Add a work (to the welcome letter) */
-function AddWork({ cls, style, box, works, onPick }: { cls: string; style: CSSProperties; box: React.RefObject<HTMLDivElement>; works: WorkSummary[]; onPick: (w: WorkSummary) => void }) {
-    const [find, setFind] = useState('');
-    const [act, setAct] = useState(0);
-    const input = useRef<HTMLInputElement>(null);
-    const vis = works.filter((w) => !find.trim() || w.title.toLowerCase().includes(find.trim().toLowerCase()));
-    const cur = vis[Math.min(act, vis.length - 1)];
-
-    useEffect(() => {
-        window.setTimeout(() => input.current?.focus(), RM() ? 0 : 60);
-    }, []);
-    useEffect(() => {
-        (box.current?.querySelector('.nt-lbl .act') as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
-    }, [act, find]);
-
-    return (
-        <div className={`${cls} nt-lbp`} role="dialog" aria-label="Add a work" ref={box} style={style}>
-            <label className="k-search nt-lbq">
-                {I.search}
-                <input
-                    ref={input}
-                    placeholder="Find a work"
-                    aria-label="Find a work"
-                    role="combobox"
-                    aria-controls="nwAL"
-                    aria-expanded="true"
-                    autoComplete="off"
-                    aria-activedescendant={cur ? `nwAo${cur.slug}` : undefined}
-                    value={find}
-                    onChange={(e) => (setFind(e.target.value), setAct(0))}
-                    onKeyDown={(e) => {
-                        if (e.key === 'ArrowDown') {
-                            e.preventDefault();
-                            setAct((a) => Math.min(vis.length - 1, a + 1));
-                        } else if (e.key === 'ArrowUp') {
-                            e.preventDefault();
-                            setAct((a) => Math.max(0, a - 1));
-                        } else if (e.key === 'Enter' && cur) {
-                            e.preventDefault();
-                            onPick(cur);
-                        }
-                    }}
-                />
-            </label>
-            <div className="nt-lbl" role="listbox" id="nwAL">
-                {vis.map((w) => (
-                    <div role="option" id={`nwAo${w.slug}`} key={w.slug} aria-selected="false" className={w === cur ? 'act' : undefined} onMouseMove={() => setAct(vis.indexOf(w))} onClick={() => onPick(w)}>
-                        <span>{w.title}</span>
-                        <small>{WORK_KIND[w.kind] ?? ''}</small>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-/* ------------------------------------------------------------------ Preview: the real email, as a kind of reader gets it */
-function Preview({ what, onClose }: { what: 'send' | 'welcome' | null; onClose: () => void }) {
-    const [kind, setKind] = useState('');
-    const [wide, setWide] = useState(true);
-    const [dark, setDark] = useState(false);
-    const [height, setHeight] = useState(600);
-    const [fade, setFade] = useState(false);
-    const [shown, setShown] = useState<'send' | 'welcome'>('send');
-    const dlg = useRef<HTMLDivElement>(null);
-    const on = what !== null;
-
-    useEffect(() => {
-        if (!what) {
-            return;
-        }
-        setShown(what);
-        setKind('');
-        setWide(!phone());
-        setDark(false);
-        window.setTimeout(() => (dlg.current?.querySelector('[data-v="x"]') as HTMLElement | null)?.focus(), RM() ? 0 : 200);
-    }, [what]);
-
-    function change(f: () => void) {
-        if (RM()) {
-            f();
-
-            return;
-        }
-        setFade(true);
-        window.setTimeout(() => {
-            f();
-            setFade(false);
-        }, 160);
-    }
-    const src = `/newsletter/preview?${new URLSearchParams({ what: shown, kind: shown === 'send' ? kind : '', dark: dark ? '1' : '0' })}`;
-
-    return (
-        <>
-            <div className={`k-scrim${on ? ' on' : ''}`} onClick={onClose} />
-            <div
-                className={`b-dlg nw-pv${on ? ' on' : ''}`}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="nwPvH"
-                ref={dlg}
-                {...(on ? {} : { inert: '' })}
-                onKeyDown={(e) => {
-                    if (e.key === 'Escape') {
-                        e.stopPropagation();
-                        onClose();
-                    }
-                }}
-            >
-                <button className="ad-ic x" type="button" aria-label="Close" data-v="x" onClick={onClose}>
-                    {I.x18}
-                </button>
-                <div className="nw-pvh">
-                    <h2 id="nwPvH">Preview</h2>
-                    {shown === 'send' && (
-                        <KSelect
-                            className="cm-wsw nw-pk"
-                            buttonClassName="k-sbtn cm-ws"
-                            label="Seen by"
-                            value={kind}
-                            options={[{ value: '', label: 'Gets everything' }, ...KINDS.map(([v, l]) => ({ value: v, label: 'Gets only ' + l }))]}
-                            onPick={(v) => change(() => setKind(v))}
-                        />
-                    )}
-                    <div className="nw-seg nw-dev" role="group" aria-label="Width">
-                        <button type="button" aria-pressed={wide} className={wide ? 'on' : ''} onClick={() => change(() => setWide(true))}>
-                            {I.screen16}
-                            <span>Wide</span>
-                        </button>
-                        <button type="button" aria-pressed={!wide} className={wide ? '' : 'on'} onClick={() => change(() => setWide(false))}>
-                            {I.phone16}
-                            <span>Phone</span>
-                        </button>
-                    </div>
-                    <div className="nw-seg ic" role="group" aria-label="Mail app theme">
-                        <button type="button" aria-label="Light" aria-pressed={!dark} className={dark ? '' : 'on'} onClick={() => change(() => setDark(false))}>
-                            {I.sun16}
-                        </button>
-                        <button type="button" aria-label="Dark" aria-pressed={dark} className={dark ? 'on' : ''} onClick={() => change(() => setDark(true))}>
-                            {I.moon16}
-                        </button>
-                    </div>
-                </div>
-                <div className={`nw-pvb${wide ? '' : ' ph'}${dark ? ' dark' : ''}`} id="nwPvB">
-                    {on && (
-                        <iframe
-                            className={`nw-frame${fade ? ' out' : ''}`}
-                            title="Email preview"
-                            src={src}
-                            style={{ height, colorScheme: dark ? 'dark' : 'light' }}
-                            onLoad={(e) => {
-                                const d = (e.currentTarget as HTMLIFrameElement).contentDocument;
-                                if (d) {
-                                    setHeight(Math.max(200, d.documentElement.scrollHeight));
-                                }
-                            }}
-                        />
-                    )}
-                </div>
-            </div>
-        </>
     );
 }

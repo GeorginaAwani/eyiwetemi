@@ -1,8 +1,6 @@
 import { Link } from '@inertiajs/react';
-import { CSSProperties, FormEvent, Fragment, ReactNode, useEffect, useRef, useState } from 'react';
+import { CSSProperties, Fragment, useEffect, useRef, useState } from 'react';
 import { KSelect, Unfold, wait } from '../../Components/admin/Controls';
-import Cover from '../../Components/admin/Cover';
-import { CoverData } from '../../types/works';
 import { Av, PI } from '../../Components/admin/People';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { beacon, json } from '../../lib/http';
@@ -10,62 +8,13 @@ import { prefersReducedMotion } from '../../lib/motion';
 import { isOnline, noConnection, onConnection } from '../../lib/offline';
 import { plural } from '../../lib/text';
 import { useDismiss } from '../../lib/useDismiss';
-
-type Reply = { id: number; who: string; seed: string; me: boolean; at: string; text: string; wait?: boolean };
-type RComment = { id: number; who: string; seed: string; at: string; text: string; likes: number; liked: boolean; hidden: boolean; new: boolean; replies: Reply[] };
-type GroupWork = { slug: string; title: string; cover: CoverData };
-type RGroup = { key: string; item: number; work: GroupWork; title: string; sub: string; new: number; open: string; comments: RComment[]; earlier: number };
-type VNote = {
-    id: number;
-    who: string;
-    seed: string;
-    at: string;
-    kind: 'line' | 'edit' | 'comment' | 'book';
-    scope: string | null;
-    pre: string;
-    quote: string;
-    post: string;
-    del: string;
-    ins: string;
-    text: string;
-    status: 'open' | 'accepted' | 'rejected' | 'resolved';
-    new: boolean;
-    replies: Reply[];
-};
-type VGroup = { key: string; item: number | null; work: GroupWork; title: string; sub: string; new: number; open: string; notes: VNote[] };
-type WorkOpt = { slug: string; title: string; new: number };
-type Tab = 'r' | 'v';
-type Props = {
-    tab: Tab;
-    w: string | null;
-    who: string | null;
-    counts: { r: number; v: number };
-    works: { r: WorkOpt[]; v: WorkOpt[] };
-    mail: { r: boolean; v: boolean };
-    me: { name: string; photo: string | null };
-};
-type Readers = { groups: RGroup[]; total: number; more: boolean; hits: number | null; page: number };
-type Reviewers = { open: VGroup[]; done: VGroup[]; hits: number | null };
+import { Reply, RComment, RGroup, VNote, VGroup, Tab, Props, Readers, Reviewers } from '../../Components/admin/comments/types';
+import { hl } from '../../Components/admin/comments/hl';
+import { ReplyRow } from '../../Components/admin/comments/ReplyRow';
+import { ReplyForm } from '../../Components/admin/comments/ReplyForm';
+import { GroupHead } from '../../Components/admin/comments/GroupHead';
 
 const DONE: Record<string, string> = { accepted: 'Accepted', rejected: 'Rejected', resolved: 'Resolved' };
-
-/** The search term marked where it appears. */
-function hl(text: string, q: string): ReactNode {
-    if (!q) {
-        return text;
-    }
-    const i = text.toLowerCase().indexOf(q);
-
-    return i < 0 ? (
-        text
-    ) : (
-        <>
-            {text.slice(0, i)}
-            <mark className="cm-mk">{text.slice(i, i + q.length)}</mark>
-            {text.slice(i + q.length)}
-        </>
-    );
-}
 
 /** A row leaves: its height closes as it fades (a plain fade with reduced motion). */
 function bye(el: Element | null): Promise<void> {
@@ -104,93 +53,6 @@ function arrive(el: Element | null) {
             { opacity: 1, filter: 'none', transform: 'none' },
         ],
         { duration: 420, easing: 'cubic-bezier(.22,.8,.2,1)' },
-    );
-}
-
-function ReplyRow({ r, me, q }: { r: Reply; me: Props['me']; q: string }) {
-    return (
-        <div className="cm-rp" data-r={r.id}>
-            <Av seed={r.seed} size={28} me={r.me} photo={me.photo} />
-            <div className="bd">
-                <div className="hd">
-                    <b>{r.me ? me.name.split(' ')[0] : r.who}</b>
-                    {r.me && <span className="cm-at">Author</span>}
-                    {r.wait ? (
-                        <span className="tm cm-wait">
-                            {PI.cloud}
-                            Waiting to send
-                        </span>
-                    ) : (
-                        <span className="tm">{r.at}</span>
-                    )}
-                </div>
-                <p>{hl(r.text, q)}</p>
-            </div>
-        </div>
-    );
-}
-
-/** The reply field under a comment or note: it unfolds in place; Enter sends, Esc folds it away. */
-function ReplyForm({ show, me, onSend, onClose }: { show: boolean; me: Props['me']; onSend: (text: string) => Promise<boolean>; onClose: () => void }) {
-    const [text, setText] = useState('');
-    const [busy, setBusy] = useState(false);
-    const input = useRef<HTMLInputElement>(null);
-
-    useEffect(() => {
-        if (show) {
-            window.setTimeout(() => input.current?.focus(), prefersReducedMotion() ? 0 : 220);
-        }
-    }, [show]);
-
-    async function submit(e: FormEvent) {
-        e.preventDefault();
-        if (!text.trim() || busy) {
-            return;
-        }
-        setBusy(true);
-        if (await onSend(text.trim())) {
-            setText('');
-        }
-        setBusy(false);
-    }
-
-    return (
-        <Unfold show={show} className="pp-rfu">
-            <form
-                className="cm-rf"
-                onSubmit={submit}
-                onKeyDown={(e) => {
-                    if (e.key === 'Escape') {
-                        e.stopPropagation();
-                        onClose();
-                    }
-                }}
-            >
-                <span className="cm-me">
-                    <Av seed="me" size={28} me photo={me.photo} />
-                </span>
-                <span className="k-in sm">
-                    <input ref={input} placeholder="Reply" aria-label="Reply" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} />
-                </span>
-                <button className="ad-ic cm-snd" type="submit" aria-label="Send" disabled={!text.trim() || busy}>
-                    {PI.send}
-                </button>
-            </form>
-        </Unfold>
-    );
-}
-
-function GroupHead({ g, q, right }: { g: { work: GroupWork; title: string; sub: string; new: number }; q: string; right: ReactNode }) {
-    return (
-        <div className="b-gh">
-            <Cover cover={g.work.cover} title={g.work.title} style={{ width: 30, height: 45 }} />
-            <div className="tt">
-                <h2>{hl(g.title, q)}</h2>
-                <span className="k-meta">{g.sub}</span>
-            </div>
-            {g.new > 0 && <span className="cm-new">{g.new} new</span>}
-            {right}
-        </div>
     );
 }
 

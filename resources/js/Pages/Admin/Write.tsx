@@ -2,73 +2,66 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { createPortal } from 'react-dom';
 import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Brand, ThemeMenu, ViewSite } from '../../Components/admin/AdminTop';
-import { KSelect, Unfold } from '../../Components/admin/Controls';
+import { KSelect } from '../../Components/admin/Controls';
 import {
     addFootnote,
     asPoem,
     bulletList,
-    closeFootnote,
     editorPlugins,
-    inQuote,
     insertImage,
-    Kind,
     sceneBreak,
     setLink,
     toggleBold,
     toggleItalic,
     toggleQuote,
-    topBlock,
 } from '../../Components/admin/editor/plugins';
 import { ChapterRow } from '../../Components/admin/editor/chapters';
-import { BarPanels, blocksOf, diff, Flash, Panel, PublishControls, PublishState, VersionRow, VersionView } from '../../Components/admin/editor/publish';
-import { watTime } from '../../Components/admin/editor/chapters';
+import {
+    BarPanels,
+    Panel,
+    Flash,
+    PublishControls,
+    PublishState,
+    VersionRow,
+    VersionView,
+} from '../../Components/admin/editor/publish';
 import PlanPanel, { CardBody } from '../../Components/admin/editor/PlanPanel';
-import { fromStored, schema, toStored } from '../../Components/admin/editor/schema';
+import { fromStored, toStored } from '../../Components/admin/editor/schema';
 import { hitsInView, markNames, SweepName, termsOf, wordRx } from '../../Components/admin/editor/sweep';
 import SweepPanel from '../../Components/admin/editor/SweepPanel';
 import { CommentsPanel, locate, MarkCard, marksPlugin, Note, NoteReply, setMarks } from '../../Components/admin/editor/marks';
-import type { Plan } from '../../Components/admin/PlanTab';
-import { Alert, BackSmall, Close, CloudOff, Laptop, Phone, Plus, Ring, Saved as Tick, LinkIcon, Quote, Footnote, List, Picture, Break, Full, Chevron, Music } from '../../Components/admin/Icons';
+import type { Plan } from '../../Components/admin/plan/types';
+import {
+    Footnote,
+    List,
+    Quote,
+    Break,
+    BackSmall,
+    Close,
+    LinkIcon,
+    Picture,
+    Full,
+    Chevron,
+} from '../../Components/admin/Icons';
 import { heading } from '../../lib/headings';
 import { json, xsrf } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
-import { deviceKind, localDraft, noConnection, sendWaitingDrafts, useOnline, writingItem } from '../../lib/offline';
-import { tone } from '../../lib/tone';
+import { localDraft, noConnection, sendWaitingDrafts, useOnline, writingItem } from '../../lib/offline';
 import { plural, pluralWord } from '../../lib/text';
-import { useDismiss } from '../../lib/useDismiss';
+import { Work, Soundtrack, Quote as QuoteType, Item, Draft, Other, SaveState } from '../../Components/admin/editor/types';
+import { PHONE, wordsIn } from '../../Components/admin/editor/shared';
+import { SaveNote } from '../../Components/admin/editor/SaveNote';
+import { EditableTitle } from '../../Components/admin/editor/EditableTitle';
+import { QuoteBlock } from '../../Components/admin/editor/QuoteBlock';
+import { PartOpener } from '../../Components/admin/editor/PartOpener';
+import { SoundtrackField } from '../../Components/admin/editor/SoundtrackField';
+import { PlusMenu } from '../../Components/admin/editor/PlusMenu';
+import { SelectionBar } from '../../Components/admin/editor/SelectionBar';
+import { NewPov } from '../../Components/admin/editor/NewPov';
+import { TwoDrafts, TwoDraftsText } from '../../Components/admin/editor/TwoDrafts';
 
-type Work = {
-    slug: string;
-    title: string;
-    kind: Kind;
-    multi: boolean;
-    collection: boolean;
-    href: string;
-    headingStyle: string;
-    showChapterTitles: boolean;
-    partWord: string;
-    partStyle: string;
-    showPartNumbers: boolean;
-    sceneBreak: string;
-};
-type Soundtrack = { url: string; label: string } | null;
-type Quote = { q: string; by: string } | null;
-type Item = {
-    id: number;
-    type: 'chapter' | 'part' | 'piece';
-    number: number;
-    title: string;
-    description: string;
-    body: Record<string, unknown>;
-    status: string;
-    pov: number | null;
-    soundtrack: Soundtrack;
-    quote: Quote;
-};
-type Draft = { revision: number; device: string | null; savedAt: string | null };
-type Other = { body: Record<string, unknown>; words: number; savedAt: string | null; device: string | null };
 type Props = {
     work: Work;
     item: Item;
@@ -81,30 +74,10 @@ type Props = {
     sweep: { names: SweepName[]; mark: boolean };
     notes: Note[];
 };
-type SaveState = 'saving' | 'saved' | 'bad' | 'off';
 
 /** The reader's marks between scenes, as the prototype names them. */
 const BREAK_LOOK: Record<string, string> = { line_dot: 'dot', asterisks: 'ast', asterism: 'asterism', short_line: 'rule', space: 'space' };
-const PHONE = () => window.matchMedia('(max-width:600px)').matches;
-const countWords = (t: string) => (t.match(/[\p{L}\p{N}’']+/gu) ?? []).length;
 const fmt = (n: number) => n.toLocaleString('en-GB');
-const plain = (el: HTMLElement | null) => (el?.innerText ?? '').replace(/ /g, ' ').trim();
-
-/** Words in the page, its footnotes included (they are printed too). */
-function wordsIn(view: EditorView | null): number {
-    if (!view) {
-        return 0;
-    }
-    const doc = view.state.doc;
-    let n = countWords(doc.textBetween(0, doc.content.size, '\n', '\n'));
-    doc.descendants((node) => {
-        if (node.type === schema.nodes.footnote) {
-            n += countWords(node.attrs.text);
-        }
-    });
-
-    return n;
-}
 
 /**
  * The writing screen: the page as the reader will see it (the chapter's number in the novel's style, its title,
@@ -152,7 +125,7 @@ export default function Write({ work, item: fromServer, draft, characters: chars
     const toggleNote = useRef<(id: number) => void>(() => undefined);
     const me = usePage().props.auth.user;
     const characters = plan ? plan.chars.map((c) => ({ id: c.id, name: c.name })) : chars0;
-    const [quote, setQuote] = useState<Quote>(item.quote);
+    const [quote, setQuote] = useState<QuoteType>(item.quote);
     const [tick, setTick] = useState(0);
     const view = useRef<EditorView | null>(null);
     const mount = useRef<HTMLDivElement>(null);
@@ -1088,612 +1061,4 @@ export default function Write({ work, item: fromServer, draft, characters: chars
             <input type="file" ref={file} accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => (e.target.files?.[0] && upload(e.target.files[0]), (e.target.value = ''))} />
         </>
     );
-}
-
-/* ---------------------------------------------------------------- pieces of the page */
-const FLASH = { pub: 'Published', upd: 'Updated', sch: 'Scheduled', unpub: 'Unpublished' } as const;
-
-function SaveNote({ state, flash, id }: { state: SaveState; flash: Flash; id: string }) {
-    const shown = flash && state !== 'bad' ? FLASH[flash] : null;
-
-    const off = !shown && state === 'off';
-
-    return (
-        <span className={`k-saved${off ? ' off' : ''}`} id={id} aria-live="polite" data-s={shown || off ? 'saved' : state}>
-            <span className="i">{shown ? <Tick /> : off ? <CloudOff size={15} /> : state === 'saving' ? <span className="w-rg" /> : state === 'bad' ? <Alert /> : <Tick />}</span>
-            <span className="t">{shown ?? (off ? 'On this device' : state === 'saving' ? 'Saving…' : state === 'bad' ? 'Not saved' : 'Saved')}</span>
-        </span>
-    );
-}
-
-/** A title written in place: plain text, one line; Enter goes on to the page. */
-function EditableTitle({
-    el,
-    initial,
-    placeholder,
-    className,
-    labelledBy,
-    onText,
-    onEnter,
-}: {
-    el: React.RefObject<HTMLHeadingElement>;
-    initial: string;
-    placeholder: string;
-    className: string;
-    labelledBy?: string;
-    onText: (t: string) => void;
-    onEnter: () => void;
-}) {
-    useLayoutEffect(() => {
-        if (el.current) {
-            el.current.textContent = initial;
-        }
-    }, []);
-
-    return (
-        <h1
-            ref={el}
-            className={className}
-            id="ti"
-            contentEditable
-            suppressContentEditableWarning
-            data-ph={placeholder}
-            aria-labelledby={labelledBy}
-            spellCheck
-            onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    onEnter();
-                }
-            }}
-            onInput={(e) => {
-                const t = e.currentTarget;
-                if (!t.textContent?.trim()) {
-                    t.innerHTML = '';
-                }
-                onText(plain(t));
-            }}
-            onPaste={(e) => {
-                e.preventDefault();
-                document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s+/g, ' '));
-            }}
-        />
-    );
-}
-
-/** A part's own page: its number in the novel's style, its title, a line about it, a heading quote. */
-function PartOpener({
-    work,
-    item,
-    kick,
-    quote,
-    setQuote,
-    queue,
-    titleEl,
-}: {
-    work: Work;
-    item: Item;
-    kick: string;
-    quote: Quote;
-    setQuote: (q: Quote) => void;
-    queue: (p: Record<string, unknown> | null, delay?: number) => void;
-    titleEl: React.RefObject<HTMLHeadingElement>;
-}) {
-    const desc = useRef<HTMLParagraphElement>(null);
-    useLayoutEffect(() => {
-        if (desc.current) {
-            desc.current.textContent = item.description;
-        }
-    }, []);
-    void work;
-
-    return (
-        <div className="w-part">
-            {kick && <span className="w-hn">{kick}</span>}
-            <EditableTitle el={titleEl} initial={item.title} placeholder="Title" className="w-tt w-ce" onText={(t) => queue({ title: t })} onEnter={() => desc.current?.focus()} />
-            <p
-                ref={desc}
-                className="w-pd w-ce"
-                id="pd"
-                contentEditable
-                suppressContentEditableWarning
-                data-ph="Description"
-                onInput={(e) => {
-                    if (!e.currentTarget.textContent?.trim()) {
-                        e.currentTarget.innerHTML = '';
-                    }
-                    queue({ description: plain(e.currentTarget) });
-                }}
-                onPaste={(e) => {
-                    e.preventDefault();
-                    document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
-                }}
-            />
-            {quote ? (
-                <QuoteBlock quote={quote} onChange={(q) => queue({ quote: q })} onRemove={() => (setQuote(null), queue({ quote: null }, 0))} />
-            ) : (
-                <div className="q-row pt">
-                    <button className="wc-qb" type="button" id="qB" onClick={() => setQuote({ q: '', by: '' })}>
-                        <Quote size={15} />
-                        <span>Quote</span>
-                    </button>
-                </div>
-            )}
-        </div>
-    );
-}
-
-/** A heading quote: the words and who said it, written in place. */
-function QuoteBlock({ quote, onChange, onRemove, onDone }: { quote: { q: string; by: string }; onChange: (q: { q: string; by: string }) => void; onRemove: () => void; onDone?: () => void }) {
-    const q = useRef<HTMLSpanElement>(null);
-    const by = useRef<HTMLSpanElement>(null);
-    const box = useRef<HTMLDivElement>(null);
-    useLayoutEffect(() => {
-        if (q.current && by.current) {
-            q.current.textContent = quote.q;
-            by.current.textContent = quote.by;
-        }
-        if (!quote.q) {
-            q.current?.focus();
-        }
-        if (!prefersReducedMotion()) {
-            box.current?.animate(
-                [
-                    { opacity: 0, transform: 'translateY(-6px)' },
-                    { opacity: 1, transform: 'none' },
-                ],
-                { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' },
-            );
-        }
-    }, []);
-    const changed = () => onChange({ q: q.current?.innerText.trim() ?? '', by: plain(by.current) });
-
-    return (
-        <div className="epi ed" id="qE" ref={box}>
-            <span ref={q} className="q w-ce" id="qQ" contentEditable="plaintext-only" suppressContentEditableWarning data-ph="Quote" spellCheck onInput={changed} />
-            <span
-                ref={by}
-                className="by w-ce"
-                id="qBy"
-                contentEditable="plaintext-only"
-                suppressContentEditableWarning
-                data-ph="Who said it"
-                spellCheck
-                onInput={changed}
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        onDone?.();
-                    }
-                }}
-            />
-            <button
-                className="x ad-ic"
-                type="button"
-                id="qX"
-                aria-label="Remove quote"
-                onClick={() => {
-                    if (prefersReducedMotion() || !box.current) {
-                        onRemove();
-                    } else {
-                        box.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).onfinish = onRemove;
-                    }
-                }}
-            >
-                <Close size={16} />
-            </button>
-        </div>
-    );
-}
-
-/** Soundtrack: a YouTube or Spotify link for this chapter; its title shows once saved. */
-function SoundtrackField({ initial, url, setSave }: { initial: Soundtrack; url: string; setSave: (s: SaveState) => void }) {
-    const [track, setTrack] = useState<Soundtrack>(initial);
-    const [open, setOpen] = useState(false);
-    const [value, setValue] = useState('');
-    const [bad, setBad] = useState('');
-    const pop = useRef<HTMLDivElement>(null);
-    const input = useRef<HTMLInputElement>(null);
-    const button = useRef<HTMLButtonElement>(null);
-
-    useDismiss([pop, button], () => setOpen(false), { escape: false, outside: 'click', when: open });
-
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-        setValue(track?.url ?? '');
-        setBad('');
-        const t = window.setTimeout(() => input.current?.focus(), prefersReducedMotion() ? 0 : 120);
-
-        return () => window.clearTimeout(t);
-    }, [open]);
-
-    async function store(link: string) {
-        const u = link.trim();
-        if (u && !/^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be|open\.spotify\.com)\//i.test(u)) {
-            setBad('Paste a YouTube or Spotify link.');
-            if (!prefersReducedMotion()) {
-                pop.current?.animate([{ translate: '0' }, { translate: '-6px' }, { translate: '5px' }, { translate: '-3px' }, { translate: '0' }], { duration: 360 });
-            }
-
-            return;
-        }
-        setOpen(false);
-        setSave('saving');
-        const { status, data } = await json<{ soundtrack: Soundtrack }>('PATCH', url, { soundtrack: u || null });
-        if (status !== 200) {
-            setSave('bad');
-
-            return;
-        }
-        setTrack(data.soundtrack ?? null);
-        setSave('saved');
-        button.current?.focus();
-    }
-
-    return (
-        <div className="wc-sndw">
-            <button
-                ref={button}
-                type="button"
-                className="wc-snd"
-                id="sndB"
-                aria-expanded={open}
-                onClick={(e) => {
-                    e.nativeEvent.stopImmediatePropagation();
-                    setOpen(!open);
-                }}
-            >
-                <Music />
-                <span className={`wc-ed${track ? '' : ' w-phx'}`} id="sndL">
-                    {track?.label ?? 'Soundtrack'}
-                </span>
-            </button>
-            <div ref={pop} className={`w-sndp${open ? ' open' : ''}`} id="sndP" role="dialog" aria-label="Soundtrack" onClick={(e) => e.nativeEvent.stopImmediatePropagation()}>
-                <div className="k-f">
-                    <label className="k-fl" htmlFor="sndI">
-                        Soundtrack
-                    </label>
-                    <span className={`k-in${bad ? ' bad' : ''}`} id="sndIn">
-                        <input
-                            ref={input}
-                            id="sndI"
-                            placeholder="Paste a YouTube or Spotify link"
-                            autoComplete="off"
-                            spellCheck={false}
-                            value={value}
-                            onChange={(e) => {
-                                setValue(e.target.value);
-                                setBad('');
-                            }}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    store(value);
-                                }
-                                if (e.key === 'Escape') {
-                                    setOpen(false);
-                                    button.current?.focus();
-                                }
-                            }}
-                        />
-                    </span>
-                </div>
-                <Unfold show={!!bad} id="sndE">
-                    <div className="k-err" style={{ marginTop: 10 }}>
-                        <p>
-                            <Alert />
-                            <span>{bad || 'Paste a YouTube or Spotify link.'}</span>
-                        </p>
-                    </div>
-                </Unfold>
-                <div className="acts">
-                    <button className="w-act" type="button" id="sndR" onClick={() => store('')}>
-                        Remove
-                    </button>
-                    <button className="k-btn line sm" type="button" id="sndS" onClick={() => store(value)}>
-                        <span>Save</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-/** The + on an empty line (computer): Quote, Scene break, and a list or picture in essays. */
-function PlusMenu({ view, kind, onImage, run }: { view: EditorView | null; kind: Kind; onImage: () => void; run: (c: never) => void }) {
-    const [open, setOpen] = useState(false);
-    let top: number | null = null;
-    if (view && view.hasFocus() && view.state.selection.empty) {
-        const b = topBlock(view.state);
-        if (b && b.node.type === schema.nodes.paragraph && b.node.content.size === 0) {
-            const dom = view.nodeDOM(b.pos) as HTMLElement | null;
-            if (dom) {
-                top = view.dom.offsetTop + dom.offsetTop + dom.offsetHeight / 2 - 18;
-            }
-        }
-    }
-    const shown = top !== null || open;
-    const last = useRef(0);
-    if (top !== null) {
-        last.current = top;
-    }
-    useDismiss([], () => setOpen(false), { escape: false, ignore: '#plm,#plus', when: open });
-    const items: [string, JSX.Element, string, () => void][] = [
-        ['quote', <Quote />, 'Quote', () => run(toggleQuote(kind) as never)],
-        ...(kind !== 'poem' ? [['brk', <Break />, 'Scene break', () => run(sceneBreak(true) as never)] as [string, JSX.Element, string, () => void]] : []),
-        ...(kind === 'essay' ? [['ul', <List />, 'List', () => run(bulletList() as never)] as [string, JSX.Element, string, () => void]] : []),
-        ...(kind === 'essay' || kind === 'story' ? [['img', <Picture />, 'Image', onImage] as [string, JSX.Element, string, () => void]] : []),
-    ];
-
-    return (
-        <>
-            <button
-                className={`w-plus${shown ? ' on' : ''}`}
-                id="plus"
-                type="button"
-                aria-label="Insert"
-                aria-expanded={open}
-                style={{ top: last.current }}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => setOpen(!open)}
-            >
-                <Plus />
-            </button>
-            <div className={`w-plm${open ? ' open' : ''}`} id="plm" role="menu" style={{ top: last.current + 44 }} onMouseDown={(e) => e.preventDefault()}>
-                {items.map(([k, icon, text, act]) => (
-                    <button
-                        key={k}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                            setOpen(false);
-                            act();
-                        }}
-                    >
-                        {icon}
-                        <span>{text}</span>
-                    </button>
-                ))}
-            </div>
-        </>
-    );
-}
-
-/** The bar over selected words (computer): Bold, Italic, Link, Quote, Footnote. Link turns it into a link field. */
-function SelectionBar({ view, kind, linking, setLinking, run }: { view: EditorView | null; kind: Kind; linking: boolean; setLinking: (on: boolean) => void; run: (c: never) => void }) {
-    const bar = useRef<HTMLDivElement>(null);
-    const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
-    const sel = view?.state.selection;
-    const show = !!view && (linking || (view.hasFocus() && !!sel && !sel.empty && sel.$from.parent.inlineContent)) && !PHONE();
-
-    useLayoutEffect(() => {
-        if (!show || !view || !bar.current) {
-            if (!show) {
-                setPos(null);
-            }
-
-            return;
-        }
-        const place = () => {
-            const s = view.state.selection;
-            const a = view.coordsAtPos(s.from);
-            const b = view.coordsAtPos(s.to);
-            const w = bar.current!.offsetWidth;
-            const h = bar.current!.offsetHeight;
-            const mid = a.top === b.top ? (a.left + b.right) / 2 : (a.left + b.left) / 2;
-            const left = Math.max(12, Math.min(window.innerWidth - w - 12, mid - w / 2));
-            const y = Math.min(a.top, b.top) - h - 12;
-            setPos({ left, top: y < 70 ? Math.max(a.bottom, b.bottom) + 12 : y });
-        };
-        place();
-        window.addEventListener('scroll', place, { passive: true });
-
-        return () => window.removeEventListener('scroll', place);
-    }, [show, view, sel, linking]);
-
-    const marks = view && sel ? sel.$from.marks().concat(view.state.storedMarks ?? []) : [];
-    const has = (name: string) => !!view && !!sel && (view.state.doc.rangeHasMark(sel.from, sel.to, schema.marks[name]) || marks.some((m) => m.type.name === name));
-
-    return (
-        <div
-            ref={bar}
-            className={`w-tb${show && pos ? ' on' : ''}${linking ? ' lk' : ''}`}
-            id="selbar"
-            role="toolbar"
-            aria-label="Format"
-            style={pos ? { left: pos.left, top: pos.top } : undefined}
-            onMouseDown={(e) => !(e.target as HTMLElement).closest('input') && e.preventDefault()}
-        >
-            {linking ? (
-                <LinkField
-                    onDone={(href) => {
-                        setLinking(false);
-                        if (href !== null) {
-                            run(setLink(href) as never);
-                        } else {
-                            view?.focus();
-                        }
-                    }}
-                />
-            ) : (
-                <>
-                    <button type="button" aria-label="Bold" title="Bold" className={has('bold') ? 'act' : undefined} onClick={() => run(toggleBold as never)}>
-                        <b className="w-g">B</b>
-                    </button>
-                    <button type="button" aria-label="Italic" title="Italic" className={has('italic') ? 'act' : undefined} onClick={() => run(toggleItalic as never)}>
-                        <i className="w-g it">I</i>
-                    </button>
-                    <button type="button" aria-label="Link" title="Link · Ctrl K" onClick={() => setLinking(true)}>
-                        <LinkIcon />
-                    </button>
-                    <button type="button" aria-label="Quote" title="Quote" className={view && inQuote(view.state) ? 'act' : undefined} onClick={() => run(toggleQuote(kind) as never)}>
-                        <Quote />
-                    </button>
-                    <button
-                        type="button"
-                        aria-label="Footnote"
-                        title="Footnote · Ctrl Alt F"
-                        onClick={() => {
-                            closeFootnote();
-                            run(addFootnote as never);
-                        }}
-                    >
-                        <Footnote />
-                    </button>
-                </>
-            )}
-        </div>
-    );
-}
-
-function LinkField({ onDone }: { onDone: (href: string | null) => void }) {
-    const input = useRef<HTMLInputElement>(null);
-    useEffect(() => input.current?.focus(), []);
-
-    return (
-        <>
-            <input
-                ref={input}
-                type="url"
-                placeholder="Paste a link, then Enter"
-                aria-label="Link"
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        onDone(e.currentTarget.value.trim());
-                    }
-                    if (e.key === 'Escape') {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        onDone(null);
-                    }
-                }}
-            />
-            <button type="button" aria-label="Cancel" onClick={() => onDone(null)}>
-                <Close size={14} width={2} />
-            </button>
-        </>
-    );
-}
-
-/** Add a name for the POV: it joins the Plan's characters. */
-function NewPov({ show, onCreate, onCancel }: { show: boolean; onCreate: (name: string) => void; onCancel: () => void }) {
-    const [name, setName] = useState('');
-    const input = useRef<HTMLInputElement>(null);
-    useEffect(() => {
-        if (show) {
-            setName('');
-            window.setTimeout(() => input.current?.focus(), prefersReducedMotion() ? 0 : 120);
-        }
-    }, [show]);
-
-    return (
-        <div className="wc-sndw wc-povw">
-            <div className={`w-sndp w-povp${show ? ' open' : ''}`} role="dialog" aria-label="Add a name">
-                <div className="k-f">
-                    <label className="k-fl" htmlFor="povN">
-                        Name
-                    </label>
-                    <span className="k-in">
-                        <input
-                            ref={input}
-                            id="povN"
-                            placeholder="e.g. Xu2 Wei1"
-                            autoComplete="off"
-                            spellCheck={false}
-                            value={name}
-                            onChange={(e) => setName(/[A-Za-zÜüVv][1-5]/.test(e.target.value) ? tone(e.target.value) : e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' && name.trim()) {
-                                    e.preventDefault();
-                                    onCreate(name.trim());
-                                }
-                                if (e.key === 'Escape') {
-                                    onCancel();
-                                }
-                            }}
-                        />
-                    </span>
-                </div>
-                <div className="acts">
-                    <button className="w-act" type="button" onClick={onCancel}>
-                        Cancel
-                    </button>
-                    <button className="k-btn line sm" type="button" disabled={!name.trim()} onClick={() => onCreate(name.trim())}>
-                        <span>Add</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-/* ---------------------------------------------------------------- two drafts of one chapter */
-const DEVICE_NAME: Record<string, string> = { phone: 'Phone', tablet: 'Tablet', laptop: 'Laptop' };
-
-/** "Today, 9:40 pm", "Yesterday, 8:15 pm" or "9 Oct, 8:15 pm" (WAT). */
-function when(iso: string): string {
-    const day = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
-    const d = new Date(iso);
-    const today = new Date();
-    const yesterday = new Date(Date.now() - 86400000);
-    const name = day(d) === day(today) ? 'Today' : day(d) === day(yesterday) ? 'Yesterday' : d.toLocaleDateString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short' });
-
-    return `${name}, ${watTime(iso)}`;
-}
-
-/** Changed on two devices: pick one (its changes are marked on the page); the other goes into Versions. */
-function TwoDrafts({ mine, other, pick, setPick, onKeep }: { mine: { words: number; at: number }; other: Other; pick: number; setPick: (n: number) => void; onKeep: () => Promise<void> }) {
-    const [busy, setBusy] = useState(false);
-    const here = deviceKind();
-    const icon = (k: string | null) => (k === 'phone' ? <Phone /> : <Laptop />);
-    const rows: [JSX.Element, string, string, number][] = [
-        [icon(here), `This ${here}`, when(new Date(mine.at).toISOString()), mine.words],
-        [icon(other.device), other.device ? (DEVICE_NAME[other.device] ?? 'Another device') : 'Another device', other.savedAt ? when(other.savedAt) : '', other.words],
-    ];
-
-    return (
-        <>
-            <div className="w-ph">
-                <h2>Two drafts</h2>
-            </div>
-            <div className="w-two">
-                {rows.map(([ic, name, at, n], i) => (
-                    <button key={i} type="button" className={`w-dv${i === pick ? ' on' : ''}`} aria-pressed={i === pick} onClick={() => setPick(i)}>
-                        <span className="h">
-                            {ic}
-                            {name}
-                        </span>
-                        <span>{at}</span>
-                        <span>{n.toLocaleString('en-GB')} words</span>
-                    </button>
-                ))}
-            </div>
-            <div className="w-pf">
-                <span className="w-note">The other goes into Versions.</span>
-                <button
-                    className={`k-btn sm${busy ? ' busy' : ''}`}
-                    type="button"
-                    aria-busy={busy}
-                    onClick={async () => {
-                        setBusy(true);
-                        await onKeep();
-                        setBusy(false);
-                    }}
-                >
-                    <span>Keep this one</span>
-                    <Ring />
-                </button>
-            </div>
-        </>
-    );
-}
-
-/** The picked draft on the page, what it has that the other doesn't marked. */
-function TwoDraftsText({ mine, other, pick }: { mine: Record<string, unknown> | null; other: Record<string, unknown>; pick: number }) {
-    const r = pick === 0 ? diff(blocksOf(other as never), blocksOf(mine as never)) : diff(blocksOf(mine as never), blocksOf(other as never));
-
-    return <div className="w-vtx settle" id="two" dangerouslySetInnerHTML={{ __html: r.h }} />;
 }
