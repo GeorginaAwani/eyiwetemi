@@ -19,7 +19,7 @@ const GROUPS: { key: 'works' | 'lines' | 'notes'; label: string }[] = [
  * Search (the header's magnifier, or "/"): one field over a blurred page; titles under Library, lines from
  * chapters and pieces under Inside a work, then notes. Arrow keys move through them, Enter opens, Esc closes.
  */
-export default function Search() {
+export default function Search({ ask }: { ask: number }) {
     const { url } = usePage();
     const [open, setOpen] = useState(false);
     const [q, setQ] = useState('');
@@ -39,26 +39,21 @@ export default function Search() {
         lastFocus.current?.focus({ preventScroll: true });
     }, []);
 
-    useEffect(() => {
-        const onAsk = () => show();
-        const onKey = (e: globalThis.KeyboardEvent) => {
-            const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName));
-            if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
-                e.preventDefault();
-                show();
-            }
-        };
-        window.addEventListener('eyi:search', onAsk);
-        window.addEventListener('keydown', onKey);
-
-        return () => {
-            window.removeEventListener('eyi:search', onAsk);
-            window.removeEventListener('keydown', onKey);
-        };
-    }, [show]);
-
     /* a page change closes it */
     useEffect(() => setOpen(false), [url]);
+
+    /* the layout counts each request to open search (the magnifier, or "/"); a new count opens it, two frames on
+       so a field that has only just mounted paints closed first and its open transition runs */
+    useEffect(() => {
+        if (!ask) {
+            return;
+        }
+        let frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => show());
+        });
+
+        return () => cancelAnimationFrame(frame);
+    }, [ask, show]);
 
     /* ask as you type; only the newest answer counts */
     useEffect(() => {

@@ -1,3 +1,4 @@
+import "../../css/site/pages/series.css";
 import { Link } from '@inertiajs/react';
 import { CSSProperties, Fragment } from 'react';
 import BookPicture from '@/Components/site/BookPicture';

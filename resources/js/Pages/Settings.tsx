@@ -1,3 +1,4 @@
+import "../../css/site/pages/settings.css";
 import { Link, router } from '@inertiajs/react';
 import { FormEvent, MouseEvent, ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Bloom from '@/Components/site/Bloom';

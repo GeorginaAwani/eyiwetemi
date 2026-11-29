@@ -1,0 +1,65 @@
+/* Rss's own styles: rules only this page uses, moved out of the shared site sheets (site/*.css). Imported by the page module, so they load with the page. */
+.fr-line {font-family:var(--NR);font-size:20px;line-height:32px;color:var(--text);margin:32px 0 0;max-width:560px
+}
+.fra-i {display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--accent);flex-shrink:0
+}
+.frb-cs {display:flex;flex-wrap:wrap;gap:10px;margin-top:40px
+}
+.frb-c {display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:19px;border:1.5px solid var(--line);font-family:var(--A);font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;transition:border-color var(--d2),background-color var(--d2),color var(--d2)
+}
+.frb-c input {position:absolute;opacity:0;pointer-events:none
+}
+.frb-c:hover {border-color:var(--ink)
+}
+.frb-f {margin-top:20px;height:64px;display:flex;align-items:center;gap:14px;padding:0 6px 0 14px;border:1.5px solid var(--accent);border-radius:32px
+}
+.frb-u {flex:1;min-width:0;font-family:var(--A);font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.frb-b {display:inline-grid;min-width:116px;height:50px;padding:0 22px;border-radius:25px;border:0;background:var(--ink);color:var(--bg);font-family:var(--A);font-weight:700;font-size:15px;cursor:pointer;transition:background-color var(--d2)
+}
+.frb-b>span {grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:opacity var(--d2),transform var(--d2) var(--ease-dream)
+}
+.frb-b .b {opacity:0;transform:translateY(6px)
+}
+.frb-f.is-cp .frb-b {background:var(--accent)
+}
+.frb-f.is-cp .frb-b .a {opacity:0;transform:translateY(-6px)
+}
+.frb-f.is-cp .frb-b .b {opacity:1;transform:none
+}
+@media (max-width:700px) {
+.fr-line {font-size:18px;line-height:29px;margin-top:20px
+}
+.fra-i {display:none
+}
+.frb-f .fra-i {display:grid
+}
+.frb-cs {margin-top:28px;gap:8px
+}
+.frb-f {height:auto;flex-wrap:wrap;border-radius:20px;padding:14px;gap:12px
+}
+.frb-u {font-size:15px;flex-basis:calc(100% - 50px)
+}
+.frb-b {width:100%
+}
+}
+@media (prefers-reduced-motion:reduce) {
+.frb-b>span {transform:none!important;transition:opacity var(--d2)
+}
+}
+.fp-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)
+}
+.frb-b:focus-visible {outline:2px solid var(--accent);outline-offset:3px;border-radius:4px
+}
+.frb-c:has(input:focus-visible) {outline:2px solid var(--accent);outline-offset:2px
+}
+.frb-u {transition:opacity var(--d1) var(--ease-soft)
+}
+.frb-u.swap {opacity:0
+}
+.frb-b:hover {background:color-mix(in srgb,var(--ink) 86%,var(--accent))
+}
+.frb-b:active {transform:scale(.97)
+}
+.frb-b {transition:background-color var(--d2),transform var(--d1)
+}

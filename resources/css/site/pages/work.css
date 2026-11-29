@@ -1,0 +1,130 @@
+/* Work's own styles: rules only this page uses, moved out of the shared site sheets (site/*.css). Imported by the page module, so they load with the page. */
+.w2c .clist {margin-top:22px;border-bottom:1px solid var(--line)
+}
+.w2c .clist.two {display:grid;grid-template-columns:1fr 1fr;column-gap:56px;border:0
+}
+.w2c .clist.two>div {border-bottom:1px solid var(--line)
+}
+.w2c .clist .crow,.w2c .clist .fold {position:relative;isolation:isolate;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:8px;width:100%;height:54px;border-top:1px solid var(--line);font-size:18px;color:var(--ink);text-align:left;transition:color var(--d2) var(--ease-soft)
+}
+.w2c .clist .crow::before,.w2c .clist .crow::after,.w2c .clist .fold::before,.w2c .clist .fold::after {content:'';position:absolute;left:0;right:0;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform var(--d3) var(--ease-dream);pointer-events:none
+}
+.w2c .clist .crow::before,.w2c .clist .fold::before {top:-1px
+}
+.w2c .clist .crow::after,.w2c .clist .fold::after {bottom:-1px
+}
+.w2c .clist .crow:hover,.w2c .clist .fold:hover {color:var(--accent);z-index:1
+}
+.w2c .clist .crow:hover::before,.w2c .clist .crow:hover::after,.w2c .clist .fold:hover::before,.w2c .clist .fold:hover::after {transform:scaleX(1)
+}
+.w2c .clist .crow .n {font-family:var(--A);font-size:13px;color:var(--muted)
+}
+.w2c .clist .crow .ct {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;min-width:0
+}
+.w2c .clist .crow .here {flex-shrink:0
+}
+.w2c .clist .crow small,.w2c .clist .fold small {font-family:var(--A);font-size:13px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px
+}
+.w2c .clist .crow.read .ct {color:var(--muted)
+}
+.w2c .clist .fold {font-family:var(--NR);color:var(--muted);cursor:pointer
+}
+.w2c .clist .fold small {color:var(--ink);font-weight:600;border-bottom:1.5px solid currentColor;padding-bottom:2px
+}
+.prints {margin-top:32px
+}
+.plist {border-bottom:1px solid var(--line)
+}
+.plist .prow {display:flex;justify-content:space-between;align-items:center;height:50px;border-top:1px solid var(--line);font-size:18px;color:var(--ink);transition:color var(--d2)
+}
+.plist .prow small {font-family:var(--A);font-size:13px;color:var(--muted);transition:color var(--d2)
+}
+.plist .prow:hover,.plist .prow:hover small {color:var(--accent)
+}
+@media (max-width:900px) {
+.w2c .clist.two {grid-template-columns:1fr
+}
+.w2c .clist.two>div:first-child {border-bottom:0
+}
+.w2s .prints {grid-column:1/3
+}
+.w2c .clist .crow,.w2c .clist .fold {font-size:17px
+}
+}
+.w2c .clist .crow,.w2c .clist .fold {height:auto;min-height:54px;padding:14px 0;align-items:start
+}
+.w2c .clist .crow small,.w2c .clist .fold small,.w2c .clist .crow .n,.w2c .clist .fold .n {line-height:26px;align-self:start
+}
+.w2c .clist .fold small {line-height:22px;margin-top:2px
+}
+.w2c .clist .crow .ct {white-space:normal;overflow:visible;display:block
+}
+.w2c .clist .crow .cx {display:-webkit-inline-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:26px;vertical-align:top
+}
+.w2c .clist .crow .here {margin-left:10px;vertical-align:middle;position:relative;top:1px
+}
+.w2c .clist.untitled .crow,.w2c .clist.untitled .fold {grid-template-columns:minmax(0,1fr) auto
+}
+.w2c .clist .fold .cx {font-style:italic
+}
+.w2c .clist .hid {display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d3) var(--ease-dream)
+}
+.w2c .clist .hid>div {overflow:hidden;min-height:0
+}
+.w2c .clist .hid.open {grid-template-rows:1fr
+}
+.w2c .clist .hid>div>.crow {opacity:0;filter:blur(6px);transition:opacity var(--d4) var(--ease-dream),filter var(--d4) var(--ease-dream),color var(--d2)
+}
+.w2c .clist .hid.open>div>.crow {opacity:1;filter:none
+}
+.w2c .clist .fold {transition:opacity var(--d2) var(--ease-soft),min-height var(--d3) var(--ease-dream),padding var(--d3) var(--ease-dream),color var(--d2)
+}
+.w2c .clist .fold.gone {opacity:0;min-height:0;padding:0;height:0;overflow:hidden;border-color:transparent
+}
+@media (prefers-reduced-motion:reduce) {
+.hid,.w2c .clist .fold {transition:none
+}
+.w2c .clist .hid>div>.crow {filter:none;transition:opacity 200ms linear
+}
+}
+.gmeta {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0
+}
+.gmeta svg {flex-shrink:0
+}
+.plist .prow {width:100%;text-align:left;cursor:pointer;column-gap:12px
+}
+.plist button.prow {padding:0;margin:0;border-left:0;border-right:0;border-bottom:0;background:none;font-family:inherit;font-size:18px;letter-spacing:inherit
+}
+.plist .prow small {display:inline-flex;align-items:center;gap:6px;white-space:nowrap
+}
+.pch {transition:transform var(--d3) var(--ease-dream)
+}
+.pfmt.open,.pfmt.open small {color:var(--ink)
+}
+.pst {display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d3) var(--ease-dream)
+}
+.pst>div {overflow:hidden;min-height:0
+}
+.srow {display:flex;justify-content:space-between;align-items:center;height:42px;padding-left:14px;border-top:1px solid var(--line);
+  font-family:var(--A);font-size:14px;color:var(--ink);opacity:0;transform:translateY(-4px);transition:opacity var(--d3) var(--ease-soft),transform var(--d3) var(--ease-dream),color var(--d2)
+}
+.pst.open .srow:nth-child(2) {transition-delay:40ms
+}
+.pst.open .srow:nth-child(3) {transition-delay:80ms
+}
+.srow small {font-family:var(--A);font-size:13px;color:var(--muted);white-space:nowrap;transition:color var(--d2)
+}
+.srow:hover,.srow:hover small {color:var(--accent)
+}
+@media (prefers-reduced-motion:reduce) {
+.pst,.pch {transition:none
+}
+.srow {transform:none;transition:opacity var(--d2)
+}
+}
+.w2c .clist .crow.off {color:var(--muted);cursor:default
+}
+.w2c .clist .crow.off::before,.w2c .clist .crow.off::after {display:none
+}
+.w2c .clist .crow.off small {font-style:italic
+}

@@ -1,3 +1,4 @@
+import "../../css/site/pages/in-print.css";
 import { Link } from "@inertiajs/react";
 import { CSSProperties, Fragment, useEffect, useState } from "react";
 import CoverImage from "@/Components/site/CoverImage";

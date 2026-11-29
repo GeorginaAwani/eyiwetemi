@@ -1,3 +1,4 @@
+import "../../css/site/pages/notes.css";
 import { Link } from "@inertiajs/react";
 import { useEffect, useRef, useState } from "react";
 import Runs, { Run } from "@/Components/site/Runs";

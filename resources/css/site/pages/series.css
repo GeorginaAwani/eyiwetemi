@@ -1,0 +1,29 @@
+/* Series's own styles: rules only this page uses, moved out of the shared site sheets (site/*.css). Imported by the page module, so they load with the page. */
+.sercov .book {box-shadow:0 14px 28px var(--shadow)
+}
+.blist {margin-top:22px;border-bottom:1px solid var(--line)
+}
+.brow {display:flex;gap:24px;align-items:center;padding:22px 0;border-top:1px solid var(--line)
+}
+.brow .book {flex-shrink:0;box-shadow:0 10px 22px var(--shadow)
+}
+.brow .tt {font-family:var(--CD);font-size:28px;line-height:32px;color:var(--ink);margin-top:6px
+}
+.brow .st {margin-top:8px
+}
+@media (max-width:900px) {
+.w2s .sercov {zoom:.5
+}
+.brow .tt {font-size:22px;line-height:26px
+}
+}
+.brow {transition:background-color var(--d2)
+}
+.brow .tl {transition:color var(--d2) var(--ease-soft)
+}
+.brow:hover .tl {color:var(--accent)
+}
+div.brow .tl {cursor:default
+}
+div.brow:hover .tl {color:var(--ink)
+}

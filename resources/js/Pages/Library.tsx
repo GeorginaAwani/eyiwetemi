@@ -1,3 +1,4 @@
+import "../../css/site/pages/library.css";
 import { Link } from '@inertiajs/react';
 import { CSSProperties, KeyboardEvent, useEffect, useRef, useState } from 'react';
 import BookPicture from '@/Components/site/BookPicture';
