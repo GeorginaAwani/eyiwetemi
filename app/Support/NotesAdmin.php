@@ -23,7 +23,7 @@ class NotesAdmin
      */
     public static function props(?int $open, string $work): array
     {
-        $since = DeskPage::heartsSince();
+        $since = DeskNotes::heartsSince();
 
         $notes = Note::query()
             ->with(['draftMedia:id,disk,path', 'draftWork:id,slug'])
@@ -50,7 +50,7 @@ class NotesAdmin
         $note->loadMissing(['draftMedia:id,disk,path', 'draftWork:id,slug']);
 
         if (! array_key_exists('new_likes_count', $note->getAttributes())) {
-            $note->loadCount(self::heartCounts($heartsSince ?? DeskPage::heartsSince()));
+            $note->loadCount(self::heartCounts($heartsSince ?? DeskNotes::heartsSince()));
         }
 
         $state = match ($note->status) {

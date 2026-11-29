@@ -18,6 +18,8 @@ use App\Models\User;
 use App\Models\Work;
 use App\Models\WorkItem;
 use App\Support\Announcer;
+use App\Support\CommentReaders;
+use App\Support\CommentReviewers;
 use App\Support\CommentsInbox;
 use App\Support\Prose;
 use App\Support\ReviewEdit;
@@ -55,7 +57,7 @@ class CommentController extends Controller
      */
     public function readers(Request $request): JsonResponse
     {
-        return response()->json(CommentsInbox::readerGroups(
+        return response()->json(CommentReaders::readerGroups(
             $this->author($request),
             $this->text($request, 'w'),
             $this->text($request, 'q'),
@@ -68,7 +70,7 @@ class CommentController extends Controller
      */
     public function readerItem(Request $request, WorkItem $item): JsonResponse
     {
-        return response()->json(CommentsInbox::itemComments($this->author($request), $item->id, $this->text($request, 'q')));
+        return response()->json(CommentReaders::itemComments($this->author($request), $item->id, $this->text($request, 'q')));
     }
 
     /**
@@ -76,7 +78,7 @@ class CommentController extends Controller
      */
     public function reviewers(Request $request): JsonResponse
     {
-        return response()->json(CommentsInbox::reviewerGroups(
+        return response()->json(CommentReviewers::reviewerGroups(
             $this->text($request, 'w'),
             $this->text($request, 'who'),
             $this->text($request, 'q'),
@@ -122,7 +124,7 @@ class CommentController extends Controller
         }
 
         return response()->json([
-            'reply' => CommentsInbox::reply($reply->load('user:id,name,username,avatar_seed,role')),
+            'reply' => CommentReaders::reply($reply->load('user:id,name,username,avatar_seed,role')),
         ], 201);
     }
 
@@ -198,7 +200,7 @@ class CommentController extends Controller
         $current = $comment->status;
 
         if ($target === $current) {
-            return response()->json(['note' => CommentsInbox::note($comment)]);
+            return response()->json(['note' => CommentReviewers::note($comment)]);
         }
 
         if (in_array($target, [CommentStatus::Accepted, CommentStatus::Rejected], true)) {
@@ -235,7 +237,7 @@ class CommentController extends Controller
             return response()->json(['message' => 'That line has changed.'], 409);
         }
 
-        return response()->json(['note' => CommentsInbox::note($comment)]);
+        return response()->json(['note' => CommentReviewers::note($comment)]);
     }
 
     /**

@@ -23,6 +23,7 @@ use App\Models\Work;
 use App\Models\WorkItem;
 use App\Models\WritingDay;
 use App\Support\DeskPage;
+use App\Support\DeskWriting;
 use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -228,12 +229,12 @@ class DeskPageTest extends TestCase
             'draft_saved_at' => $this->wat('2026-11-23 12:00'),
         ]);
 
-        $rows = DeskPage::writingNow();
+        $rows = DeskWriting::writingNow();
 
         $this->assertSame(['Salt Season', 'Harmattan', 'Midnight Poems'], array_column($rows, 'title'));
         $this->assertSame(['Chapter 9 · 10 min ago', '30 min ago', 'Poem 2 · Mon'], array_column($rows, 'meta'));
         $this->assertSame('/works/'.$novel->slug.'/write/'.$latest->id, $rows[0]['href']);
-        $this->assertCount(2, DeskPage::writingNow(2));
+        $this->assertCount(2, DeskWriting::writingNow(2));
     }
 
     /**
@@ -258,7 +259,7 @@ class DeskPageTest extends TestCase
         $poem = Work::factory()->poem()->public()->create(['title' => 'Harmattan']);
         $this->draftItem($poem, 1, ['title' => null, 'draft_saved_at' => $this->wat($savedAt)]);
 
-        $this->assertSame($expected, DeskPage::writingNow()[0]['meta']);
+        $this->assertSame($expected, DeskWriting::writingNow()[0]['meta']);
     }
 
     public function test_comments_count_unseen_reader_threads_and_show_the_newest_three_with_their_place(): void
