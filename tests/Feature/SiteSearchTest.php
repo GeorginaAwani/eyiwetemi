@@ -210,4 +210,17 @@ class SiteSearchTest extends TestCase
         $this->assertCount(1, $guest['works']);
         $this->assertCount(1, $guest['lines']);
     }
+
+    public function test_the_search_runs_the_same_queries_however_many_works_match(): void
+    {
+        $this->chapter($this->novel('Harbour One'), 'The harbour at dawn.');
+        $withOneMatch = $this->queriesRunBy(fn () => $this->getJson('/search?q=harbour')->assertOk()->assertJsonCount(1, 'lines'));
+
+        foreach (range(2, 8) as $n) {
+            $this->chapter($this->novel("Harbour {$n}"), "The harbour at dusk, {$n}.");
+        }
+        $withManyMatches = $this->queriesRunBy(fn () => $this->getJson('/search?q=harbour')->assertOk()->assertJsonCount(6, 'lines'));
+
+        $this->assertSame($withOneMatch, $withManyMatches);
+    }
 }
