@@ -15,7 +15,6 @@ use App\Models\WorkItem;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
-use Inertia\Inertia;
 
 /**
  * One reading page (R2 Book page): a chapter of a novel, a piece of a collection, or a single story,
@@ -139,9 +138,19 @@ class ReaderPage
             'nav' => $isPiece ? null : $this->nav($number, $items),
             'chapters' => $isPiece ? [] : $items->reject(fn (array $c): bool => $c['unavailable'])
                 ->reject(fn (array $c): bool => $this->isInPrintOnly($c['number']))->values()->all(),
-            'comments' => Inertia::defer(fn (): array => $this->comments($item)),
+            'commentsUrl' => $this->commentsUrl($number),
             'review' => ReviewMarks::forReader($work, $item, $body),
         ];
+    }
+
+    /**
+     * Where the reader fetches this chapter's comments from, after the page opens: a path, so it follows the page's host.
+     */
+    private function commentsUrl(int $number): string
+    {
+        return $this->number === null
+            ? route('works.comments', ['slug' => $this->work->slug], false)
+            : route('works.chapter.comments', ['slug' => $this->work->slug, 'number' => $number], false);
     }
 
     /**
@@ -328,10 +337,11 @@ class ReaderPage
     /**
      * Reader comments, oldest first; replies sit one level under their comment. A deleted comment keeps its
      * place as "Comment deleted" while its replies stay. Her comments carry her photo and "Author".
+     * The reader fetches these from its own endpoint (WorkController::comments), not with the page.
      *
      * @return array{count: int, list: list<array<string, mixed>>, shown: int, repliesShown: int}
      */
-    private function comments(WorkItem $item): array
+    public function comments(WorkItem $item): array
     {
         $all = Comment::withTrashed()
             ->with(self::COMMENT_WITH)
