@@ -3,7 +3,7 @@ import { FormEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode, useCallback,
 import { flushSync } from 'react-dom';
 import { inertWhen } from '@/lib/dom';
 import { fieldErrors, json } from '@/lib/http';
-import { forgetPending, resumePending } from '@/lib/live';
+import { forgetPending } from '@/lib/live';
 import { prefersReducedMotion } from '@/lib/motion';
 import { paths } from '@/lib/paths';
 import { SignInDetail, usernameFrom } from '@/lib/signin';
@@ -285,7 +285,7 @@ const focusFirst = (root: Element | null) => {
  * Sign in / Create account (A · Tabs). Opens from the header, the phone menu, and any Like, Follow or comment
  * when you're signed out (with a why-line); the thing you were doing carries on once you're in.
  */
-export default function SignIn() {
+export default function SignIn({ asked }: { asked: SignInDetail | null }) {
     const page = usePage();
     const flash = (page.props as { signin?: SignInFlash }).signin ?? null;
     const signedIn = page.props.auth.user !== null;
@@ -367,31 +367,18 @@ export default function SignIn() {
         return () => window.removeEventListener('pageshow', onShow);
     }, []);
 
-    /* signed in (here, or back from Google): the Like, Follow or comment you tapped carries on once the card is gone */
+    /* the layout hears the Sign in buttons and anything that needs you signed in, and passes each request down;
+       two frames on, so a card that has only just mounted paints closed first and its open transition runs */
     useEffect(() => {
-        if (!signedIn) {
+        if (!asked) {
             return;
         }
-        const t = window.setTimeout(resumePending, prefersReducedMotion() ? 300 : 700);
+        let frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => show(asked));
+        });
 
-        return () => window.clearTimeout(t);
-    }, [signedIn]);
-
-    /* Sign in buttons, and anything that needs you signed in */
-    useEffect(() => {
-        const onAsk = (e: Event) => {
-            const detail = (e as CustomEvent<SignInDetail>).detail ?? {};
-            if (signedIn) {
-                detail.then?.();
-
-                return;
-            }
-            show(detail);
-        };
-        window.addEventListener('eyi:signin', onAsk);
-
-        return () => window.removeEventListener('eyi:signin', onAsk);
-    }, [show, signedIn]);
+        return () => cancelAnimationFrame(frame);
+    }, [asked, show]);
 
     /* arriving with something to finish: back from Google, a reset link, a private page */
     useEffect(() => {
