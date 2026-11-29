@@ -618,6 +618,15 @@ class AdminPlanTest extends TestCase
         $this->assertDatabaseHas('characters', ['id' => $stranger->id, 'name' => 'Stranger']);
     }
 
+    public function test_another_works_character_is_not_found_even_when_the_change_is_invalid(): void
+    {
+        $work = $this->novel();
+        $stranger = $this->character($this->novel('Other Tide'), 'Stranger');
+
+        $this->asAdmin()->patchJson($this->planUrl($work, '/characters/'.$stranger->id), ['name' => ''])
+            ->assertNotFound();
+    }
+
     public function test_guests_are_sent_to_the_sign_in_and_nothing_is_saved(): void
     {
         $work = $this->novel();
