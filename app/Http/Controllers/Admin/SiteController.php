@@ -4,6 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\SitePageKey;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CheckSiteLinkRequest;
+use App\Http\Requests\Admin\PublishSitePageRequest;
+use App\Http\Requests\Admin\UpdateSitePageDraftRequest;
+use App\Http\Requests\Admin\UploadSitePortraitRequest;
 use App\Models\SitePage;
 use App\Support\ContactAdmin;
 use App\Support\HomePage;
@@ -16,7 +20,6 @@ use App\Support\SitePublisher;
 use App\Support\SiteSharing;
 use App\Support\WorkPresenter;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -48,13 +51,9 @@ class SiteController extends Controller
     /**
      * Her draft of a page, checked and kept in the page's shape. Saving never changes what is live.
      */
-    public function update(Request $request, SitePageKey $key): JsonResponse
+    public function update(UpdateSitePageDraftRequest $request, SitePageKey $key): JsonResponse
     {
-        if (is_array($request->input('draft'))) {
-            $request->merge(['draft' => SitePageDraft::prepare($key, $request->input('draft'))]);
-        }
-
-        $data = $request->validate(SitePageDraft::rules($key));
+        $data = $request->validated();
 
         $savedAt = now();
         $record = SitePage::query()->firstOrCreate(['key' => $key], ['draft' => SitePageDraft::empty($key)]);
@@ -66,12 +65,9 @@ class SiteController extends Controller
     /**
      * Sends the draft out: it becomes what is live, with a version of it. Privacy and Terms can say that the change matters.
      */
-    public function publish(Request $request, SitePageKey $key): JsonResponse
+    public function publish(PublishSitePageRequest $request, SitePageKey $key): JsonResponse
     {
-        $data = $request->validate([
-            'matters' => ['sometimes', 'boolean'],
-            'line' => ['sometimes', 'nullable', 'string', 'max:120'],
-        ]);
+        $data = $request->validated();
 
         $published = SitePublisher::publish($key, $request->user(), $request->boolean('matters'), $data['line'] ?? null);
 
@@ -112,13 +108,8 @@ class SiteController extends Controller
     /**
      * Her portrait, stored as WebP. The draft takes its id when she saves the page.
      */
-    public function portrait(Request $request): JsonResponse
+    public function portrait(UploadSitePortraitRequest $request): JsonResponse
     {
-        $request->validate(
-            ['image' => ['required', ...ImageStore::uploadRules(10240)]],
-            ['image.mimes' => 'That isn’t a picture we can use. Try a JPG, PNG or WebP.', 'image.max' => 'That picture is too big. Try one under 10 MB.'],
-        );
-
         $media = ImageStore::store($request->file('image'), self::PORTRAIT_FOLDER, self::PORTRAIT_SIDE, $request->user(), 'image');
 
         return response()->json(['id' => $media->id, 'src' => WorkPresenter::mediaUrl($media->disk, $media->path)], 201);
@@ -127,9 +118,9 @@ class SiteController extends Controller
     /**
      * Opens a store or pre-order address now and records whether it opened. Only public web addresses are opened.
      */
-    public function linkCheck(Request $request): JsonResponse
+    public function linkCheck(CheckSiteLinkRequest $request): JsonResponse
     {
-        $data = $request->validate(['url' => ['required', 'string', 'max:2048']]);
+        $data = $request->validated();
         $url = SitePageDraft::address($data['url']);
 
         if (! is_string($url) || filter_var($url, FILTER_VALIDATE_URL) === false) {

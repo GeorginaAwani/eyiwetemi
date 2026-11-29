@@ -6,6 +6,10 @@ use App\Enums\PublishStatus;
 use App\Enums\WorkItemType;
 use App\Enums\WorkKind;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\BorrowPiecesRequest;
+use App\Http\Requests\Admin\ReorderChaptersRequest;
+use App\Http\Requests\Admin\SaveOpeningQuoteRequest;
+use App\Http\Requests\Admin\StoreChapterRequest;
 use App\Models\Work;
 use App\Models\WorkItem;
 use App\Support\ChaptersAdmin;
@@ -13,9 +17,7 @@ use App\Support\Prose;
 use App\Support\SiteCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,14 +30,9 @@ class ChapterController extends Controller
     /**
      * New chapter (or part, or piece): at the end, or right after the one she's writing; then straight to it.
      */
-    public function store(Request $request, Work $work): RedirectResponse
+    public function store(StoreChapterRequest $request, Work $work): RedirectResponse
     {
-        abort_unless(in_array($work->kind, [WorkKind::Novel, WorkKind::Collection], true), 404);
-
-        $data = $request->validate([
-            'type' => ['required', Rule::in(['chapter', 'part'])],
-            'after' => ['nullable', 'integer'],
-        ]);
+        $data = $request->validated();
 
         $part = $data['type'] === 'part';
         abort_if($part && $work->kind !== WorkKind::Novel, 422);
@@ -61,9 +58,9 @@ class ChapterController extends Controller
     /**
      * The order she dragged them into.
      */
-    public function order(Request $request, Work $work): JsonResponse
+    public function order(ReorderChaptersRequest $request, Work $work): JsonResponse
     {
-        $ids = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']])['ids'];
+        $ids = $request->validated('ids');
         $own = $work->items()->pluck('id')->all();
 
         abort_unless(count($ids) === count($own) && array_diff($own, $ids) === [], 422);
@@ -87,14 +84,9 @@ class ChapterController extends Controller
     /**
      * A collection takes in poems, stories or essays she has already written (they stay on their own too).
      */
-    public function borrow(Request $request, Work $work): JsonResponse
+    public function borrow(BorrowPiecesRequest $request, Work $work): JsonResponse
     {
-        abort_unless($work->kind === WorkKind::Collection, 404);
-
-        $ids = $request->validate([
-            'works' => ['required', 'array', 'min:1'],
-            'works.*' => ['integer', Rule::exists('works', 'id')->where('kind', $work->collection_kind?->value ?? 'story')],
-        ])['works'];
+        $ids = $request->validated('works');
 
         DB::transaction(function () use ($work, $ids): void {
             foreach (Work::query()->whereIn('id', $ids)->whereNull('collection_id')->get() as $piece) {
@@ -144,11 +136,9 @@ class ChapterController extends Controller
         ]);
     }
 
-    public function saveOpening(Request $request, Work $work): JsonResponse
+    public function saveOpening(SaveOpeningQuoteRequest $request, Work $work): JsonResponse
     {
-        abort_unless($work->kind === WorkKind::Novel, 404);
-
-        $data = $request->validate(['q' => ['nullable', 'string', 'max:2000'], 'by' => ['nullable', 'string', 'max:300']]);
+        $data = $request->validated();
         $q = trim((string) ($data['q'] ?? ''));
         $by = trim((string) ($data['by'] ?? ''));
         $work->forceFill(['opening_quote' => $q === '' ? null : $q, 'opening_quote_by' => $by === '' ? null : $by])->save();

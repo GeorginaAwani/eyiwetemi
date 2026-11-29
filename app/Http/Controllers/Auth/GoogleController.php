@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\FinishGoogleSignUpRequest;
 use App\Models\SocialAccount;
 use App\Models\User;
-use App\Rules\Username;
 use App\Support\OtherSessions;
 use App\Support\Usernames;
 use Illuminate\Http\JsonResponse;
@@ -81,13 +81,9 @@ class GoogleController extends Controller
     /**
      * "One more thing": the username for a new Google account.
      */
-    public function finish(Request $request): JsonResponse
+    public function finish(FinishGoogleSignUpRequest $request): JsonResponse
     {
         $pending = $request->session()->get('google.pending');
-        abort_unless(is_array($pending), 419);
-
-        $request->merge(['username' => Str::lower(trim($request->string('username')->toString()))]);
-        $request->validate(['username' => [new Username]]);
 
         $user = DB::transaction(function () use ($pending, $request): User {
             $user = User::create([

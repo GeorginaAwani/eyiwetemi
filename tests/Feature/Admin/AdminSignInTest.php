@@ -313,6 +313,12 @@ class AdminSignInTest extends TestCase
         $this->assertTrue(Hash::check('right-password', $this->author->fresh()->password));
     }
 
+    public function test_a_new_password_without_an_open_reset_is_a_conflict_before_it_is_checked(): void
+    {
+        $this->postJson(route('admin.signin.reset'), ['password' => 'short'])
+            ->assertStatus(409);
+    }
+
     public function test_her_google_account_leads_to_the_code(): void
     {
         $this->author->socialAccounts()->create(['provider' => 'google', 'provider_user_id' => 'g-1']);

@@ -324,7 +324,7 @@ class AdminNewsletterTest extends TestCase
 
         $this->asAdmin()->putJson($this->url('/newsletter/weekly'), ['day' => 0, 'time' => '09:15'])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['time']);
+            ->assertJsonValidationErrors(['time' => 'Pick a time on the half hour.']);
     }
 
     public function test_a_send_time_that_has_passed_is_refused_and_no_time_puts_the_send_back_on_the_weekly_slot(): void

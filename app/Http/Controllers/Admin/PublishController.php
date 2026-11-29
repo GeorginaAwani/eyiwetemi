@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PublishStatus;
 use App\Enums\WorkItemType;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ScheduleWorkItemRequest;
 use App\Models\Version;
 use App\Models\Work;
 use App\Models\WorkItem;
@@ -34,15 +35,9 @@ class PublishController extends Controller
         return $this->answer($item);
     }
 
-    public function schedule(Request $request, Work $work, WorkItem $item): JsonResponse
+    public function schedule(ScheduleWorkItemRequest $request, Work $work, WorkItem $item): JsonResponse
     {
-        $this->own($work, $item);
-        abort_if($item->type === WorkItemType::Part || $item->status === PublishStatus::Published, 422);
-
-        $data = $request->validate([
-            'day' => ['required', 'date_format:Y-m-d'],
-            'time' => ['required', 'date_format:H:i'],
-        ]);
+        $data = $request->validated();
 
         $at = CarbonImmutable::createFromFormat('Y-m-d H:i', $data['day'].' '.$data['time'], (string) config('eyiwetemi.timezone'));
 

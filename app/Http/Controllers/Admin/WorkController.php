@@ -10,6 +10,7 @@ use App\Enums\WorkItemType;
 use App\Enums\WorkKind;
 use App\Enums\WorkStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CheckWorkTitleRequest;
 use App\Http\Requests\Admin\StoreWorkRequest;
 use App\Http\Requests\Admin\UpdateWorkRequest;
 use App\Models\Genre;
@@ -79,9 +80,8 @@ class WorkController extends Controller
     /**
      * Is this title already one of hers? The New work dialog asks as she types.
      */
-    public function titleTaken(Request $request): JsonResponse
+    public function titleTaken(CheckWorkTitleRequest $request): JsonResponse
     {
-        $request->validate(['title' => ['nullable', 'string', 'max:300'], 'except' => ['nullable', 'string']]);
         $except = $request->filled('except') ? Work::query()->firstWhere('slug', $request->string('except')) : null;
         $taken = WorksAdmin::titleTaken((string) $request->string('title'), $except);
 

@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ScheduleNoteRequest;
+use App\Http\Requests\Admin\StoreNotePhotoRequest;
+use App\Http\Requests\Admin\UpdateNoteDraftRequest;
 use App\Models\Note;
 use App\Models\SiteSetting;
 use App\Models\Work;
@@ -15,7 +18,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
@@ -58,15 +60,9 @@ class NoteController extends Controller
     /**
      * Autosave of the draft: the words, the work it is about, the picture and whether followers hear of it.
      */
-    public function update(Request $request, Note $note): JsonResponse
+    public function update(UpdateNoteDraftRequest $request, Note $note): JsonResponse
     {
-        $data = $request->validate([
-            'body' => ['sometimes', 'array'],
-            'body.type' => ['required_with:body', Rule::in(['doc'])],
-            'work' => ['sometimes', 'nullable', 'string', Rule::exists('works', 'slug')],
-            'photo' => ['sometimes', 'nullable', 'integer', Rule::exists('media', 'id')],
-            'quiet' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $draft = ['updated_at' => now()];
 
@@ -95,13 +91,8 @@ class NoteController extends Controller
     /**
      * A picture in a note, stored like the pictures in essays and stories.
      */
-    public function photo(Request $request, Note $note): JsonResponse
+    public function photo(StoreNotePhotoRequest $request, Note $note): JsonResponse
     {
-        $request->validate(
-            ['image' => ['required', ...ImageStore::uploadRules()]],
-            ['image.mimes' => 'That isn’t a picture we can use. Try a JPG, PNG or WebP.', 'image.max' => 'That picture is too big. Try one under 15 MB.'],
-        );
-
         $media = ImageStore::store($request->file('image'), 'images', self::IMAGE_SIDE, $request->user(), 'image');
         $note->forceFill(['draft_media_id' => $media->id, 'updated_at' => now()])->save();
 
@@ -122,14 +113,9 @@ class NoteController extends Controller
     /**
      * Sends the draft out at a day and time (WAT).
      */
-    public function schedule(Request $request, Note $note): JsonResponse
+    public function schedule(ScheduleNoteRequest $request, Note $note): JsonResponse
     {
-        abort_if($note->status === PublishStatus::Published, 422);
-
-        $data = $request->validate([
-            'day' => ['required', 'date_format:Y-m-d'],
-            'time' => ['required', 'date_format:H:i'],
-        ]);
+        $data = $request->validated();
 
         $at = CarbonImmutable::createFromFormat('Y-m-d H:i', $data['day'].' '.$data['time'], (string) config('eyiwetemi.timezone'));
 

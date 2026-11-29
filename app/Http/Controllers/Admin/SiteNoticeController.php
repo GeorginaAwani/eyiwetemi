@@ -3,14 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SiteNoticeRequest;
 use App\Models\Notice;
 use App\Support\NoticeAdmin;
-use App\Support\SiteChrome;
 use App\Support\SitePages;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -22,9 +20,9 @@ class SiteNoticeController extends Controller
     /** A notice starts at this time of the day (West Africa Time) when she picks a day. */
     private const START_TIME = '09:00';
 
-    public function store(Request $request): JsonResponse
+    public function store(SiteNoticeRequest $request): JsonResponse
     {
-        $data = $this->validated($request, null);
+        $data = $this->notice($request->validated(), null);
 
         if (Notice::query()->current()->exists()) {
             return response()->json(['message' => 'A notice is already up or scheduled. Take it down first.'], 409);
@@ -35,13 +33,9 @@ class SiteNoticeController extends Controller
         return response()->json(['notice' => NoticeAdmin::props()]);
     }
 
-    public function update(Request $request, Notice $notice): JsonResponse
+    public function update(SiteNoticeRequest $request, Notice $notice): JsonResponse
     {
-        if (! $notice->isCurrent()) {
-            return response()->json(['message' => 'Only a notice that is up or scheduled can be changed.'], 409);
-        }
-
-        $notice->update($this->validated($request, $notice));
+        $notice->update($this->notice($request->validated(), $notice));
 
         return response()->json(['notice' => NoticeAdmin::props()]);
     }
@@ -65,25 +59,13 @@ class SiteNoticeController extends Controller
     }
 
     /**
-     * The notice's text, link, start and end, checked and in the shape the notice keeps. A notice that is up and kept
-     * with "now" keeps its start.
+     * The checked notice (SiteNoticeRequest) with its start and end worked out and the days and times checked against
+     * the clock. A notice that is up and kept with "now" keeps its start.
      *
      * @return array{text: string, link_target: string|null, starts_at: CarbonImmutable, ends_at: CarbonImmutable|null}
      */
-    private function validated(Request $request, ?Notice $editing): array
+    private function notice(array $data, ?Notice $editing): array
     {
-        $data = $request->validate([
-            'text' => ['required', 'string', 'max:70'],
-            'link' => ['nullable', 'string', Rule::in(['', ...SiteChrome::noticeTargets()])],
-            'starts' => ['required', 'string', 'regex:/^(now|\d{4}-\d{2}-\d{2})$/'],
-            'ends' => ['nullable', 'array'],
-            'ends.day' => ['required_with:ends', 'date_format:Y-m-d'],
-            'ends.time' => ['required_with:ends', 'date_format:H:i'],
-        ], [
-            'text.required' => 'Write the notice first.',
-            'text.max' => 'Keep the notice to 70 characters.',
-        ]);
-
         $now = CarbonImmutable::now((string) config('eyiwetemi.timezone'));
 
         if ($data['starts'] === 'now') {

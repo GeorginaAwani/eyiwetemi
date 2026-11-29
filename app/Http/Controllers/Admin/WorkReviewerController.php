@@ -2,15 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\UserRole;
 use App\Enums\Visibility;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreWorkReviewerRequest;
 use App\Models\Work;
 use App\Support\WorksAdmin;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 /**
  * A work's Reviewers field: give one of her reviewers this work, or take it away (at once, no email; their comments stay).
@@ -18,11 +16,9 @@ use Illuminate\Validation\Rule;
  */
 class WorkReviewerController extends Controller
 {
-    public function store(Request $request, Work $work): JsonResponse
+    public function store(StoreWorkReviewerRequest $request, Work $work): JsonResponse
     {
-        $data = $request->validate([
-            'user_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', UserRole::Reviewer->value)],
-        ]);
+        $data = $request->validated();
 
         $work->reviewers()->syncWithoutDetaching([$data['user_id']]);
 

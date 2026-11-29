@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SeriesNameRequest;
 use App\Models\Series;
 use App\Models\SlugHistory;
 use App\Support\WorksAdmin;
-use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -16,9 +16,9 @@ use Illuminate\Support\Str;
  */
 class SeriesController extends Controller
 {
-    public function store(Request $request): JsonResponse
+    public function store(SeriesNameRequest $request): JsonResponse
     {
-        $name = $this->name($request, null);
+        $name = $this->name($request);
 
         $series = Series::query()->create([
             'name' => $name,
@@ -32,9 +32,9 @@ class SeriesController extends Controller
     /**
      * Rename: the series page moves to the new address, and the old one still leads there.
      */
-    public function update(Request $request, Series $series): JsonResponse
+    public function update(SeriesNameRequest $request, Series $series): JsonResponse
     {
-        $name = $this->name($request, $series);
+        $name = $this->name($request);
         $slug = $this->slug($name, $series);
 
         if ($slug !== $series->slug) {
@@ -47,21 +47,11 @@ class SeriesController extends Controller
         return response()->json(['series' => ['id' => $series->id, 'name' => $series->name, 'books' => $series->works()->count()]]);
     }
 
-    private function name(Request $request, ?Series $except): string
+    /**
+     * The name as it is kept: checked by SeriesNameRequest, then tidied.
+     */
+    private function name(Request $request): string
     {
-        $request->validate([
-            'name' => ['required', 'string', 'max:120', function (string $attribute, mixed $value, Closure $fail) use ($except): void {
-                $clash = Series::query()
-                    ->where('name_key', WorksAdmin::titleKey((string) $value))
-                    ->when($except, fn ($query) => $query->whereKeyNot($except->id))
-                    ->first();
-
-                if ($clash) {
-                    $fail("You already have a series called {$clash->name}.");
-                }
-            }],
-        ], ['name.required' => 'Give it a name.']);
-
         return WorksAdmin::cleanTitle((string) $request->input('name'));
     }
 

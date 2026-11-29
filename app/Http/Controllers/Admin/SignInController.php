@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\Fortify\PasswordValidationRules;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ResetAdminPasswordRequest;
+use App\Http\Requests\Admin\SignInBackupCodeRequest;
+use App\Http\Requests\Admin\SignInCodeRequest;
+use App\Http\Requests\Admin\SignInEmailRequest;
 use App\Models\LoginLink;
 use App\Models\SocialAccount;
 use App\Models\User;
@@ -30,8 +33,6 @@ use Throwable;
  */
 class SignInController extends Controller
 {
-    use PasswordValidationRules;
-
     public function __construct(private AdminSignIn $signIn) {}
 
     public function show(Request $request): Response|RedirectResponse
@@ -56,16 +57,16 @@ class SignInController extends Controller
     }
 
     /** Email: only checks whether sign-in is paused for it. */
-    public function email(Request $request): JsonResponse
+    public function email(SignInEmailRequest $request): JsonResponse
     {
-        $email = $this->validEmail($request);
+        $email = $request->normalisedEmail();
 
         return response()->json(['pausedFor' => $this->signIn->pausedFor($email)]);
     }
 
-    public function password(Request $request): JsonResponse
+    public function password(SignInEmailRequest $request): JsonResponse
     {
-        $email = $this->validEmail($request);
+        $email = $request->normalisedEmail();
         $request->validate(['password' => ['required', 'string']], ['password.required' => 'Type your password first.']);
 
         if ($paused = $this->signIn->pausedFor($email)) {
@@ -81,9 +82,8 @@ class SignInController extends Controller
         return $this->passed($request, $user, 'password');
     }
 
-    public function code(Request $request): JsonResponse
+    public function code(SignInCodeRequest $request): JsonResponse
     {
-        $request->validate(['code' => ['required', 'string']]);
         $user = $this->signIn->pending($request);
 
         if (! $user) {
@@ -101,9 +101,8 @@ class SignInController extends Controller
         return response()->json(['redirect' => $this->intended($request)]);
     }
 
-    public function backup(Request $request): JsonResponse
+    public function backup(SignInBackupCodeRequest $request): JsonResponse
     {
-        $request->validate(['code' => ['required', 'string']], ['code.required' => 'Type a backup code first.']);
         $user = $this->signIn->pending($request);
 
         if (! $user) {
@@ -122,9 +121,9 @@ class SignInController extends Controller
     }
 
     /** Email me a sign-in link: works for 15 minutes, once. */
-    public function sendLink(Request $request): JsonResponse
+    public function sendLink(SignInEmailRequest $request): JsonResponse
     {
-        $email = $this->validEmail($request);
+        $email = $request->normalisedEmail();
 
         if ($user = $this->signIn->author($email)) {
             $token = Str::random(64);
@@ -159,9 +158,9 @@ class SignInController extends Controller
     }
 
     /** Forgot it?: a reset link to her inbox (the same answer for any email). */
-    public function forgot(Request $request): JsonResponse
+    public function forgot(SignInEmailRequest $request): JsonResponse
     {
-        $email = $this->validEmail($request);
+        $email = $request->normalisedEmail();
 
         if ($user = $this->signIn->author($email)) {
             $user->notify(new ResetPassword(Password::broker()->createToken($user), $user->email));
@@ -178,12 +177,9 @@ class SignInController extends Controller
         return redirect()->route('admin.signin');
     }
 
-    public function reset(Request $request): JsonResponse
+    public function reset(ResetAdminPasswordRequest $request): JsonResponse
     {
         $reset = $request->session()->get('admin.reset');
-        abort_unless(is_array($reset), 409);
-
-        $request->validate(['password' => $this->passwordRules()], $this->passwordMessages());
 
         $user = null;
         $status = Password::broker()->reset(
@@ -264,16 +260,6 @@ class SignInController extends Controller
         $this->signIn->forgetDevice($request, $request->user());
 
         return response()->json(['ok' => true]);
-    }
-
-    private function validEmail(Request $request): string
-    {
-        $request->validate(
-            ['email' => ['required', 'string', 'email', 'max:255']],
-            ['email.required' => 'Type your email first.', 'email.email' => 'That doesn’t look like an email.'],
-        );
-
-        return Str::lower(trim($request->string('email')->toString()));
     }
 
     private function passed(Request $request, User $user, string $via): JsonResponse

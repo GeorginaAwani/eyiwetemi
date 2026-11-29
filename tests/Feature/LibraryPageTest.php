@@ -139,6 +139,13 @@ class LibraryPageTest extends TestCase
         );
     }
 
+    public function test_show_more_refuses_a_tab_the_library_does_not_have(): void
+    {
+        $this->getJson('/library-rows?tab=gossip&shown=0')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['tab']);
+    }
+
     public function test_the_library_and_show_more_run_the_same_queries_however_many_works_they_list(): void
     {
         $this->poem('Harmattan', 1);

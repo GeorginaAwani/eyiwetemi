@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SubscribeRequest;
+use App\Http\Requests\UpdateSubscriptionKindsRequest;
 use App\Mail\NewsletterWelcome;
 use App\Models\NewsletterStop;
 use App\Models\Subscriber;
@@ -10,7 +11,6 @@ use App\Support\NewsletterEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -49,12 +49,9 @@ class EmailsController extends Controller
         return Inertia::render('Emails', ['email' => $subscriber->email, 'kinds' => $subscriber->kinds, 'token' => $token]);
     }
 
-    public function update(Request $request, string $token): RedirectResponse
+    public function update(UpdateSubscriptionKindsRequest $request, string $token): RedirectResponse
     {
-        $data = $request->validate([
-            'kinds' => ['required', 'array', 'min:1'],
-            'kinds.*' => ['string', Rule::in(SubscribeRequest::KINDS)],
-        ]);
+        $data = $request->validated();
 
         $this->subscriber($token)->update(['kinds' => array_values(array_intersect(SubscribeRequest::KINDS, $data['kinds']))]);
 

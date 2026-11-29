@@ -2,6 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ChangeEmailRequest;
+use App\Http\Requests\ChangeNameRequest;
+use App\Http\Requests\ChangeNotificationRequest;
+use App\Http\Requests\ChangePasswordRequest;
+use App\Http\Requests\ChangeReadingRequest;
+use App\Http\Requests\DeleteAccountRequest;
 use App\Mail\ConfirmEmailChange;
 use App\Models\Comment;
 use App\Models\User;
@@ -18,7 +24,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -31,14 +36,8 @@ class SettingsController extends Controller
     /**
      * Change the name shown on the account.
      */
-    public function name(Request $request): JsonResponse
+    public function name(ChangeNameRequest $request): JsonResponse
     {
-        $request->merge(['name' => $request->string('name')->trim()->toString()]);
-        $request->validate(['name' => ['required', 'string', 'max:80']], [
-            'name.required' => 'Type your name.',
-            'name.max' => 'Keep it under 80 characters.',
-        ]);
-
         $user = $this->user($request);
         $user->forceFill(['name' => $request->string('name')->toString()])->save();
 
@@ -89,18 +88,9 @@ class SettingsController extends Controller
     /**
      * Ask to change the email. Nothing changes until the new address opens the link in its email.
      */
-    public function email(Request $request): JsonResponse
+    public function email(ChangeEmailRequest $request): JsonResponse
     {
         $user = $this->user($request);
-        $request->merge(['email' => $request->string('email')->trim()->lower()->toString()]);
-        $request->validate([
-            'email' => ['bail', 'required', 'email', 'max:255', Rule::notIn([$user->email]), Rule::unique(User::class)],
-        ], [
-            'email.required' => 'Type your new email.',
-            'email.email' => 'That doesn’t look like an email.',
-            'email.not_in' => 'That’s your email now.',
-            'email.unique' => 'That email already has an account.',
-        ]);
 
         if ($user->password === null) {
             $this->invalid('password', 'Add a password first.');
@@ -166,22 +156,9 @@ class SettingsController extends Controller
      * Set a new password, or add one to a Google-only account (which needs no current password).
      * The reader stays signed in.
      */
-    public function password(Request $request): JsonResponse
+    public function password(ChangePasswordRequest $request): JsonResponse
     {
         $user = $this->user($request);
-        $rules = ['password' => ['required', 'string', 'min:8', 'max:255']];
-        $messages = [
-            'password.required' => 'Type a new password.',
-            'password.min' => 'At least 8 characters.',
-        ];
-
-        if ($user->password !== null) {
-            $rules['current_password'] = ['required', 'current_password'];
-            $messages['current_password.required'] = 'Type your current password.';
-            $messages['current_password.current_password'] = 'That password doesn’t match.';
-        }
-
-        $request->validate($rules, $messages);
 
         $user->forceFill(['password' => $request->input('password')])->save();
         OtherSessions::end($user, $request->session()->getId());
@@ -203,12 +180,9 @@ class SettingsController extends Controller
     /**
      * Switch one notice on or off, for the site or for email.
      */
-    public function notifications(Request $request): JsonResponse
+    public function notifications(ChangeNotificationRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'key' => ['required', 'string', Rule::in(array_keys(Preferences::NOTIFICATION_DEFAULTS))],
-            'on' => ['required', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $user = $this->user($request);
         $preferences = $user->preferences ?? [];
@@ -221,15 +195,9 @@ class SettingsController extends Controller
     /**
      * How a chapter reads: only the settings sent are changed, the rest stay as they were.
      */
-    public function reading(Request $request): JsonResponse
+    public function reading(ChangeReadingRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'size' => ['sometimes', 'integer', 'between:1,4'],
-            'font' => ['sometimes', 'in:serif,sans'],
-            'width' => ['sometimes', 'in:narrow,wide'],
-            'lines' => ['sometimes', 'in:close,airy'],
-            'theme' => ['sometimes', 'in:white,paper,grey,night'],
-        ]);
+        $data = $request->validated();
 
         if (isset($data['size'])) {
             $data['size'] = (int) $data['size'];
@@ -247,13 +215,9 @@ class SettingsController extends Controller
      * Delete the account. Their own comments are blanked and removed, so replies from others stay under
      * "Comment deleted". Then they are signed out.
      */
-    public function destroy(Request $request): JsonResponse
+    public function destroy(DeleteAccountRequest $request): JsonResponse
     {
         $user = $this->user($request);
-
-        if ($request->string('username')->trim()->lower()->toString() !== Str::lower($user->username)) {
-            $this->invalid('username', 'Type your username to confirm.');
-        }
 
         DB::transaction(function () use ($user): void {
             $user->comments()->withTrashed()->get()->each(function (Comment $comment): void {

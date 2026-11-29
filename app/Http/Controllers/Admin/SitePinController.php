@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\MoveSitePinDateRequest;
+use App\Http\Requests\Admin\UpdateSitePinRequest;
 use App\Models\Work;
 use App\Support\HomePage;
 use App\Support\HomePin;
 use App\Support\SitePages;
 use App\Support\WorkPresenter;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -20,14 +21,9 @@ class SitePinController extends Controller
     /**
      * Pins a work, readers can see, with something out, until a day and time in the future (West Africa Time).
      */
-    public function update(Request $request): JsonResponse
+    public function update(UpdateSitePinRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'slug' => ['required', 'string', 'max:255'],
-            'until' => ['required', 'array'],
-            'until.day' => ['required', 'date_format:Y-m-d'],
-            'until.time' => ['required', 'date_format:H:i'],
-        ]);
+        $data = $request->validated();
 
         $work = $this->leadable($data['slug']);
         $until = SitePages::fromWat($data['until']['day'].' '.$data['until']['time']);
@@ -44,9 +40,9 @@ class SitePinController extends Controller
     /**
      * Moves the pin's end to another day, keeping its time of day.
      */
-    public function date(Request $request): JsonResponse
+    public function date(MoveSitePinDateRequest $request): JsonResponse
     {
-        $data = $request->validate(['until' => ['required', 'string', 'date_format:Y-m-d']]);
+        $data = $request->validated();
         $pin = HomePin::current();
 
         if ($pin === null || $pin['until'] === null) {

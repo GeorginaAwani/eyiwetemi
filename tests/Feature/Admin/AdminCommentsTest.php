@@ -317,6 +317,19 @@ class AdminCommentsTest extends TestCase
         $this->assertSame($kemi->id, $answer->reply_to_user_id);
     }
 
+    public function test_an_answer_with_no_text_is_refused_and_nothing_is_saved(): void
+    {
+        $work = $this->emberGate();
+        $chapter = $this->chapter($work, 1, 'The Lamps');
+        $top = $this->comment($chapter, $this->reader, 'Loved the lamps.');
+
+        $this->asAdmin()->postJson($this->url('/comments/'.$top->id.'/reply'), ['body' => ''])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['body']);
+
+        $this->assertDatabaseCount('comments', 1);
+    }
+
     public function test_like_and_unlike_keep_the_count_and_the_writers_flag(): void
     {
         $work = $this->emberGate();

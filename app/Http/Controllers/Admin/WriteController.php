@@ -8,6 +8,9 @@ use App\Enums\VersionLabel;
 use App\Enums\WorkItemType;
 use App\Enums\WorkKind;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ResolveTwoDraftsRequest;
+use App\Http\Requests\Admin\SaveDraftRequest;
+use App\Http\Requests\Admin\StoreWriteImageRequest;
 use App\Models\Media;
 use App\Models\Work;
 use App\Models\WorkItem;
@@ -23,10 +26,8 @@ use App\Support\WorkPresenter;
 use App\Support\WritePage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -105,22 +106,9 @@ class WriteController extends Controller
      * A page sent with `base` (the draft revision it was written from) is refused with a 409 "Two drafts" when the
      * draft has moved on since, and nothing is saved.
      */
-    public function save(Request $request, Work $work, WorkItem $item): JsonResponse
+    public function save(SaveDraftRequest $request, Work $work, WorkItem $item): JsonResponse
     {
-        abort_unless($item->work_id === $work->id, 404);
-
-        $data = $request->validate([
-            'body' => ['sometimes', 'array'],
-            'body.type' => ['required_with:body', Rule::in(['doc'])],
-            'base' => ['sometimes', 'integer', 'min:0'],
-            'title' => ['sometimes', 'nullable', 'string', 'max:300'],
-            'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
-            'pov' => ['sometimes', 'nullable', 'integer', Rule::exists('characters', 'id')->where('work_id', $work->id)],
-            'quote' => ['sometimes', 'nullable', 'array'],
-            'quote.q' => ['nullable', 'string', 'max:2000'],
-            'quote.by' => ['nullable', 'string', 'max:300'],
-            'soundtrack' => ['sometimes', 'nullable', 'string', 'max:500', 'regex:#^https://(www\.|m\.|music\.)?(youtube\.com|youtu\.be|open\.spotify\.com)/#i'],
-        ], ['soundtrack.regex' => 'Paste a YouTube or Spotify link.']);
+        $data = $request->validated();
 
         if (strlen((string) $request->getContent()) > 3_000_000) {
             abort(413);
@@ -203,17 +191,8 @@ class WriteController extends Controller
      * device's page as the draft and the server's draft goes into Versions; "other" keeps the server's draft and this
      * device's page goes into Versions.
      */
-    public function twoDrafts(Request $request, Work $work, WorkItem $item): JsonResponse
+    public function twoDrafts(ResolveTwoDraftsRequest $request, Work $work, WorkItem $item): JsonResponse
     {
-        abort_unless($item->work_id === $work->id, 404);
-
-        $request->validate([
-            'keep' => ['required', Rule::in(['this', 'other'])],
-            'body' => ['required', 'array'],
-            'body.type' => ['required', Rule::in(['doc'])],
-            'revision' => ['required', 'integer', 'min:0'],
-        ]);
-
         if (strlen((string) $request->getContent()) > 3_000_000) {
             abort(413);
         }
@@ -311,15 +290,8 @@ class WriteController extends Controller
     /**
      * A picture in an essay or story.
      */
-    public function image(Request $request, Work $work, WorkItem $item): JsonResponse
+    public function image(StoreWriteImageRequest $request, Work $work, WorkItem $item): JsonResponse
     {
-        abort_unless($item->work_id === $work->id, 404);
-
-        $request->validate(
-            ['image' => ['required', ...ImageStore::uploadRules()]],
-            ['image.mimes' => 'That isn’t a picture we can use. Try a JPG, PNG or WebP.', 'image.max' => 'That picture is too big. Try one under 15 MB.'],
-        );
-
         $media = ImageStore::store($request->file('image'), 'images', self::IMAGE_SIDE, $request->user(), 'image');
 
         return response()->json(['mediaId' => $media->id, 'src' => WorkPresenter::mediaUrl($media->disk, $media->path)], 201);

@@ -4,6 +4,21 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ResearchKind;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\DestroyWorldGroupRequest;
+use App\Http\Requests\Admin\StoreCharacterLinkRequest;
+use App\Http\Requests\Admin\StoreCharacterRequest;
+use App\Http\Requests\Admin\StorePlotPointRequest;
+use App\Http\Requests\Admin\StorePlotThreadRequest;
+use App\Http\Requests\Admin\StoreResearchItemRequest;
+use App\Http\Requests\Admin\StoreWorldEntryRequest;
+use App\Http\Requests\Admin\UpdateCharacterLinkRequest;
+use App\Http\Requests\Admin\UpdateCharacterRequest;
+use App\Http\Requests\Admin\UpdatePlanNotesRequest;
+use App\Http\Requests\Admin\UpdatePlotPointRequest;
+use App\Http\Requests\Admin\UpdatePlotThreadRequest;
+use App\Http\Requests\Admin\UpdateResearchItemRequest;
+use App\Http\Requests\Admin\UpdateWorldEntryRequest;
+use App\Http\Requests\Admin\WorldGroupRequest;
 use App\Models\Character;
 use App\Models\CharacterLink;
 use App\Models\Media;
@@ -20,12 +35,10 @@ use App\Support\PlanPage;
 use App\Support\SafeFetch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -39,7 +52,7 @@ class PlanController extends Controller
     private const ALLOWED_TAGS = ['p', 'br', 'b', 'strong', 'i', 'em', 'ul', 'li'];
 
     /** Longest notes text kept. */
-    private const MAX_HTML = 20000;
+    public const MAX_HTML = 20000;
 
     /** Uploaded research files live under this folder; only those are deleted with their item. */
     public const RESEARCH_FOLDER = 'research';
@@ -47,12 +60,9 @@ class PlanController extends Controller
     /** Pictures in research are made no bigger than this on their longest side. */
     private const RESEARCH_IMAGE_SIDE = 2000;
 
-    public function storeCharacter(Request $request, Work $work): JsonResponse
+    public function storeCharacter(StoreCharacterRequest $request, Work $work): JsonResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'typedAs' => ['nullable', 'string', 'max:120'],
-        ]);
+        $data = $request->validated();
         $name = trim($data['name']);
 
         Character::query()->create([
@@ -65,18 +75,9 @@ class PlanController extends Controller
         return $this->plan($work, 201);
     }
 
-    public function updateCharacter(Request $request, Work $work, Character $character): JsonResponse
+    public function updateCharacter(UpdateCharacterRequest $request, Work $work, Character $character): JsonResponse
     {
-        abort_unless($character->work_id === $work->id, 404);
-
-        $data = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:120'],
-            'typedAs' => ['sometimes', 'nullable', 'string', 'max:120'],
-            'aliases' => ['sometimes', 'nullable', 'array', 'max:10'],
-            'aliases.*' => ['nullable', 'string', 'max:120'],
-            'role' => ['sometimes', 'nullable', 'string', 'max:160'],
-            'notes' => ['sometimes', 'nullable', 'string', 'max:'.self::MAX_HTML],
-        ]);
+        $data = $request->validated();
 
         if (array_key_exists('name', $data)) {
             $character->name = trim($data['name']);
@@ -121,13 +122,9 @@ class PlanController extends Controller
     /**
      * A link is kept both ways, with the same label; a pair that is already linked is left as it is.
      */
-    public function storeLink(Request $request, Work $work): JsonResponse
+    public function storeLink(StoreCharacterLinkRequest $request, Work $work): JsonResponse
     {
-        $data = $request->validate([
-            'character' => ['required', 'integer', Rule::exists('characters', 'id')->where('work_id', $work->id)],
-            'to' => ['required', 'integer', 'different:character', Rule::exists('characters', 'id')->where('work_id', $work->id)],
-            'label' => ['nullable', 'string', 'max:80'],
-        ]);
+        $data = $request->validated();
 
         $from = (int) $data['character'];
         $to = (int) $data['to'];
@@ -145,12 +142,9 @@ class PlanController extends Controller
         return $this->plan($work, 201);
     }
 
-    public function updateLink(Request $request, Work $work, CharacterLink $link): JsonResponse
+    public function updateLink(UpdateCharacterLinkRequest $request, Work $work, CharacterLink $link): JsonResponse
     {
-        $link->loadMissing('character:id,work_id');
-        abort_unless($link->character?->work_id === $work->id, 404);
-
-        $data = $request->validate(['label' => ['present', 'nullable', 'string', 'max:80']]);
+        $data = $request->validated();
 
         $this->bothWays($link)->update(['label' => $this->nullable($data['label'])]);
 
@@ -167,9 +161,9 @@ class PlanController extends Controller
         return $this->plan($work);
     }
 
-    public function storeGroup(Request $request, Work $work): JsonResponse
+    public function storeGroup(WorldGroupRequest $request, Work $work): JsonResponse
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:60']]);
+        $data = $request->validated();
 
         WorldGroup::query()->create([
             'work_id' => $work->id,
@@ -180,11 +174,9 @@ class PlanController extends Controller
         return $this->plan($work, 201);
     }
 
-    public function updateGroup(Request $request, Work $work, WorldGroup $group): JsonResponse
+    public function updateGroup(WorldGroupRequest $request, Work $work, WorldGroup $group): JsonResponse
     {
-        abort_unless($group->work_id === $work->id, 404);
-
-        $data = $request->validate(['name' => ['required', 'string', 'max:60']]);
+        $data = $request->validated();
 
         $group->update(['name' => trim($data['name'])]);
 
@@ -194,11 +186,9 @@ class PlanController extends Controller
     /**
      * The group's entries move to the chosen group (or the first one left), after its entries.
      */
-    public function destroyGroup(Request $request, Work $work, WorldGroup $group): JsonResponse
+    public function destroyGroup(DestroyWorldGroupRequest $request, Work $work, WorldGroup $group): JsonResponse
     {
-        abort_unless($group->work_id === $work->id, 404);
-
-        $data = $request->validate(['move_to' => ['nullable', 'integer']]);
+        $data = $request->validated();
 
         DB::transaction(function () use ($work, $group, $data): void {
             $others = $work->worldGroups()->whereKeyNot($group->id)->orderBy('position')->orderBy('id')->get();
@@ -225,12 +215,9 @@ class PlanController extends Controller
         return $this->plan($work);
     }
 
-    public function storeEntry(Request $request, Work $work): JsonResponse
+    public function storeEntry(StoreWorldEntryRequest $request, Work $work): JsonResponse
     {
-        $data = $request->validate([
-            'group' => ['required', 'integer', Rule::exists('world_groups', 'id')->where('work_id', $work->id)],
-            'name' => ['required', 'string', 'max:120'],
-        ]);
+        $data = $request->validated();
 
         $group = (int) $data['group'];
         $name = trim($data['name']);
@@ -245,18 +232,9 @@ class PlanController extends Controller
         return $this->plan($work, 201);
     }
 
-    public function updateEntry(Request $request, Work $work, WorldEntry $entry): JsonResponse
+    public function updateEntry(UpdateWorldEntryRequest $request, Work $work, WorldEntry $entry): JsonResponse
     {
-        $entry->loadMissing('group:id,work_id');
-        abort_unless($entry->group?->work_id === $work->id, 404);
-
-        $data = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:120'],
-            'typedAs' => ['sometimes', 'nullable', 'string', 'max:120'],
-            'description' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'notes' => ['sometimes', 'nullable', 'string', 'max:'.self::MAX_HTML],
-            'group' => ['sometimes', 'required', 'integer', Rule::exists('world_groups', 'id')->where('work_id', $work->id)],
-        ]);
+        $data = $request->validated();
 
         if (array_key_exists('name', $data)) {
             $entry->name = trim($data['name']);
@@ -300,9 +278,9 @@ class PlanController extends Controller
     /**
      * Each new thread takes the next colour in turn.
      */
-    public function storeThread(Request $request, Work $work): JsonResponse
+    public function storeThread(StorePlotThreadRequest $request, Work $work): JsonResponse
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:60']]);
+        $data = $request->validated();
 
         PlotThread::query()->create([
             'work_id' => $work->id,
@@ -314,14 +292,9 @@ class PlanController extends Controller
         return $this->plan($work, 201);
     }
 
-    public function updateThread(Request $request, Work $work, PlotThread $thread): JsonResponse
+    public function updateThread(UpdatePlotThreadRequest $request, Work $work, PlotThread $thread): JsonResponse
     {
-        abort_unless($thread->work_id === $work->id, 404);
-
-        $data = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:60'],
-            'colour' => ['sometimes', 'integer', 'between:0,5'],
-        ]);
+        $data = $request->validated();
 
         if (array_key_exists('name', $data)) {
             $thread->name = trim($data['name']);
@@ -358,13 +331,9 @@ class PlanController extends Controller
         return $this->plan($work);
     }
 
-    public function storePoint(Request $request, Work $work): JsonResponse
+    public function storePoint(StorePlotPointRequest $request, Work $work): JsonResponse
     {
-        $data = $request->validate([
-            'thread' => ['required', 'integer', Rule::exists('plot_threads', 'id')->where('work_id', $work->id)],
-            'item' => ['nullable', 'integer', Rule::exists('work_items', 'id')->where('work_id', $work->id)],
-            'text' => ['required', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
 
         PlotPoint::query()->create([
             'plot_thread_id' => (int) $data['thread'],
@@ -376,16 +345,9 @@ class PlanController extends Controller
         return $this->plan($work, 201);
     }
 
-    public function updatePoint(Request $request, Work $work, PlotPoint $point): JsonResponse
+    public function updatePoint(UpdatePlotPointRequest $request, Work $work, PlotPoint $point): JsonResponse
     {
-        $point->loadMissing('thread:id,work_id');
-        abort_unless($point->thread?->work_id === $work->id, 404);
-
-        $data = $request->validate([
-            'thread' => ['sometimes', 'required', 'integer', Rule::exists('plot_threads', 'id')->where('work_id', $work->id)],
-            'item' => ['sometimes', 'nullable', 'integer', Rule::exists('work_items', 'id')->where('work_id', $work->id)],
-            'text' => ['sometimes', 'required', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
 
         if (array_key_exists('thread', $data)) {
             $point->plot_thread_id = (int) $data['thread'];
@@ -417,21 +379,12 @@ class PlanController extends Controller
     /**
      * A link keeps its page title (or its host when the page can't be read); a picture or PDF is kept as it is.
      */
-    public function storeResearch(Request $request, Work $work): JsonResponse
+    public function storeResearch(StoreResearchItemRequest $request, Work $work): JsonResponse
     {
         $kind = (string) $request->input('kind');
         $isUpload = in_array($kind, ['img', 'file'], true);
 
-        $data = $request->validate([
-            'kind' => ['required', Rule::in(['link', 'note', 'img', 'file'])],
-            'url' => [$kind === 'link' ? 'required' : 'nullable', 'url:http,https', 'max:2048'],
-            'title' => ['nullable', 'string', 'max:300'],
-            'note' => ['nullable', 'string', 'max:5000'],
-            'file' => [$isUpload ? 'required' : 'nullable', ...($kind === 'img' ? ImageStore::uploadRules() : ['file', 'mimes:pdf', 'max:25600'])],
-        ], [
-            'file.mimes' => 'That isn’t a file we can keep. Pictures go in as JPG, PNG or WebP; papers as PDF.',
-            'file.max' => 'That file is too big. Pictures can be up to 15 MB, PDFs up to 25 MB.',
-        ]);
+        $data = $request->validated();
 
         $title = $this->nullable($data['title'] ?? null);
         $url = null;
@@ -471,17 +424,9 @@ class PlanController extends Controller
     /**
      * Ties are replaced as a whole when sent; the ones that point outside this work are refused before anything changes.
      */
-    public function updateResearch(Request $request, Work $work, ResearchItem $research): JsonResponse
+    public function updateResearch(UpdateResearchItemRequest $request, Work $work, ResearchItem $research): JsonResponse
     {
-        abort_unless($research->work_id === $work->id, 404);
-
-        $data = $request->validate([
-            'title' => ['sometimes', 'nullable', 'string', 'max:300'],
-            'url' => ['sometimes', 'required', 'url:http,https', 'max:2048'],
-            'note' => ['sometimes', 'nullable', 'string', 'max:5000'],
-            'ties' => ['sometimes', 'array', 'max:200'],
-            'ties.*' => ['string', Rule::regex('/^(c|e|t|i):\d+$/')],
-        ]);
+        $data = $request->validated();
 
         $targets = array_key_exists('ties', $data) ? $this->tieTargets($work, $data['ties']) : null;
 
@@ -534,9 +479,9 @@ class PlanController extends Controller
         return $this->plan($work);
     }
 
-    public function updateNotes(Request $request, Work $work): JsonResponse
+    public function updateNotes(UpdatePlanNotesRequest $request, Work $work): JsonResponse
     {
-        $data = $request->validate(['html' => ['present', 'nullable', 'string', 'max:'.self::MAX_HTML]]);
+        $data = $request->validated();
 
         $work->forceFill(['plan_notes' => ['html' => $this->html($data['html'] ?? '')]])->save();
 
