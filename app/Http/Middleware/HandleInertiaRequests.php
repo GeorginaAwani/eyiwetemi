@@ -3,7 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\CommentsInbox;
-use App\Support\DeskPage;
+use App\Support\DeskWriting;
 use App\Support\Preferences;
 use App\Support\SiteChrome;
 use App\Support\WorksAdmin;
@@ -58,7 +58,7 @@ class HandleInertiaRequests extends Middleware
                     'user' => fn (): ?array => $request->session()->get('admin.verified') ? $request->user()?->only(['name', 'email']) : null,
                 ],
                 'siteUrl' => rtrim((string) config('app.url'), '/').'/',
-                'writingNow' => fn (): array => $shellFor() ? DeskPage::writingNow() : [],
+                'writingNow' => fn (): array => $shellFor() ? DeskWriting::writingNow() : [],
                 'newWork' => fn (): ?array => $shellFor() ? WorksAdmin::newWorkChoices() : null,
                 'commentsNew' => fn (): int => $shellFor() ? array_sum(CommentsInbox::counts()) : 0,
             ];

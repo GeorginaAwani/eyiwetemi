@@ -45,8 +45,8 @@ class CommentsInbox
     public static function counts(): array
     {
         return [
-            'r' => DeskPage::newReaderThreads()->count(),
-            'v' => DeskPage::reviewerMarks()->whereNull('seen_at')->count(),
+            'r' => DeskComments::newReaderThreads()->count(),
+            'v' => DeskComments::reviewerMarks()->whereNull('seen_at')->count(),
         ];
     }
 
@@ -63,8 +63,8 @@ class CommentsInbox
             ->whereNotNull('work_item_id'));
 
         return [
-            'r' => self::workOptions($readers, DeskPage::newReaderThreads()),
-            'v' => self::workOptions(DeskPage::reviewerMarks(), DeskPage::reviewerMarks()->whereNull('seen_at')),
+            'r' => self::workOptions($readers, DeskComments::newReaderThreads()),
+            'v' => self::workOptions(DeskComments::reviewerMarks(), DeskComments::reviewerMarks()->whereNull('seen_at')),
         ];
     }
 
@@ -142,7 +142,7 @@ class CommentsInbox
 
         $liked = self::likedIds($author, $all->pluck('id'));
         $comments = $all->groupBy('work_item_id');
-        $newCounts = DeskPage::newReaderThreads()
+        $newCounts = DeskComments::newReaderThreads()
             ->whereIn('work_item_id', $pageIds->all())
             ->selectRaw('work_item_id, count(*) as total')
             ->groupBy('work_item_id')
@@ -670,7 +670,7 @@ class CommentsInbox
             return $item->title;
         }
 
-        $unit = DeskPage::unitNumber($work, $item, $items);
+        $unit = DeskItems::unitNumber($work, $item, $items);
 
         return $unit === null ? $work->title : ucfirst($unit);
     }
@@ -688,7 +688,7 @@ class CommentsInbox
             return $work->title;
         }
 
-        $unit = DeskPage::unitNumber($work, $item, $items);
+        $unit = DeskItems::unitNumber($work, $item, $items);
 
         return $unit === null ? $work->title : $work->title.' · '.ucfirst($unit);
     }

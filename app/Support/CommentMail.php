@@ -82,7 +82,7 @@ class CommentMail
         $numbered = $items
             ->filter(fn (WorkItem $sibling): bool => in_array($sibling->type, [WorkItemType::Chapter, WorkItemType::Piece], true))
             ->count() > 1;
-        $unit = $item !== null && $numbered ? DeskPage::unitNumber($work, $item, $items) : null;
+        $unit = $item !== null && $numbered ? DeskItems::unitNumber($work, $item, $items) : null;
 
         return $unit === null ? $work->title : $work->title.' · '.ucfirst($unit);
     }

@@ -8,7 +8,7 @@ use App\Models\Comment;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Support\CommentMail;
-use App\Support\DeskPage;
+use App\Support\DeskComments;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -39,7 +39,7 @@ class CommentsDigest extends Command
         $since = SiteSetting::get('mail.readers_digest_at');
         $from = $since !== null ? Carbon::parse($since)->utc() : $now->copy()->subDay();
 
-        $comments = DeskPage::readerComments()
+        $comments = DeskComments::readerComments()
             ->with([
                 'user' => fn (Relation $query) => $query->select(['id', 'name', 'username']),
                 'work' => fn (Relation $query) => $query->select(['id', 'title', 'kind']),

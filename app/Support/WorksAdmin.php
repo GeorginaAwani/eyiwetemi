@@ -77,7 +77,7 @@ class WorksAdmin
                     'status' => self::statusFact($work, $inPrint),
                     'visibility' => self::visibilityFact($work),
                     'length' => self::length($work, $own),
-                    'edited' => DeskPage::when($edited),
+                    'edited' => DeskTime::when($edited),
                     'at' => $edited->getTimestamp(),
                 ];
             })
