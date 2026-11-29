@@ -137,4 +137,11 @@ class LibraryPageTest extends TestCase
             ->where('panels.all.rows.0.status', ['icon' => 'book', 'text' => 'In print'])
         );
     }
+
+    public function test_show_more_refuses_a_tab_the_library_does_not_have(): void
+    {
+        $this->getJson('/library-rows?tab=gossip&shown=0')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['tab']);
+    }
 }
