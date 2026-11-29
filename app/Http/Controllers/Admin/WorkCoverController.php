@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreWorkCoverRequest;
 use App\Models\Media;
 use App\Models\Work;
 use App\Support\ImageStore;
 use App\Support\WorkPresenter;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -21,13 +21,8 @@ class WorkCoverController extends Controller
 
     private const MAX_SIDE = 1800;
 
-    public function store(Request $request, Work $work): JsonResponse
+    public function store(StoreWorkCoverRequest $request, Work $work): JsonResponse
     {
-        $request->validate(
-            ['cover' => ['required', ...ImageStore::uploadRules()]],
-            ['cover.mimes' => 'That isn’t a picture we can use. Try a JPG, PNG or WebP.', 'cover.max' => 'That picture is too big. Try one under 15 MB.'],
-        );
-
         $media = ImageStore::store($request->file('cover'), self::FOLDER, self::MAX_SIDE, $request->user(), 'cover');
         ImageStore::makeVariants($media);
 
