@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\WorkItemType;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreSweepNameRequest;
+use App\Http\Requests\Admin\UpdateSweepMarkRequest;
 use App\Models\SweepName;
 use App\Models\Work;
 use App\Models\WorkItem;
 use App\Support\SweepNames;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 /**
@@ -21,12 +22,9 @@ class SweepController extends Controller
     /**
      * Add a name, or change its readings when it's already there: "Xu Wei" → "Xú Wēi"; two readings as "Lǐ|Lí".
      */
-    public function store(Request $request, Work $work): JsonResponse
+    public function store(StoreSweepNameRequest $request, Work $work): JsonResponse
     {
-        $data = $request->validate([
-            'plain' => ['required', 'string', 'max:120'],
-            'readings' => ['nullable', 'string', 'max:400'],
-        ]);
+        $data = $request->validated();
 
         $plain = trim((string) preg_replace('/\s+/u', ' ', $data['plain']));
         $readings = collect(explode('|', (string) ($data['readings'] ?? '')))->map(fn (string $r): string => trim($r))->filter()->values()->all();
@@ -57,9 +55,9 @@ class SweepController extends Controller
     /**
      * Mark names while writing (a faint underline; nothing in the text changes).
      */
-    public function mark(Request $request, Work $work): JsonResponse
+    public function mark(UpdateSweepMarkRequest $request, Work $work): JsonResponse
     {
-        $work->forceFill(['mark_names' => $request->validate(['on' => ['required', 'boolean']])['on']])->save();
+        $work->forceFill(['mark_names' => $request->validated('on')])->save();
 
         return response()->json(['on' => $work->mark_names]);
     }
