@@ -58,6 +58,15 @@ class SettingsTest extends TestCase
         $this->assertSame('toluade', $user->fresh()->username);
     }
 
+    public function test_a_blank_username_is_refused(): void
+    {
+        $user = User::factory()->create(['username' => 'toluade'])->refresh();
+
+        $this->actingAs($user)->patchJson('/settings/username', ['username' => ''])
+            ->assertJsonValidationErrors(['username' => 'Pick a username.']);
+        $this->assertSame('toluade', $user->fresh()->username);
+    }
+
     public function test_an_email_change_waits_until_the_new_address_confirms(): void
     {
         Mail::fake();

@@ -111,6 +111,17 @@ class GoogleSignInTest extends TestCase
         $this->assertDatabaseHas('social_accounts', ['user_id' => $kemi->id, 'provider_user_id' => 'g-3']);
     }
 
+    public function test_a_new_google_account_cannot_finish_with_a_blank_username(): void
+    {
+        $this->googleReturns('g-4', 'Kemi Bello', 'kemi.bello@gmail.com');
+        $this->get('/auth/google/callback');
+
+        $this->postJson('/auth/google/finish', ['username' => ''])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['username' => 'Pick a username.']);
+        $this->assertDatabaseMissing('users', ['email' => 'kemi.bello@gmail.com']);
+    }
+
     public function test_finishing_without_coming_from_google_is_refused(): void
     {
         $this->postJson('/auth/google/finish', ['username' => 'someone'])->assertStatus(419);
