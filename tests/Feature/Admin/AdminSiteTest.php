@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Enums\PublishStatus;
 use App\Enums\SitePageKey;
+use App\Enums\Visibility;
 use App\Models\LinkCheck;
 use App\Models\Media;
 use App\Models\Note;
@@ -170,6 +171,14 @@ class AdminSiteTest extends TestCase
     private function publish(string $key, array $body = []): TestResponse
     {
         return $this->asAdmin()->postJson($this->url('/site/pages/'.$key.'/publish'), $body);
+    }
+
+    public function test_the_page_opens_when_a_listed_work_has_a_cover(): void
+    {
+        $media = Media::factory()->create(['path' => 'covers/gate.webp', 'width' => 1200, 'height' => 1800, 'variant_widths' => [120, 240]]);
+        Work::factory()->create(['cover_media_id' => $media->id, 'visibility' => Visibility::Public, 'first_published_at' => now()->subDay()]);
+
+        $this->asAdmin()->get($this->url('/site'))->assertOk();
     }
 
     public function test_guests_and_readers_are_kept_away_from_the_site_pages(): void
