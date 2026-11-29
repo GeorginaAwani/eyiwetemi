@@ -3,11 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\NewsletterItemRequest;
+use App\Http\Requests\Admin\NewsletterNextRequest;
+use App\Http\Requests\Admin\NewsletterPreviewRequest;
+use App\Http\Requests\Admin\NewsletterSubscribersRequest;
+use App\Http\Requests\Admin\NewsletterTestRequest;
+use App\Http\Requests\Admin\NewsletterWeeklyRequest;
+use App\Http\Requests\Admin\NewsletterWelcomeRequest;
 use App\Mail\Newsletter;
 use App\Mail\NewsletterWelcome;
 use App\Models\NewsletterStop;
 use App\Models\Subscriber;
-use App\Models\Work;
 use App\Support\NewsletterAdmin;
 use App\Support\NewsletterEmail;
 use App\Support\NewsletterItem;
@@ -17,7 +23,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
@@ -37,12 +42,9 @@ class NewsletterController extends Controller
     /**
      * The weekly slot she sends at. The upcoming send moves to it, unless she has moved that send by hand.
      */
-    public function weekly(Request $request): JsonResponse
+    public function weekly(NewsletterWeeklyRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'day' => ['required', 'integer', 'between:0,6'],
-            'time' => ['required', 'string', 'regex:/^([01]\d|2[0-3]):(00|30)$/'],
-        ], ['time.regex' => 'Pick a time on the half hour.']);
+        $data = $request->validated();
 
         NewsletterPlan::setWeekly((int) $data['day'], $data['time']);
 
@@ -55,15 +57,9 @@ class NewsletterController extends Controller
     /**
      * The upcoming send: its words, its time (or back to the weekly slot), and whether it is held.
      */
-    public function updateNext(Request $request): JsonResponse
+    public function updateNext(NewsletterNextRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'lines' => ['sometimes', 'nullable', 'string', 'max:2000'],
-            'at' => ['sometimes', 'nullable', 'array'],
-            'at.day' => ['required_with:at', 'date_format:Y-m-d'],
-            'at.time' => ['required_with:at', 'date_format:H:i'],
-            'held' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $send = NewsletterPlan::next();
         $at = null;
@@ -94,10 +90,8 @@ class NewsletterController extends Controller
     /**
      * Leaves an item out of the upcoming send, or puts it back in.
      */
-    public function updateItem(Request $request, string $key): JsonResponse
+    public function updateItem(NewsletterItemRequest $request, string $key): JsonResponse
     {
-        $request->validate(['out' => ['required', 'boolean']]);
-
         $row = NewsletterPlan::next()->items()->whereKey((int) Str::after($key, 'i'))->first();
         abort_if($row === null, 404);
 
@@ -109,13 +103,9 @@ class NewsletterController extends Controller
     /**
      * One page of the subscribers, or the one address searched for in full.
      */
-    public function subscribers(Request $request): JsonResponse
+    public function subscribers(NewsletterSubscribersRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'kind' => ['nullable', Rule::in(array_keys(NewsletterItem::KIND_LABELS))],
-            'page' => ['nullable', 'integer', 'min:1'],
-            'q' => ['nullable', 'string', 'max:255'],
-        ]);
+        $data = $request->validated();
 
         return response()->json(NewsletterAdmin::subscriberPage(
             $data['kind'] ?? null,
@@ -139,13 +129,9 @@ class NewsletterController extends Controller
     /**
      * The welcome letter: her words, and up to three public works to start with.
      */
-    public function welcome(Request $request): JsonResponse
+    public function welcome(NewsletterWelcomeRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'lines' => ['sometimes', 'nullable', 'string', 'max:3000'],
-            'works' => ['sometimes', 'array', 'max:'.NewsletterPlan::WELCOME_WORKS],
-            'works.*' => ['string', 'distinct', Rule::in(Work::query()->listed()->pluck('slug')->all())],
-        ]);
+        $data = $request->validated();
 
         NewsletterPlan::saveWelcome(
             array_key_exists('lines', $data) ? (string) ($data['lines'] ?? '') : null,
@@ -158,12 +144,9 @@ class NewsletterController extends Controller
     /**
      * The real email HTML, for the upcoming send (for one kind of reader, when asked) or for the welcome letter.
      */
-    public function preview(Request $request): Response
+    public function preview(NewsletterPreviewRequest $request): Response
     {
-        $data = $request->validate([
-            'what' => ['required', Rule::in(['send', 'welcome'])],
-            'kind' => ['nullable', Rule::in(array_keys(NewsletterItem::KIND_LABELS))],
-        ]);
+        $data = $request->validated();
         $dark = $request->boolean('dark');
 
         if ($data['what'] === 'welcome') {
@@ -182,9 +165,9 @@ class NewsletterController extends Controller
     /**
      * Sends the upcoming send, or the welcome letter, to the author's own address as a test.
      */
-    public function test(Request $request): Response
+    public function test(NewsletterTestRequest $request): Response
     {
-        $data = $request->validate(['what' => ['required', Rule::in(['send', 'welcome'])]]);
+        $data = $request->validated();
         $to = $request->user()->email;
 
         if ($data['what'] === 'welcome') {
