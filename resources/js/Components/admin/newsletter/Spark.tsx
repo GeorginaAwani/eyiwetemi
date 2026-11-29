@@ -10,7 +10,7 @@ export function Spark({ vals, w = 300, h = 64 }: { vals: number[]; w?: number; h
     const [x, y] = pts[pts.length - 1];
 
     return (
-        <svg className="nw-spark" width={w} height={h} viewBox={`-2 -2 ${w + 4} ${h + 4}`} fill="none" aria-label="Subscribers over the last 12 months" role="img">
+        <svg className="nw-spark" width={w} height={h} viewBox={`-2 -2 ${w + 4} ${h + 4}`} fill="none" aria-label="Subscribers over the last 12 months" role="img" focusable="false">
             <path d={'M' + pts.map((p) => p.join(',')).join(' L')} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" pathLength={1} className="nw-sp" />
             <circle cx={x} cy={y} r="3.2" fill="currentColor" />
         </svg>

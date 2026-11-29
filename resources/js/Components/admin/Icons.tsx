@@ -4,17 +4,23 @@ import { ReactNode } from 'react';
  * The admin's icons. Every drawing lives here once: pages and the icon tables they keep import from this file.
  *
  * A stroke icon is a 24-unit box with its drawing in it, stroked in currentColor with round caps. Its size and stroke
- * width default to how it is drawn most often. `aria` and `join` default to how that icon has always been drawn (some
- * leave out aria-hidden or the round line join), so every existing use renders exactly as before; pass them to change it.
+ * width default to how it is drawn most often. `join` defaults to how that icon has always been drawn (some leave out
+ * the round line join), so every existing use renders exactly as before; pass it to change it.
+ *
+ * Every icon here is decorative: it carries `decorative` (aria-hidden and focusable="false"), so screen readers skip it.
+ * A control whose only content is an icon gets its name from an aria-label on the control, not from the icon.
  */
 export { CloudOff } from '../site/Offline';
 
-export type IconProps = { size?: number; width?: number; aria?: boolean; join?: boolean };
-type Stroke = { size: number; width?: number; aria?: boolean; join?: boolean };
+/** Attributes every decorative admin icon carries: hidden from assistive tech and never focusable. */
+export const decorative = { 'aria-hidden': 'true', focusable: 'false' } as const;
+
+export type IconProps = { size?: number; width?: number; join?: boolean };
+type Stroke = { size: number; width?: number; join?: boolean };
 
 const stroke = (drawing: ReactNode, defaults: Stroke) =>
-    ({ size = defaults.size, width = defaults.width ?? 1.8, aria = defaults.aria ?? true, join = defaults.join ?? true }: IconProps = {}) => (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin={join ? 'round' : undefined} strokeWidth={width} aria-hidden={aria ? 'true' : undefined}>
+    ({ size = defaults.size, width = defaults.width ?? 1.8, join = defaults.join ?? true }: IconProps = {}) => (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin={join ? 'round' : undefined} strokeWidth={width} {...decorative}>
             {drawing}
         </svg>
     );
@@ -26,18 +32,18 @@ export const Sheet = stroke(<><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5" /
 export const Bubble = stroke(<path d="M5 18.5V6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5v8a1.5 1.5 0 0 1-1.5 1.5H9z" />, { size: 19 });
 export const People = stroke(<><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.3c1.7.6 2.7 2.2 3 4.7" /></>, { size: 19 });
 export const Trend = stroke(<><path d="M4 17l5-5 4 3 7-8" /><path d="M4 20h16" /></>, { size: 19 });
-export const Mail = stroke(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" /></>, { size: 18, aria: false });
+export const Mail = stroke(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" /></>, { size: 18 });
 export const Globe = stroke(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" /></>, { size: 18, width: 2 });
 export const Chevron = stroke(<path d="m6 9 6 6 6-6" />, { size: 18 });
-export const External = stroke(<path d="M7 17 17 7M8 7h9v9" />, { size: 14, width: 1.9, aria: false });
-export const Tick = stroke(<path pathLength="1" d="m5 12.5 4.5 4.5L19 7" />, { size: 14, width: 3, aria: false });
-export const Next = stroke(<path d="M5 12h14M13 6l6 6-6 6" />, { size: 20, width: 2, aria: false });
-export const Clock = stroke(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>, { size: 20, aria: false, join: false });
-export const Back = stroke(<path d="m15 18-6-6 6-6" />, { size: 18, width: 1.9, aria: false });
-export const BackSmall = (p: IconProps) => <Back size={16} width={2} aria {...p} />;
-export const Alert = stroke(<><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.4v.1" /></>, { size: 16, width: 2, aria: false, join: false });
-export const Eye = stroke(<><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>, { size: 20, width: 1.7, aria: false });
-export const EyeOff = stroke(<><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path d="M4 4l16 16" /></>, { size: 20, width: 1.7, aria: false });
+export const External = stroke(<path d="M7 17 17 7M8 7h9v9" />, { size: 14, width: 1.9 });
+export const Tick = stroke(<path pathLength="1" d="m5 12.5 4.5 4.5L19 7" />, { size: 14, width: 3 });
+export const Next = stroke(<path d="M5 12h14M13 6l6 6-6 6" />, { size: 20, width: 2 });
+export const Clock = stroke(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>, { size: 20, join: false });
+export const Back = stroke(<path d="m15 18-6-6 6-6" />, { size: 18, width: 1.9 });
+export const BackSmall = (p: IconProps) => <Back size={16} width={2} {...p} />;
+export const Alert = stroke(<><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.4v.1" /></>, { size: 16, width: 2, join: false });
+export const Eye = stroke(<><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>, { size: 20, width: 1.7 });
+export const EyeOff = stroke(<><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path d="M4 4l16 16" /></>, { size: 20, width: 1.7 });
 export const Pen = stroke(<><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></>, { size: 18, width: 2 });
 export const Plus = stroke(<path d="M12 5v14M5 12h14" />, { size: 17 });
 export const Heart = stroke(<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" />, { size: 15 });
@@ -51,7 +57,7 @@ export const Close = stroke(<path d="M6 6l12 12M18 6 6 18" />, { size: 20 });
 export const Phone = stroke(<><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></>, { size: 16 });
 export const Laptop = stroke(<><rect x="4" y="5" width="16" height="11" rx="1.5" /><path d="M2 19h20" /></>, { size: 16 });
 export const Saved = stroke(<path d="m5 12.5 4.5 4.5L19 7" />, { size: 15, width: 2.4 });
-export const BoxTick = stroke(<path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1" />, { size: 14, width: 3, aria: false });
+export const BoxTick = stroke(<path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1" />, { size: 14, width: 3 });
 
 /* ---------- the notes and writing screens ---------- */
 export const Photo = stroke(<><rect x="3.5" y="5" width="17" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m4 17 5-5 4 4 2.5-2.5L20 17" /></>, { size: 18 });
@@ -130,13 +136,13 @@ export const Direct = stroke(<path d="M5 12h12M13 7l5 5-5 5" />, { size: 17 });
 
 /** The theme toggle in the admin bar (not the site's ThemeIcon: it has no aria-hidden). */
 export const ThemeIconAdmin = () => (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...decorative}>
         <circle cx="12" cy="12" r="9" />
         <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
     </svg>
 );
 export const Google = () => (
-    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 48 48" {...decorative}>
         <path
             fill="#FFC107"
             d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
@@ -148,17 +154,17 @@ export const Google = () => (
 );
 /** The sending ring that runs round a round button while it waits. */
 export const Ring = () => (
-    <svg className="ad-ring" aria-hidden="true">
+    <svg className="ad-ring" {...decorative}>
         <rect pathLength={100} />
     </svg>
 );
 export const Dot = () => (
-    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width="12" height="12" viewBox="0 0 24 24" {...decorative}>
         <circle cx="12" cy="12" r="4" fill="currentColor" />
     </svg>
 );
 export const DotSmall = () => (
-    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width="12" height="12" viewBox="0 0 24 24" {...decorative}>
         <circle cx="12" cy="12" r="3" fill="currentColor" />
     </svg>
 );
@@ -172,7 +178,7 @@ export const NAV_ICONS: Record<string, JSX.Element> = {
     comments: <Bubble />,
     reviewers: <People />,
     stats: <Trend />,
-    newsletter: <Mail size={19} aria />,
+    newsletter: <Mail size={19} />,
     site: <Globe size={19} width={1.8} />,
 };
 
@@ -184,5 +190,5 @@ export const FACT_ICONS: Record<string, JSX.Element> = {
     pen: <Pen size={16} width={1.8} />,
     done: <Done />,
     book: <Book />,
-    clock: <Clock size={16} aria join />,
+    clock: <Clock size={16} join />,
 };

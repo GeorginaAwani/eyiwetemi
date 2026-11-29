@@ -110,6 +110,7 @@ export default function Works({ works }: Props) {
                     <input
                         id="wq"
                         type="search"
+                        aria-label="Search works"
                         placeholder="Search works"
                         autoComplete="off"
                         value={query}

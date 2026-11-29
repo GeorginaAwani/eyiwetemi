@@ -167,7 +167,7 @@ export const I = {
     x15: <Close size={15} />,
     x16: <Close size={16} />,
     x18: <Close size={18} />,
-    tick13: <Tick size={13} width={2.6} aria />,
+    tick13: <Tick size={13} width={2.6} />,
     tick15: <Saved />,
     pen14: <Pen size={14} width={1.8} />,
     pen15: <Pen size={15} width={1.8} />,
@@ -190,8 +190,8 @@ export const I = {
     minus15: <Minus size={15} />,
     broken15: <Broken size={15} />,
     broken16: <Broken />,
-    clock14: <Clock size={14} aria join />,
-    clock15: <Clock size={15} aria join />,
+    clock14: <Clock size={14} join />,
+    clock15: <Clock size={15} join />,
     globe14: <Website />,
     ext14: <ExternalArrow />,
     cal15: <Calendar />,
@@ -202,7 +202,7 @@ export const I = {
     img15: <PhotoKit />,
     link15: <Chain />,
     dot: <Dot />,
-    ltick: <Tick aria />,
+    ltick: <Tick />,
 };
 
 /* ------------------------------------------------------------------ a row that unfolds into a card */

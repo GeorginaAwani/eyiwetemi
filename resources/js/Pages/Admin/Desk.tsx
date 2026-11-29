@@ -67,7 +67,7 @@ function Spark({ values }: { values: number[] }) {
     const last = pts[pts.length - 1];
 
     return (
-        <svg className="k-spark" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        <svg className="k-spark" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
             <polyline points={pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
             <circle cx={last[0].toFixed(1)} cy={last[1].toFixed(1)} r="3.2" fill="var(--accent)" />
         </svg>
