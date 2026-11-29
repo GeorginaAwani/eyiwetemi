@@ -1,10 +1,12 @@
 import { Link, router } from '@inertiajs/react';
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { FieldError, KSelect, loading, SavedNote, SaveState, Unfold, wait } from '../../Components/admin/Controls';
-import Cover, { CoverData } from '../../Components/admin/Cover';
+import Cover from '../../Components/admin/Cover';
+import { CoverData } from '../../types/works';
 import { BackSmall, Book, BoxTick, Chevron, Close, FACT_ICONS, Globe, Plus, Ring } from '../../Components/admin/Icons';
 import NameField from '../../Components/admin/NameField';
-import { COLLECTION_KINDS, CollectionChoice, KINDS, KKind, SeriesChoice } from '../../Components/admin/NewWork';
+import { COLLECTION_KINDS, KINDS, KKind } from '../../Components/admin/NewWork';
+import { CollectionChoice, SeriesChoice } from '../../types/admin';
 import { bloomStyle } from '../../Components/site/Bloom';
 import { INVITED, openInvite, Person as Invited, PI } from '../../Components/admin/People';
 import ChaptersTab, { Contents } from '../../Components/admin/ChaptersTab';
@@ -17,7 +19,7 @@ import { pluralWord } from '../../lib/text';
 
 type Tab = 'chapters' | 'plan' | 'settings';
 type Reviewer = { kind: 'user' | 'invite'; id: number; name: string; seed: string; state: 'on' | 'invited' | 'expired' };
-type Person = { id: number; name: string; email: string; seed: string };
+type Person = Pick<Invited, 'id' | 'name' | 'email' | 'seed'>;
 type Settings = {
     slug: string;
     title: string;

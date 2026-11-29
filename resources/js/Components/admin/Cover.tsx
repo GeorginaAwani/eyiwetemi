@@ -1,4 +1,4 @@
-export type CoverData = { src: string | null; color: string; dark: boolean };
+import type { CoverData } from '../../types/works';
 
 /** A work's picture in the admin: the uploaded cover, or its coloured front with the title (dark lettering on light fronts). */
 export default function Cover({ cover, title, className = 'k-cov', style }: { cover: CoverData; title: string; className?: string; style?: React.CSSProperties }) {

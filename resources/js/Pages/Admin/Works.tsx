@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { wait } from '../../Components/admin/Controls';
-import Cover, { CoverData } from '../../Components/admin/Cover';
+import Cover from '../../Components/admin/Cover';
+import { CoverData } from '../../types/works';
 import { FACT_ICONS, Plus, Search } from '../../Components/admin/Icons';
 import { openNewWork } from '../../Components/admin/NewWork';
 import AdminLayout from '../../Layouts/AdminLayout';
@@ -9,6 +10,8 @@ import { prefersReducedMotion } from '../../lib/motion';
 
 type Fact = { icon: string; text: string; rose?: boolean };
 type Row = { slug: string; href: string; title: string; tab: string; sub: string; cover: CoverData; status: Fact; visibility: Fact; length: string; edited: string };
+
+type Props = { works: Row[] };
 
 const TABS: [string, string][] = [
     ['all', 'All'],
@@ -39,7 +42,7 @@ function FactLine({ fact }: { fact: Fact }) {
 /**
  * Works: every work, newest edit first, in Library-style tabs with a search; twelve at a time.
  */
-export default function Works({ works }: { works: Row[] }) {
+export default function Works({ works }: Props) {
     const [tab, setTab] = useState(() => {
         const k = new URLSearchParams(window.location.search).get('k') ?? 'all';
 

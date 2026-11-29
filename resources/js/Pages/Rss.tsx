@@ -4,9 +4,10 @@ import SiteLayout from "@/Layouts/SiteLayout";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type Feed = { label: string; url: string };
+type Props = { feeds: Feed[] };
 
 /** RSS: pick a feed, copy its address. */
-export default function Rss({ feeds }: { feeds: Feed[] }) {
+export default function Rss({ feeds }: Props) {
     const [picked, setPicked] = useState(feeds[0]);
     const [shown, setShown] = useState(feeds[0].url);
     const [swapping, setSwapping] = useState(false);

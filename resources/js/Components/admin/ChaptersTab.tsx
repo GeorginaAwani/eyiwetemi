@@ -478,7 +478,7 @@ function PiecePicker({
  */
 function KeepHere({ slug, rows, count }: { slug: string; rows: ChapterRow[]; count: string }) {
     const online = useOnline();
-    const version = (usePage() as unknown as { version: string | null }).version ?? '';
+    const version = usePage().version ?? '';
     const [on, setOn] = useState(() => isKept(slug));
     const [bytes, setBytes] = useState<number | null>(null);
     const paths = [`/works/${slug}`, `/works/${slug}?tab=chapters`, ...rows.filter((r) => !r.ref).map((r) => r.href)];

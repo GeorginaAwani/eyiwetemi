@@ -2,7 +2,9 @@ import { Link } from '@inertiajs/react';
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { loading } from '../../Components/admin/Controls';
-import Cover, { CoverData } from '../../Components/admin/Cover';
+import Cover from '../../Components/admin/Cover';
+import { CoverData } from '../../types/works';
+import { WorkSummary } from '../../types/admin';
 import { Chain, Chevron, Direct, FacebookMark, GoodreadsMark, GoogleMark, Globe, Heart, IconProps, InstagramMark, Mail, Mobile, Notify, Screen, Sheet, TikTokMark, WhatsAppMark, XMark } from '../../Components/admin/Icons';
 import { EASE, grow, settle, shrink } from '../../Components/admin/notes/lines';
 import { Bucket, Chart, cn, n, tipN } from '../../Components/admin/stats/Chart';
@@ -16,11 +18,7 @@ type Range = '7' | '30' | '12' | 'all';
 type Metric = 'reads' | 'readers' | 'finished';
 type Fig = { v: number; before: number | null };
 type Series = Record<Metric, number[]>;
-type WorkRow = {
-    slug: string;
-    title: string;
-    kind: string;
-    cover: CoverData;
+type WorkRow = WorkSummary & {
     likes: number;
     follows: number;
     reads: number;

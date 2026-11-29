@@ -7,6 +7,7 @@ import { Ring, Heart, Photo, Bell, BellOff, LinkIcon, Trash, Check, CloudSlash, 
 import { isEmptyDoc, Json, markActive, noteDoc, notePlugins, setLink, toggleBold, toggleItalic } from '../../Components/admin/notes/editor';
 import { ago, atFmt, bye, dDay, dShort, EASE, grow, inA, MONTH, pd, phone, settle, shrink, tFmt, TIMES, ymd } from '../../Components/admin/notes/lines';
 import AdminLayout from '../../Layouts/AdminLayout';
+import { WorkSummary } from '../../types/admin';
 import { beacon, json, xsrf } from '../../lib/http';
 import { prefersReducedMotion as RM } from '../../lib/motion';
 import { plural } from '../../lib/text';
@@ -28,7 +29,7 @@ type NoteRow = {
     likes: number;
     newLikes: number;
 };
-type WorkRow = { slug: string; title: string; kind: string; public: boolean; followers: number };
+type WorkRow = Pick<WorkSummary, 'slug' | 'title' | 'kind'> & { public: boolean; followers: number };
 type Props = { notes: NoteRow[]; works: WorkRow[]; open: number | null; w: string; now: string };
 
 /* ------------------------------------------------------------------ icons (the admin's set, by name) */
@@ -1189,6 +1190,20 @@ export default function Notes(props: Props) {
 }
 
 /* ------------------------------------------------------------------ one note, open */
+type NoteCardProps = {
+    note: NoteRow;
+    fresh: boolean;
+    followers: number;
+    wlab: ReactNode;
+    popFor: Pop['kind'] | null;
+    viewRef: React.MutableRefObject<EditorView | null>;
+    flushRef: React.MutableRefObject<() => Promise<void>>;
+    onSaved: (n: NoteRow) => void;
+    onAct: (a: string, btn: HTMLElement) => void;
+    onFocus: (on: boolean) => void;
+    onLink: () => boolean;
+};
+
 function NoteCard({
     note,
     fresh,
@@ -1201,19 +1216,7 @@ function NoteCard({
     onAct,
     onFocus,
     onLink,
-}: {
-    note: NoteRow;
-    fresh: boolean;
-    followers: number;
-    wlab: ReactNode;
-    popFor: Pop['kind'] | null;
-    viewRef: React.MutableRefObject<EditorView | null>;
-    flushRef: React.MutableRefObject<() => Promise<void>>;
-    onSaved: (n: NoteRow) => void;
-    onAct: (a: string, btn: HTMLElement) => void;
-    onFocus: (on: boolean) => void;
-    onLink: () => boolean;
-}) {
+}: NoteCardProps) {
     const host = useRef<HTMLDivElement>(null);
     const box = useRef<HTMLDivElement>(null);
     const [save, setSave] = useState<'saved' | 'saving' | 'device'>(() => (localStorage.getItem(KEEP + note.id) ? 'device' : 'saved'));
@@ -1419,6 +1422,16 @@ function NoteCard({
 }
 
 /* ------------------------------------------------------------------ About a work: a listbox with a find field */
+type AboutPopProps = {
+    cls: string;
+    style: CSSProperties;
+    box: React.RefObject<HTMLDivElement>;
+    note: NoteRow;
+    works: WorkRow[];
+    isPub: (s: string | null) => boolean;
+    onPick: (slug: string) => void;
+};
+
 function AboutPop({
     cls,
     style,
@@ -1427,15 +1440,7 @@ function AboutPop({
     works,
     isPub,
     onPick,
-}: {
-    cls: string;
-    style: CSSProperties;
-    box: React.RefObject<HTMLDivElement>;
-    note: NoteRow;
-    works: WorkRow[];
-    isPub: (s: string | null) => boolean;
-    onPick: (slug: string) => void;
-}) {
+}: AboutPopProps) {
     const opts: [string, string, string][] = [
         ['', 'No work', ''],
         ...(note.work && !isPub(note.work) ? [[note.work, works.find((w) => w.slug === note.work)?.title ?? '', 'Not public'] as [string, string, string]] : []),
@@ -1519,6 +1524,17 @@ function AboutPop({
 }
 
 /* ------------------------------------------------------------------ Schedule: a day and a time, WAT */
+type SchedulePopProps = {
+    cls: string;
+    style: CSSProperties;
+    box: React.RefObject<HTMLDivElement>;
+    note: NoteRow;
+    now: string;
+    onClose: () => void;
+    onDone: (n: NoteRow, folds: boolean) => void;
+    flush: () => Promise<void>;
+};
+
 function SchedulePop({
     cls,
     style,
@@ -1528,16 +1544,7 @@ function SchedulePop({
     onClose,
     onDone,
     flush,
-}: {
-    cls: string;
-    style: CSSProperties;
-    box: React.RefObject<HTMLDivElement>;
-    note: NoteRow;
-    now: string;
-    onClose: () => void;
-    onDone: (n: NoteRow, folds: boolean) => void;
-    flush: () => Promise<void>;
-}) {
+}: SchedulePopProps) {
     const today = now.slice(0, 10);
     const days = [...Array(30)].map((_, i) => {
         const x = pd(today);

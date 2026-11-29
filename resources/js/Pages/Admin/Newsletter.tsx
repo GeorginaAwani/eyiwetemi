@@ -1,7 +1,9 @@
 import { CSSProperties, Fragment, ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { KSelect, wait } from '../../Components/admin/Controls';
-import Cover, { CoverData } from '../../Components/admin/Cover';
+import Cover from '../../Components/admin/Cover';
+import { CoverData } from '../../types/works';
+import { WorkSummary } from '../../types/admin';
 import { Ring, Clock, Pause, Play, Minus, Plus, Close, Chevron, Send, Bounce, Stop, Saved, EyeWide, Sheet, Search, Undo, Screen, Mobile, Sun, Moon, DotSmall } from '../../Components/admin/Icons';
 import { atFmt, bye, DAY, dDay, dShort, grow, inA, MONTH, pd, phone, settle, shrink, tFmt, TIMES, turn, ymd } from '../../Components/admin/notes/lines';
 import AdminLayout from '../../Layouts/AdminLayout';
@@ -14,7 +16,6 @@ type Kind = 'novels' | 'stories' | 'poems' | 'essays' | 'notes';
 type Item = { key: string; kind: Kind; title: string; where: string; text: string; when: string; scheduled: boolean; cover: CoverData | null; out: boolean };
 type Next = { id: number; at: string; moved: boolean; held: boolean; after: string; lines: string; readers: number; items: Item[] };
 type Sent = { id: number; day: string; status: 'sent' | 'held' | 'skipped'; what: string; sent: number; bounced: number; stopped: number };
-type WorkRow = { slug: string; title: string; kind: string; cover: CoverData };
 type Subs = { total: number; newThisWeek: number; stoppedThisWeek: number; growth: number[]; kinds: Record<Kind, number>; unconfirmed: number };
 type SubRow = { id: number; email: string; kinds: string; joined: string };
 type Props = {
@@ -24,8 +25,8 @@ type Props = {
     next: Next;
     sent: Sent[];
     subscribers: Subs;
-    welcome: { lines: string; works: WorkRow[] };
-    works: WorkRow[];
+    welcome: { lines: string; works: WorkSummary[] };
+    works: WorkSummary[];
 };
 
 const KINDS: [Kind, string][] = [
@@ -1251,7 +1252,7 @@ function WhenPop({
 }
 
 /* ------------------------------------------------------------------ Add a work (to the welcome letter) */
-function AddWork({ cls, style, box, works, onPick }: { cls: string; style: CSSProperties; box: React.RefObject<HTMLDivElement>; works: WorkRow[]; onPick: (w: WorkRow) => void }) {
+function AddWork({ cls, style, box, works, onPick }: { cls: string; style: CSSProperties; box: React.RefObject<HTMLDivElement>; works: WorkSummary[]; onPick: (w: WorkSummary) => void }) {
     const [find, setFind] = useState('');
     const [act, setAct] = useState(0);
     const input = useRef<HTMLInputElement>(null);

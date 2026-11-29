@@ -149,7 +149,7 @@ export default function Write({ work, item: fromServer, draft, characters: chars
         noteHost.current.contentEditable = 'false';
     }
     const toggleNote = useRef<(id: number) => void>(() => undefined);
-    const me = (usePage().props as unknown as { auth: { user: { name: string } | null } }).auth.user;
+    const me = usePage().props.auth.user;
     const characters = plan ? plan.chars.map((c) => ({ id: c.id, name: c.name })) : chars0;
     const [quote, setQuote] = useState<Quote>(item.quote);
     const [tick, setTick] = useState(0);

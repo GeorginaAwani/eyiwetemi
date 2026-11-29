@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { CSSProperties, FormEvent, Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { KSelect, Unfold, wait } from '../../Components/admin/Controls';
-import Cover, { CoverData } from '../../Components/admin/Cover';
+import Cover from '../../Components/admin/Cover';
+import { CoverData } from '../../types/works';
 import { Av, PI } from '../../Components/admin/People';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { beacon, json } from '../../lib/http';

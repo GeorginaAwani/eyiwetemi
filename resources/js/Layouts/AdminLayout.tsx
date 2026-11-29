@@ -6,6 +6,7 @@ import NewWork, { openNewWork } from '../Components/admin/NewWork';
 import { InviteDialog } from '../Components/admin/People';
 import { json } from '../lib/http';
 import { forgetKept } from '../lib/offline';
+import { NowRow } from '../types/admin';
 
 export type AdminSection = 'desk' | 'works' | 'notes' | 'comments' | 'reviewers' | 'stats' | 'newsletter' | 'site';
 
@@ -22,7 +23,7 @@ export const SECTIONS: { key: AdminSection; name: string; href: string }[] = [
 
 /** The margin's sections; Comments carries how many comments are new. */
 function Nav({ section }: { section: AdminSection }) {
-    const { commentsNew = 0 } = usePage().props as unknown as { commentsNew?: number };
+    const { commentsNew = 0 } = usePage().props;
     const [fresh, setFresh] = useState(commentsNew);
 
     /* the inbox tells the margin when she has seen or acted on comments */
@@ -84,7 +85,6 @@ const signOut = async () => {
     router.post('/sign-out');
 };
 
-type NowRow = { href: string; title: string; meta: string };
 
 /** Writing now: the works with the freshest drafts, each opening where she left off; New work under them. */
 function WritingNow({ rows, newWork = false }: { rows: NowRow[]; newWork?: boolean }) {
@@ -137,7 +137,7 @@ export default function AdminLayout({ section, title, children }: { section: Adm
     const fold = useRef<HTMLDivElement>(null);
     const main = useRef<HTMLDivElement>(null);
     const current = SECTIONS.find((s) => s.key === section)!;
-    const { writingNow = [] } = usePage().props as unknown as { writingNow?: NowRow[] };
+    const { writingNow = [] } = usePage().props;
 
     /* Settle: each block of the page inks in, one after another */
     useEffect(() => {

@@ -1,5 +1,5 @@
-import { SignInFlash } from '@/Components/site/SignIn';
-import { Notice, SiteChrome } from './site';
+import { Notice, SignInFlash, SiteChrome } from './site';
+import { NewWorkChoices, NowRow } from './admin';
 
 /** You, when you're signed in. */
 export interface User {
@@ -8,9 +8,9 @@ export interface User {
     username: string;
     email: string;
     avatar_seed: string;
-    /** Your reading defaults, so a new device opens chapters the way you set them. */
     /** Notifications you haven't read: the bell's rose dot. */
     unread: number;
+    /** Your reading defaults, so a new device opens chapters the way you set them. */
     reading: { size: number; font: 'serif' | 'sans'; width: 'narrow' | 'wide'; lines: 'close' | 'airy'; theme: string };
 }
 
@@ -21,6 +21,12 @@ export type PageProps<
         user: User | null;
     };
     site: SiteChrome;
-    signin: SignInFlash;
+    /** On the public site only: null when there is no flash to show. */
+    signin?: SignInFlash;
     notice: Notice | null;
+    /** The admin shell's props. The public site doesn't send them, and the admin's lazy ones may be left out of a partial reload. */
+    siteUrl?: string;
+    writingNow?: NowRow[];
+    newWork?: NewWorkChoices | null;
+    commentsNew?: number;
 };

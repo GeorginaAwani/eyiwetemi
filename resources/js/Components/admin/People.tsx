@@ -4,7 +4,8 @@ import { json } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
 import { bloomStyle } from '../site/Bloom';
 import { FieldError } from './Controls';
-import Cover, { CoverData } from './Cover';
+import Cover from './Cover';
+import { CoverData } from '../../types/works';
 import { Ring, Heart, EyeOffSoft, EyeSoft, Forward, Launch, Reply, Check, Close, PenOutline, CloudSlash, Envelope, Undo, AlertDot, Chevron, Plus, Bubble, Search, Saved, Globe, People, Lock } from './Icons';
 
 /** The icons of the Comments and Reviewers pages (the prototype's set). */

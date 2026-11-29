@@ -94,7 +94,7 @@ export function ThemeMenu() {
 
 /** The wordmark and "Admin": both lead back to the reading site. */
 export function Brand() {
-    const { siteUrl } = usePage().props as unknown as { siteUrl: string };
+    const { siteUrl } = usePage().props;
 
     return (
         <div className="ad-brand">
@@ -111,7 +111,7 @@ export function Brand() {
 
 /** View site ↗ */
 export function ViewSite() {
-    const { siteUrl } = usePage().props as unknown as { siteUrl: string };
+    const { siteUrl } = usePage().props;
 
     return (
         <a className="ad-site" href={siteUrl} aria-label="View site">

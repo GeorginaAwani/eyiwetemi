@@ -6,10 +6,9 @@ import { prefersReducedMotion } from '../../lib/motion';
 import { FieldError, KSelect, loading, Unfold } from './Controls';
 import { Close, Pen, Ring } from './Icons';
 import NameField from './NameField';
+import { CollectionChoice, SeriesChoice } from '../../types/admin';
 
 export type KKind = 'novel' | 'story' | 'poem' | 'essay' | 'collection';
-export type SeriesChoice = { id: number; name: string; books: number };
-export type CollectionChoice = { id: number; title: string; slug: string; kind: string };
 type Taken = { title: string; href: string } | null;
 
 export const KINDS: [KKind, string][] = [
@@ -35,7 +34,7 @@ export const openNewWork = () => window.dispatchEvent(new Event(OPEN_EVENT));
  * essay can go into a collection or start one. Start writing makes it and opens a blank page.
  */
 export default function NewWork() {
-    const { newWork } = usePage().props as unknown as { newWork: { series: SeriesChoice[]; collections: CollectionChoice[] } | null };
+    const { newWork } = usePage().props;
     const [on, setOn] = useState(false);
     const [title, setTitle] = useState('');
     const [taken, setTaken] = useState<Taken>(null);

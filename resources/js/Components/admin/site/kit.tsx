@@ -1,6 +1,6 @@
 import { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
-import { CoverData } from '../Cover';
+import { CoverData } from '../../../types/works';
 import { after, EASE } from '../notes/lines';
 import { prefersReducedMotion as RM } from '../../../lib/motion';
 import { Chevron, Close, Tick, Saved, Pen, History, GripDots, BookSpine, DeskTable, Sheet, QuoteMark, Plus, Upload, Crop, Undo, Minus, Broken, Clock, Website, ExternalArrow, Calendar, Search, Pin, Sun, PhotoKit, Chain, Dot } from '../Icons';

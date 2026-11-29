@@ -10,20 +10,11 @@ import { SignInDetail, usernameFrom } from '@/lib/signin';
 import Bloom from './Bloom';
 import CoverImage from './CoverImage';
 import SendButton, { SendState } from './SendButton';
+import { View } from '@/types/site';
 
-type View = 'main' | 'google' | 'forgot' | 'reset';
 type Tab = 'in' | 'up';
 type Help = { node: ReactNode; bad?: boolean } | null;
 type Field = 'inEmail' | 'inPw' | 'upName' | 'upUser' | 'upEmail' | 'upPw' | 'gUser' | 'newPw';
-
-/** What the server hands the card on arrival: back from Google, a reset link, a private page, or an error. */
-export type SignInFlash = {
-    view: View;
-    why?: string;
-    error?: string;
-    google?: { name: string; email: string; username: string };
-    reset?: { token: string; email: string };
-} | null;
 
 const EMAIL = /^\S+@\S+\.\S+$/;
 
@@ -287,7 +278,7 @@ const focusFirst = (root: Element | null) => {
  */
 export default function SignIn({ asked }: { asked: SignInDetail | null }) {
     const page = usePage();
-    const flash = (page.props as { signin?: SignInFlash }).signin ?? null;
+    const flash = page.props.signin ?? null;
     const signedIn = page.props.auth.user !== null;
 
     const [open, setOpen] = useState(false);
