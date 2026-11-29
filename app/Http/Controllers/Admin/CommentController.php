@@ -6,6 +6,11 @@ use App\Enums\CommentAudience;
 use App\Enums\CommentKind;
 use App\Enums\CommentStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CommentMailRequest;
+use App\Http\Requests\Admin\CommentStatusRequest;
+use App\Http\Requests\Admin\HideCommentRequest;
+use App\Http\Requests\Admin\ReplyToCommentRequest;
+use App\Http\Requests\Admin\SeenCommentsRequest;
 use App\Models\Comment;
 use App\Models\Like;
 use App\Models\SiteSetting;
@@ -19,7 +24,6 @@ use App\Support\ReviewEdit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -82,9 +86,9 @@ class CommentController extends Controller
     /**
      * The writer's answer to a comment or a note. Answering a reply answers its top comment, the one the thread sits under.
      */
-    public function reply(Request $request, Comment $comment): JsonResponse
+    public function reply(ReplyToCommentRequest $request, Comment $comment): JsonResponse
     {
-        $data = $request->validate(['body' => ['required', 'string', 'max:2000']]);
+        $data = $request->validated();
         $author = $this->author($request);
 
         $comment->loadMissing('parent');
@@ -171,11 +175,8 @@ class CommentController extends Controller
     /**
      * Hides a top-level reader comment from readers, or shows it again.
      */
-    public function hide(Request $request, Comment $comment): JsonResponse
+    public function hide(HideCommentRequest $request, Comment $comment): JsonResponse
     {
-        abort_unless($comment->audience === CommentAudience::Public && $comment->parent_id === null, 404);
-
-        $request->validate(['hidden' => ['required', 'boolean']]);
         $hidden = $request->boolean('hidden');
 
         $comment->forceFill(['hidden_at' => $hidden ? ($comment->hidden_at ?? now()) : null])->save();
@@ -188,11 +189,9 @@ class CommentController extends Controller
      * Moves a reviewer's note on: accepts or rejects an edit, resolves a note, or reopens a resolved one. Accepting an
      * edit changes the chapter or piece's draft; when the text has changed since, nothing is saved.
      */
-    public function status(Request $request, Comment $comment): JsonResponse
+    public function status(CommentStatusRequest $request, Comment $comment): JsonResponse
     {
-        abort_unless($comment->audience === CommentAudience::Review && $comment->parent_id === null, 404);
-
-        $data = $request->validate(['status' => ['required', Rule::in(['open', 'accepted', 'rejected', 'resolved'])], 'apply' => ['sometimes', 'boolean']]);
+        $data = $request->validated();
         /* the writing screen changes its own text and only says so */
         $apply = $request->boolean('apply', true);
         $target = CommentStatus::from($data['status']);
@@ -242,9 +241,9 @@ class CommentController extends Controller
     /**
      * Marks readers' comments and reviewers' notes seen, the ones in view.
      */
-    public function seen(Request $request): JsonResponse
+    public function seen(SeenCommentsRequest $request): JsonResponse
     {
-        $data = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
+        $data = $request->validated();
 
         CommentsInbox::markSeen(array_map(intval(...), $data['ids']));
 
@@ -254,12 +253,9 @@ class CommentController extends Controller
     /**
      * Turns one of the two mails on or off: the readers' daily one, or the reviewers' at once.
      */
-    public function mail(Request $request): JsonResponse
+    public function mail(CommentMailRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'key' => ['required', Rule::in(['r', 'v'])],
-            'on' => ['required', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         SiteSetting::put($data['key'] === 'r' ? 'mail.readers_daily' : 'mail.reviewers_now', $request->boolean('on'));
 
