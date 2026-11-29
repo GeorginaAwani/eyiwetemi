@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Enums\Visibility;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ChangeReviewerWorkRequest;
+use App\Http\Requests\Admin\StoreReviewerInviteRequest;
 use App\Mail\ReviewerInvited;
 use App\Models\ReviewerInvite;
 use App\Models\User;
@@ -17,7 +19,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -50,15 +51,9 @@ class ReviewerController extends Controller
     /**
      * Invites someone to read works, and mails the link to them.
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreReviewerInviteRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:80'],
-            'email' => ['required', 'email', 'max:254'],
-            'works' => ['required', 'array', 'min:1'],
-            'works.*' => ['required', 'string', Rule::exists('works', 'slug')],
-            'note' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
 
         $name = trim((string) preg_replace('/\s+/u', ' ', $data['name']));
         $email = Str::lower(trim($data['email']));
@@ -130,10 +125,8 @@ class ReviewerController extends Controller
     /**
      * Gives an invite a work, or takes one away.
      */
-    public function inviteWorks(Request $request, ReviewerInvite $invite): JsonResponse
+    public function inviteWorks(ChangeReviewerWorkRequest $request, ReviewerInvite $invite): JsonResponse
     {
-        abort_unless($invite->accepted_at === null && $invite->cancelled_at === null, 404);
-
         $this->changeWork($request, $invite->works());
 
         return response()->json(['person' => ReviewersPage::personFor($invite)]);
@@ -142,10 +135,8 @@ class ReviewerController extends Controller
     /**
      * Gives a reviewer a work, or takes one away.
      */
-    public function userWorks(Request $request, User $user): JsonResponse
+    public function userWorks(ChangeReviewerWorkRequest $request, User $user): JsonResponse
     {
-        abort_unless($user->role === UserRole::Reviewer, 404);
-
         $this->changeWork($request, $user->reviewableWorks());
 
         return response()->json(['person' => ReviewersPage::personFor($user)]);
@@ -166,12 +157,9 @@ class ReviewerController extends Controller
     /**
      * Gives or takes one work from a set of works. A Private work given to anyone opens to reviewers.
      */
-    private function changeWork(Request $request, BelongsToMany $works): void
+    private function changeWork(ChangeReviewerWorkRequest $request, BelongsToMany $works): void
     {
-        $data = $request->validate([
-            'work' => ['required', 'string', Rule::exists('works', 'slug')],
-            'on' => ['required', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $work = Work::query()->where('slug', $data['work'])->firstOrFail();
 
