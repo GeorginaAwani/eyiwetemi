@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Character;
 use App\Models\Comment;
+use App\Models\Media;
 use App\Models\Note;
 use App\Models\Notice;
 use App\Models\PlotThread;
@@ -22,7 +23,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
-use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as ViewInstance;
 
@@ -41,16 +41,38 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Vite::prefetch(concurrency: 3);
-
         /* the reading site's page shell carries the link preview: the work's own, or the site's */
         View::composer('app', fn (ViewInstance $view) => $view->with('shareMeta', ShareMeta::for(request())));
 
-        /* the site's shared pieces (settings, the notice, the Library's counts) are kept until one of these is saved or deleted */
-        foreach ([SiteSetting::class, Notice::class, Work::class] as $model) {
+        /* the site's shared pieces (settings, the notice, the Library's counts, her photo, the catalogue) are kept until one of these is saved or deleted */
+        foreach ([SiteSetting::class, Notice::class, Work::class, Series::class, Media::class] as $model) {
             $model::saved(fn () => SiteCache::forget());
             $model::deleted(fn () => SiteCache::forget());
         }
+
+        /* a chapter or piece changes the Library and the feeds only when what they show changes: a draft's autosave doesn't */
+        WorkItem::saved(function (WorkItem $item): void {
+            if ($item->wasRecentlyCreated || $item->wasChanged(SiteCache::ITEM_FIELDS)) {
+                SiteCache::forget();
+            }
+        });
+        WorkItem::deleted(fn () => SiteCache::forget());
+
+        /* a note changes the feeds only when its published state or text changes */
+        Note::saved(function (Note $note): void {
+            if ($note->wasRecentlyCreated || $note->wasChanged(SiteCache::NOTE_FIELDS)) {
+                SiteCache::forget();
+            }
+        });
+        Note::deleted(fn () => SiteCache::forget());
+
+        /* her photo is the About page's live portrait, so only a change to what readers see forgets it, not a draft's autosave */
+        SitePage::saved(function (SitePage $page): void {
+            if ($page->wasRecentlyCreated || $page->wasChanged('live')) {
+                SiteCache::forget();
+            }
+        });
+        SitePage::deleted(fn () => SiteCache::forget());
 
         /* a guest who opened a reviewer invite and then signed in or made an account is a reviewer now */
         Event::listen(Login::class, function (Login $login): void {

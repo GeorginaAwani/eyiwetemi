@@ -99,22 +99,45 @@ class Feed
      */
     private function singles(WorkKind $kind): Collection
     {
-        return Work::query()
+        $works = Work::query()
             ->listed()
             ->where('kind', $kind)
             ->whereNotNull('first_published_at')
             ->where('first_published_at', '<=', now())
             ->latest('first_published_at')
             ->limit(self::SIZE)
-            ->get(['id', 'slug', 'title', 'description', 'first_published_at'])
-            ->map(fn (Work $work): array => [
-                'title' => $work->title,
-                'link' => url(WorkPresenter::href($work)),
-                'date' => $work->first_published_at,
-                'text' => (string) ($work->description ?: Reading::firstParagraph(
-                    WorkItem::query()->where('work_id', $work->id)->released()->orderBy('position')->first(['id', 'live_body'])?->live_body
-                )),
-            ]);
+            ->get(['id', 'slug', 'title', 'description', 'first_published_at']);
+
+        $texts = $this->firstTexts($works->reject(fn (Work $work): bool => (bool) $work->description));
+
+        return $works->map(fn (Work $work): array => [
+            'title' => $work->title,
+            'link' => url(WorkPresenter::href($work)),
+            'date' => $work->first_published_at,
+            'text' => (string) ($work->description ?: Reading::firstParagraph($texts->get($work->id))),
+        ]);
+    }
+
+    /**
+     * The live text of the first released chapter or piece of each work, keyed by work id, read in one query. A work
+     * with nothing out has no text.
+     *
+     * @param  Collection<int, Work>  $works
+     * @return Collection<int, array<string, mixed>|null>
+     */
+    private function firstTexts(Collection $works): Collection
+    {
+        if ($works->isEmpty()) {
+            return collect();
+        }
+
+        return WorkItem::query()
+            ->released()
+            ->whereIn('work_id', $works->pluck('id'))
+            ->orderBy('position')
+            ->get(['id', 'work_id', 'live_body'])
+            ->unique('work_id')
+            ->pluck('live_body', 'work_id');
     }
 
     /**

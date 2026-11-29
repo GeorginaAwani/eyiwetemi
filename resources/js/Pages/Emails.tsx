@@ -1,3 +1,4 @@
+import "../../css/site/pages/emails.css";
 import { Link, router } from "@inertiajs/react";
 import { useEffect, useRef, useState } from "react";
 import { KINDS } from "@/Components/site/Footer";

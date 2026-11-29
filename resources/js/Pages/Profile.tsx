@@ -1,3 +1,4 @@
+import "../../css/site/pages/profile.css";
 import { Link } from '@inertiajs/react';
 import Bloom from '@/Components/site/Bloom';
 import BookPicture from '@/Components/site/BookPicture';

@@ -43,8 +43,9 @@ Route::get('/notes-older', [NoteController::class, 'older'])->name('notes.older'
 Route::get('/in-print', InPrintController::class)->name('in-print');
 Route::get('/privacy', PrivacyController::class)->name('privacy');
 Route::get('/terms', TermsController::class)->name('terms');
-Route::get('/rss', [FeedController::class, 'index'])->name('rss');
-Route::get('/feed/{kind?}', [FeedController::class, 'show'])->whereIn('kind', ['novels', 'stories', 'poetry', 'essays', 'notes'])->name('feed');
+/* the feeds share their own allowance, so a feed reader's polling doesn't use up a visitor's search */
+Route::get('/rss', [FeedController::class, 'index'])->middleware('throttle:60,1,feeds')->name('rss');
+Route::get('/feed/{kind?}', [FeedController::class, 'show'])->whereIn('kind', ['novels', 'stories', 'poetry', 'essays', 'notes'])->middleware('throttle:60,1,feeds')->name('feed');
 Route::get('/series/{slug}', [SeriesController::class, 'show'])->name('series.show');
 Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
 

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Support\Feed;
+use App\Support\SiteCache;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
@@ -25,14 +27,20 @@ class FeedController extends Controller
     }
 
     /**
-     * A feed, as RSS.
+     * A feed, as RSS. The rendered feed is kept for ten minutes, and forgotten when a work, a chapter or a note it
+     * shows changes (SiteCache::feedKey).
      */
     public function show(?string $kind = null): Response
     {
+        $xml = Cache::remember(SiteCache::feedKey($kind), SiteCache::FEED_TTL, fn (): string => $this->render($kind));
+
+        return response($xml)->header('Content-Type', 'application/rss+xml; charset=UTF-8');
+    }
+
+    private function render(?string $kind): string
+    {
         $feed = new Feed($kind);
 
-        return response()
-            ->view('feed', ['title' => $feed->title(), 'link' => url('/'), 'self' => url()->current(), 'entries' => $feed->entries()])
-            ->header('Content-Type', 'application/rss+xml; charset=UTF-8');
+        return view('feed', ['title' => $feed->title(), 'link' => url('/'), 'self' => url()->current(), 'entries' => $feed->entries()])->render();
     }
 }

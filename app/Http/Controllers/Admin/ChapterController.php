@@ -14,6 +14,7 @@ use App\Models\Work;
 use App\Models\WorkItem;
 use App\Support\ChaptersAdmin;
 use App\Support\Prose;
+use App\Support\SiteCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -73,6 +74,9 @@ class ChapterController extends Controller
                 WorkItem::query()->whereKey($id)->update(['position' => $i + 1]);
             }
         });
+
+        /* a bulk update fires no model event, so the Library's and the feeds' numbering is forgotten here */
+        SiteCache::forget();
 
         return response()->json(['rows' => ChaptersAdmin::rows($work)]);
     }

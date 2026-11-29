@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\PublishStatus;
 use App\Models\Follow;
 use App\Models\Series;
 use App\Models\User;
@@ -143,5 +144,50 @@ class LibraryPageTest extends TestCase
         $this->getJson('/library-rows?tab=gossip&shown=0')
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['tab']);
+    }
+
+    public function test_the_library_and_show_more_run_the_same_queries_however_many_works_they_list(): void
+    {
+        $this->poem('Harmattan', 1);
+        $this->released(Work::factory()->novel()->public()->published()->create(['title' => 'Paper Boats']), 3, 2);
+        $this->get('/library');
+        $this->getJson('/library-rows?tab=all&shown=1');
+        $libraryWithTwo = $this->queriesRunBy(fn () => $this->get('/library')->assertOk());
+        $rowsWithTwo = $this->queriesRunBy(fn () => $this->getJson('/library-rows?tab=all&shown=1')->assertOk());
+
+        foreach (range(1, 8) as $n) {
+            $this->poem("Poem {$n}", $n + 1);
+        }
+        $this->get('/library');
+        $this->getJson('/library-rows?tab=all&shown=1');
+        $libraryWithTen = $this->queriesRunBy(fn () => $this->get('/library')->assertOk());
+        $rowsWithTen = $this->queriesRunBy(fn () => $this->getJson('/library-rows?tab=all&shown=1')->assertOk());
+
+        $this->assertSame($libraryWithTwo, $libraryWithTen);
+        $this->assertSame($rowsWithTwo, $rowsWithTen);
+    }
+
+    public function test_a_chapter_published_after_the_library_was_read_shows_at_once(): void
+    {
+        $work = $this->released(Work::factory()->novel()->public()->published()->create(['title' => 'Paper Boats']), 3, 1);
+        $this->get('/library?tab=novel')->assertInertia(fn (Assert $page) => $page->where('panels.novel.lead.count', 1));
+
+        WorkItem::factory()->chapter()->for($work)->create(['position' => 2, 'title' => null])
+            ->forceFill(['status' => PublishStatus::Published, 'published_at' => now(), 'live_body' => ['type' => 'doc', 'content' => []], 'live_words' => 900])
+            ->save();
+
+        $this->get('/library?tab=novel')->assertInertia(fn (Assert $page) => $page->where('panels.novel.lead.count', 2));
+    }
+
+    public function test_a_follow_shows_on_the_library_at_once_even_after_it_was_read(): void
+    {
+        $user = User::factory()->create();
+        $this->poem('Harmattan', 1);
+        $tinRoof = $this->poem('Tin Roof', 5);
+        $this->actingAs($user)->get('/library')->assertInertia(fn (Assert $page) => $page->where('panels.all.rows.0.following', false));
+
+        Follow::factory()->for($user)->create(['followable_type' => 'work', 'followable_id' => $tinRoof->id]);
+
+        $this->actingAs($user)->get('/library')->assertInertia(fn (Assert $page) => $page->where('panels.all.rows.0.following', true));
     }
 }

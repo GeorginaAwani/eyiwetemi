@@ -203,7 +203,9 @@ class ProfilePage
             ->get(['id', 'name', 'slug'])
             ->keyBy('id');
 
-        return $follows->map(function (Follow $follow) use ($series): ?array {
+        $lastRead = $this->lastReadByWork($follows->where('followable_type', 'work')->pluck('followable_id')->all());
+
+        return $follows->map(function (Follow $follow) use ($series, $lastRead): ?array {
             if ($follow->followable_type === 'series') {
                 $one = $series->get($follow->followable_id);
                 $books = $this->works()->where('series_id', $follow->followable_id)->sortBy('series_position')->values();
@@ -226,7 +228,7 @@ class ProfilePage
                 'id' => $work->id,
                 ...$this->picture($work),
                 'status' => $this->followStatus($work),
-                'extra' => $this->followExtra($work),
+                'extra' => $this->followExtra($work, $lastRead[$work->id] ?? null),
             ] : null;
         })->filter()->values()->all();
     }
@@ -249,20 +251,47 @@ class ProfilePage
     }
 
     /**
+     * The chapter or piece you read last in each of the given works, keyed by work id, from one query. A work you
+     * haven't read in has no entry, and neither does a reading whose chapter is not out now.
+     *
+     * @param  list<int|string>  $workIds
+     * @return array<int, int|string>
+     */
+    private function lastReadByWork(array $workIds): array
+    {
+        if ($workIds === []) {
+            return [];
+        }
+
+        $readings = ReadingProgress::query()
+            ->join('work_items', 'work_items.id', '=', 'reading_progress.work_item_id')
+            ->where('reading_progress.user_id', $this->user->id)
+            ->whereIn('work_items.work_id', $workIds)
+            ->latest('reading_progress.updated_at')
+            ->get(['reading_progress.work_item_id']);
+
+        $lastRead = [];
+        foreach ($readings as $reading) {
+            $found = $this->itemIndex()[$reading->work_item_id] ?? null;
+
+            if ($found !== null) {
+                $lastRead[$found['work']->id] ??= $reading->work_item_id;
+            }
+        }
+
+        return $lastRead;
+    }
+
+    /**
      * A new chapter you haven't reached (out in the last two weeks), or where you are.
      *
      * @return array{label: string, href: string, pill: string}|null
      */
-    private function followExtra(Work $work): ?array
+    private function followExtra(Work $work, int|string|null $mine): ?array
     {
         $numbered = WorkPresenter::numbered($work);
         $newest = $numbered->last();
         $unit = ucfirst(WorkPresenter::unit($work));
-        $mine = ReadingProgress::query()
-            ->where('user_id', $this->user->id)
-            ->whereIn('work_item_id', $numbered->map(fn (array $row): int => $row['item']->id))
-            ->latest('updated_at')
-            ->value('work_item_id');
         $here = $mine ? $numbered->first(fn (array $row): bool => $row['item']->id === $mine) : null;
 
         if ($newest && $newest['item']->published_at->gte(now()->subDays(14)) && (! $here || $here['number'] < $newest['number'])) {

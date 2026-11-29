@@ -1,3 +1,4 @@
+import "../../css/site/pages/rss.css";
 import { useEffect, useRef, useState } from "react";
 import SiteLayout from "@/Layouts/SiteLayout";
 import { prefersReducedMotion } from "@/lib/motion";
