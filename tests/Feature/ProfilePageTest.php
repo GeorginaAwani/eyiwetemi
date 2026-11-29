@@ -166,4 +166,24 @@ class ProfilePageTest extends TestCase
             ->where('reading.size', 2)
             ->where('notifications', fn ($notifications): bool => $notifications['notes.email'] === false && $notifications['chapters.email'] === true));
     }
+
+    public function test_the_full_following_list_runs_the_same_queries_however_many_works_it_holds(): void
+    {
+        $user = User::factory()->create();
+        [$first] = $this->novel('First follow', 3);
+        Follow::factory()->for($user)->create(['followable_type' => 'work', 'followable_id' => $first->id]);
+        $this->actingAs($user)->get('/profile/following');
+        $withOne = $this->queriesRunBy(fn () => $this->actingAs($user)->get('/profile/following')->assertOk());
+
+        foreach (range(1, 8) as $n) {
+            [$work, $items] = $this->novel("Follow {$n}", 3);
+            Follow::factory()->for($user)->create(['followable_type' => 'work', 'followable_id' => $work->id]);
+            ReadingProgress::factory()->for($user)->create(['work_item_id' => $items[0]->id, 'percent' => 40]);
+        }
+        $this->actingAs($user)->get('/profile/following');
+        $withNine = $this->queriesRunBy(fn () => $this->actingAs($user)->get('/profile/following')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('rows', 9)));
+
+        $this->assertSame($withOne, $withNine);
+    }
 }

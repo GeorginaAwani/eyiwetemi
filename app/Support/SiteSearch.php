@@ -42,6 +42,9 @@ class SiteSearch
 
     private const SNIPPET_LEAD = 3;
 
+    /** The work columns a search reads: the address and name, the kind and status, and the print-only count. */
+    private const WORK_COLUMNS = ['works.id', 'works.slug', 'works.title', 'works.kind', 'works.collection_kind', 'works.status', 'works.free_chapters'];
+
     public function __construct(private string $query) {}
 
     /**
@@ -87,8 +90,11 @@ class SiteSearch
     private function works(string $terms, string $phrase): array
     {
         $works = $this->ranked(
-            WorkPresenter::query()->whereRaw("works.search @@ to_tsquery('simple', public.f_unaccent(?))", [$terms]),
-            'works',
+            Work::query()
+                ->listed()
+                ->select(self::WORK_COLUMNS)
+                ->with(['items' => WorkPresenter::with()['items']])
+                ->whereRaw("works.search @@ to_tsquery('simple', public.f_unaccent(?))", [$terms]),
             'works.title',
             'works.search',
             $terms,
@@ -97,10 +103,10 @@ class SiteSearch
 
         $series = $this->ranked(
             Series::query()
+                ->select(['series.id', 'series.name', 'series.slug'])
                 ->whereRaw("to_tsvector('simple', public.f_unaccent(series.name)) @@ to_tsquery('simple', public.f_unaccent(?))", [$terms])
                 ->whereHas('works', fn (Builder $query) => $query->where('visibility', Visibility::Public)->whereNotNull('first_published_at'))
                 ->withCount(['works as listed_count' => fn (Builder $query) => $query->listed()]),
-            'series',
             'series.name',
             "to_tsvector('simple', public.f_unaccent(series.name))",
             $terms,
@@ -139,10 +145,9 @@ class SiteSearch
      * @param  Builder<TModel>  $query
      * @return Builder<TModel>
      */
-    private function ranked(Builder $query, string $table, string $name, string $vector, string $terms, string $phrase): Builder
+    private function ranked(Builder $query, string $name, string $vector, string $terms, string $phrase): Builder
     {
         return $query
-            ->addSelect($table.'.*')
             ->selectRaw("CASE WHEN lower(public.f_unaccent({$name})) LIKE (public.f_unaccent(?) || '%') THEN 0 ELSE 1 END AS starts_rank", [$phrase])
             ->selectRaw("CASE WHEN to_tsvector('simple', public.f_unaccent({$name})) @@ to_tsquery('simple', public.f_unaccent(?)) THEN 0 ELSE 1 END AS title_rank", [$terms])
             ->selectRaw("ts_rank({$vector}, to_tsquery('simple', public.f_unaccent(?))) AS match_rank", [$terms])
@@ -186,8 +191,15 @@ class SiteSearch
             ->limit(self::LINE_CANDIDATES)
             ->get();
 
-        /** @var array<int, array{work: Work, numbered: Collection<int, array{number: int, item: WorkItem}>}|null> $worksById */
-        $worksById = [];
+        /* the listed works the candidates belong to, with their chapters: one query, however many works match */
+        $works = $candidates->isEmpty() ? collect() : Work::query()
+            ->listed()
+            ->select(self::WORK_COLUMNS)
+            ->with(['items' => WorkPresenter::with()['items']])
+            ->whereKey($candidates->pluck('work_id')->unique()->values()->all())
+            ->get()
+            ->keyBy('id');
+        $numbered = $works->map(fn (Work $work): Collection => WorkPresenter::numbered($work));
         $lines = [];
 
         foreach ($candidates as $item) {
@@ -195,26 +207,21 @@ class SiteSearch
                 break;
             }
 
-            if (! array_key_exists($item->work_id, $worksById)) {
-                $work = WorkPresenter::query()->find($item->work_id);
-                $worksById[$item->work_id] = $work === null ? null : ['work' => $work, 'numbered' => WorkPresenter::numbered($work)];
-            }
+            $work = $works->get($item->work_id);
+            $row = $work === null ? null : $numbered->get($item->work_id)->first(fn (array $row): bool => $row['item']->id === $item->id);
 
-            $found = $worksById[$item->work_id];
-            $row = $found === null ? null : $found['numbered']->first(fn (array $row): bool => $row['item']->id === $item->id);
-
-            if ($found === null || $row === null || (new ReaderPage($found['work']))->isInPrintOnly($row['number'])) {
+            if ($work === null || $row === null || (new ReaderPage($work))->isInPrintOnly($row['number'])) {
                 continue;
             }
 
             /* matched on a chapter's title only: show that title, not the opening words */
             $snippet = self::snippet((string) $item->live_text, $tokens);
-            $isLong = in_array($found['work']->kind, [WorkKind::Novel, WorkKind::Collection], true);
+            $isLong = in_array($work->kind, [WorkKind::Novel, WorkKind::Collection], true);
             if ($snippet === null && (! $isLong || ! $item->title)) {
                 continue;
             }
 
-            $lines[] = self::line($found['work'], $row['number'], $snippet ?? (string) $item->title);
+            $lines[] = self::line($work, $row['number'], $snippet ?? (string) $item->title);
         }
 
         return $lines;

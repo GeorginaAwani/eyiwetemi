@@ -33,7 +33,7 @@ class WorkPresenter
             'items' => fn ($query) => $query
                 ->whereIn('type', [WorkItemType::Chapter, WorkItemType::Piece])
                 ->whereIn('status', [PublishStatus::Published, PublishStatus::Unpublished])
-                ->select(['id', 'work_id', 'type', 'position', 'title', 'status', 'published_at', 'live_words', 'description']),
+                ->select(['id', 'work_id', 'type', 'position', 'piece_work_id', 'title', 'status', 'published_at', 'live_words', 'description']),
         ];
     }
 
