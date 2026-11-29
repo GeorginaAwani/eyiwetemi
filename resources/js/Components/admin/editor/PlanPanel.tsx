@@ -4,7 +4,7 @@ import { json } from '../../../lib/http';
 import { plainName } from '../../../lib/tone';
 import { Unfold } from '../Controls';
 import { Plus, Search, Chevron, Launch, Location, LinkIcon, Picture, Lines, Sheet } from '../Icons';
-import type { Plan } from '../PlanTab';
+import type { Plan } from '../plan/types';
 import { wordRx } from './sweep';
 
 type Char = Plan['chars'][number];

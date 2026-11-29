@@ -32,7 +32,7 @@ import { fromStored, toStored } from '../../Components/admin/editor/schema';
 import { hitsInView, markNames, SweepName, termsOf, wordRx } from '../../Components/admin/editor/sweep';
 import SweepPanel from '../../Components/admin/editor/SweepPanel';
 import { CommentsPanel, locate, MarkCard, marksPlugin, Note, NoteReply, setMarks } from '../../Components/admin/editor/marks';
-import type { Plan } from '../../Components/admin/PlanTab';
+import type { Plan } from '../../Components/admin/plan/types';
 import {
     Footnote,
     List,
