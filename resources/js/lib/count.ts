@@ -110,7 +110,6 @@ export function useNoteCounts(root: React.RefObject<HTMLElement | null>, deps: u
             io.disconnect();
             timers.forEach((stop) => stop());
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, deps);
 }
 

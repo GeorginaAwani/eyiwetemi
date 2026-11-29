@@ -415,7 +415,6 @@ export default function SignIn() {
         }, 350);
 
         return () => window.clearTimeout(t);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [flash]);
 
     /* the page behind doesn't scroll while the card is open */

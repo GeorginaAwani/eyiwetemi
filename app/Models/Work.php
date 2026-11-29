@@ -95,12 +95,6 @@ class Work extends Model
         return $this->belongsTo(Work::class, 'collection_id');
     }
 
-    /** @return HasMany<Work, $this> */
-    public function collectionPieces(): HasMany
-    {
-        return $this->hasMany(Work::class, 'collection_id');
-    }
-
     /** @return BelongsTo<Media, $this> */
     public function cover(): BelongsTo
     {
@@ -183,11 +177,5 @@ class Work extends Model
     public function sweepNames(): HasMany
     {
         return $this->hasMany(SweepName::class);
-    }
-
-    /** @return HasMany<WritingDay, $this> */
-    public function writingDays(): HasMany
-    {
-        return $this->hasMany(WritingDay::class);
     }
 }

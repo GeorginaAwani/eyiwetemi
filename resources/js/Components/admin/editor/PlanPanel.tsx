@@ -348,7 +348,6 @@ function PointText({ initial, onSave }: { initial: string; onSave: (v: string) =
         if (el.current) {
             el.current.textContent = initial;
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
@@ -374,7 +373,6 @@ function PanelNotes({ html, onSave }: { html: string; onSave: (h: string) => voi
         if (el.current) {
             el.current.innerHTML = html;
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (

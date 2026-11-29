@@ -94,7 +94,6 @@ export function useOfflineReading({ number, nextHref, chapters }: { number: numb
         const paths = [location.pathname, ...(nextHref && pathOf(nextHref) ? [pathOf(nextHref) as string] : [])];
         void tell({ type: 'keep', paths, version });
         localStorage.setItem(KEPT, JSON.stringify([...[...paths].reverse(), ...keptPaths().filter((p) => !paths.includes(p))].slice(0, 6)));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [number, nextHref, online]);
 
     /* the pill when the connection drops or comes back (and once on opening a chapter offline) */
@@ -110,7 +109,6 @@ export function useOfflineReading({ number, nextHref, chapters }: { number: numb
             return;
         }
         say(online ? 'Back online' : offLine());
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [online]);
     useEffect(() => () => document.documentElement.classList.remove('is-off'), []);
 
@@ -154,7 +152,6 @@ export function useOfflineReading({ number, nextHref, chapters }: { number: numb
         document.addEventListener('click', click, true);
 
         return () => document.removeEventListener('click', click, true);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [online, chapters]);
 
     const away = (n: number) => !online && !saved.includes(n);

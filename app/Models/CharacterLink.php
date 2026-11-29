@@ -19,10 +19,4 @@ class CharacterLink extends Model
     {
         return $this->belongsTo(Character::class, 'character_id');
     }
-
-    /** @return BelongsTo<Character, $this> */
-    public function otherCharacter(): BelongsTo
-    {
-        return $this->belongsTo(Character::class, 'other_character_id');
-    }
 }

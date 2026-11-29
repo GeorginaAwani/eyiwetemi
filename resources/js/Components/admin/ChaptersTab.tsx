@@ -498,7 +498,6 @@ function KeepHere({ slug, rows, count }: { slug: string; rows: ChapterRow[]; cou
         return () => {
             gone = true;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [on, key, online]);
 
     const meta = on ? `All ${count}${bytes ? ` · ${megabytes(bytes)}` : ''}` : 'Only while online';

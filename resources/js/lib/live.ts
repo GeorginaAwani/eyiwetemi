@@ -95,7 +95,6 @@ export function useDone(match: Action | null, on: (done: Done) => void): void {
         window.addEventListener(DONE, listen);
 
         return () => window.removeEventListener(DONE, listen);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [key]);
 }
 

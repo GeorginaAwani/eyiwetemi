@@ -88,18 +88,4 @@ class WorkItem extends Model
     {
         return $this->hasMany(ReadingProgress::class);
     }
-
-    /** @return HasMany<PlotPoint, $this> */
-    public function plotPoints(): HasMany
-    {
-        return $this->hasMany(PlotPoint::class);
-    }
-
-    /**
-     * Whether a published item has draft edits that are not live yet.
-     */
-    public function hasUnpublishedChanges(): bool
-    {
-        return $this->status === PublishStatus::Published && $this->draft_body !== $this->live_body;
-    }
 }

@@ -66,7 +66,6 @@
 .nt-sv.ing svg{color:var(--accent);animation:ntDot 900ms ease-in-out infinite}
 @keyframes ntDot{50%{opacity:.3}}
 .nt-tw,.nt-bw{position:relative;max-width:720px}
-.nt-et{font-family:var(--CD);font-weight:400;font-size:30px;line-height:36px;color:var(--ink);margin-bottom:12px;outline:none;min-height:36px;caret-color:var(--accent)}
 .nt-eb{outline:none;min-height:34px;caret-color:var(--accent)}
 .nt-eb p{font-family:var(--NR);font-size:19px;line-height:32px;color:var(--text)}
 .nt-eb p+p{margin-top:14px}
@@ -171,7 +170,6 @@ body.nt-kbon .ad-page{padding-bottom:60px}
   .nl-ob .l{flex-wrap:wrap;gap:12px 20px}.nl-ob .l .nt-awr{width:100%}.nl-ob .l .nt-aw{width:100%;max-width:none}
   .nl-ob .r{justify-content:space-between;gap:14px}
   .nl-ob .r .nt-sch span{max-width:140px;overflow:hidden;text-overflow:ellipsis}
-  .nt-et{font-size:25px;line-height:30px}
   .nt-eb p,.nt-eb.ph::before{font-size:17px;line-height:29px}
   .nt-fold .m{font-size:24px}.nt-fold.y .m,.nl-y>h2{font-size:28px}
   .nl-m{padding-top:36px}.nl-m>h2{font-size:28px;line-height:34px}

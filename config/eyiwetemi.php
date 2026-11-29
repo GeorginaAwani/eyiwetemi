@@ -22,14 +22,12 @@ return [
     | Counting rules approved for the first-party, cookieless stats.
     */
     'stats' => [
-        'read_after_seconds' => 10,
         'country_header' => env('STATS_COUNTRY_HEADER', 'CF-IPCountry'),
     ],
 
     /*
     | Lengths of time approved in the design.
     */
-    'reviewer_invite_days' => 14,
     'trusted_device_days' => 30,
     'username_hold_days' => 30,
     'login_link_minutes' => 15,

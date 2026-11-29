@@ -199,7 +199,6 @@ export function PublishControls({
         if (online && kind === 'off') {
             setKind('');
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [online]);
 
     useEffect(() => {
@@ -233,7 +232,6 @@ export function PublishControls({
             document.removeEventListener('click', out);
             document.removeEventListener('keydown', esc);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [kind]);
 
     async function act(key: string, method: 'POST' | 'DELETE', path: string, body?: Record<string, unknown>) {
@@ -550,7 +548,6 @@ export function BarPanels({
         return () => {
             gone = true;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [panel, pub.versions]);
 
     const buttons: [Panel, JSX.Element, string, number][] = [

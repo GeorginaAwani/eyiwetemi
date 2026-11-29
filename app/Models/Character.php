@@ -41,12 +41,6 @@ class Character extends Model
         return $this->hasMany(CharacterLink::class, 'character_id');
     }
 
-    /** @return HasMany<WorkItem, $this> */
-    public function povItems(): HasMany
-    {
-        return $this->hasMany(WorkItem::class, 'pov_character_id');
-    }
-
     /** @return MorphMany<ResearchTie, $this> */
     public function researchTies(): MorphMany
     {

@@ -32,8 +32,6 @@
 .pf-shuf:hover{background:var(--surf)}
 .pf-shuf svg{transition:transform var(--d3) var(--ease-dream)}
 .pf-shuf:active svg{transform:rotate(180deg)}
-.pf-photo [data-avatar]{display:grid}
-.pf-photo [data-avatar]>*{grid-area:1/1}
 .pf-tg{cursor:pointer;border:0;padding:0}
 .pf-tg:focus-visible,.pf-seg button:focus-visible,.pf-sw:focus-visible,.pf-sa:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
 .pf-danger{cursor:pointer;transition:background-color var(--d2),color var(--d2)}
@@ -55,7 +53,6 @@
 .pf-edw form{padding:4px 0 8px}
 .pf-lock{display:none}
 .pf-er.locked .pf-lock{display:inline}
-.pf-none{display:none}
 .pf-saved{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:13px;color:var(--accent);opacity:0;transform:translateY(3px);transition:opacity var(--d3) var(--ease-soft),transform var(--d3) var(--ease-dream)}
 .pf-saved.show{opacity:1;transform:none}
 .pf-wait{display:block;flex-basis:100%;font-size:13px;line-height:19px;color:var(--muted);opacity:0;max-height:0;overflow:hidden;transition:opacity var(--d3),max-height var(--d3) var(--ease-dream)}
@@ -84,7 +81,6 @@
 .pf-esave:disabled{opacity:.4;cursor:default}
 .pf-sug{transition:opacity var(--d1)}
 .pf-sug:hover{opacity:.7}
-.pf-toast{font-size:13px;color:var(--muted)}
 .au-card.del .pf-danger.solid{position:relative;background:var(--accent);color:var(--bg);box-shadow:none;height:50px;padding:0 24px;font-size:15px;border-radius:25px;transition:opacity var(--d2)}
 .au-card.del .pf-danger.solid:disabled{opacity:.45;cursor:default}
 @media (max-width:900px){
@@ -166,7 +162,6 @@
 .pf-dots{letter-spacing:.12em}
 .pf-mut{color:var(--muted)}
 .pf-sa{font-weight:600;font-size:14px;color:var(--accent);cursor:pointer}
-.pf-sa-off{font-weight:600;font-size:14px;color:var(--muted);opacity:.6}
 .pf-shuf{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);font-family:var(--A);font-weight:600;font-size:13px;color:var(--ink)}
 .pf-nh,.pf-nrow{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px;align-items:center;font-family:var(--A)}
 .pf-nh{font-size:12px;font-weight:600;color:var(--muted);padding-bottom:10px}
@@ -198,8 +193,6 @@
 .pf-toc:hover{color:var(--accent)}
 .pf-h2b{display:flex;align-items:baseline;gap:8px;font-family:var(--A);font-weight:700;font-size:22px;line-height:28px;color:var(--ink);margin-bottom:14px}
 .pf-h2b small{font-size:14px;font-weight:500;color:var(--muted)}
-.pf-sec+.pf-sec{margin-top:64px}
-.pf-sec#settings .pf-h2b{margin-bottom:28px}
 /* P3 · newest leads */
 .pf3{padding-top:48px}
 .pf3-top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:36px;border-bottom:1px solid var(--line)}
@@ -237,9 +230,6 @@
   .pf-me-h{gap:14px}
   .pf-me-h>span>span{width:56px!important;height:56px!important}
   .pf-id h1{font-size:24px;line-height:30px}
-  .pf-tabs{gap:24px;margin:28px -24px 0;padding:0 24px}
-  .pf-tabs .tab{padding-bottom:14px;font-size:15px}
-  .pf-tabs .tab:last-child{margin-left:0}
   .pf-frow{grid-template-columns:44px minmax(0,1fr);row-gap:12px;column-gap:16px;padding:18px 0}
   .pf-frow .pf-th{width:44px!important;height:66px!important}
   .pf-frow .follow,.pf-frow .pf-open{grid-column:2;justify-self:start}
@@ -257,14 +247,6 @@
   .pf-del .pf-srow .pf-sv{grid-column:1/-1}
   .pf-del .pf-danger{grid-column:1;justify-self:start}
   /* P2 */
-  .pf2{display:block;padding-top:28px}
-  .pf-mg{position:static}
-  .pf-mg .pf-me-h{flex-direction:row;align-items:center}
-  .pf-mg .pf-tocs{display:none}
-  .pf-chips{display:flex;gap:8px;overflow-x:auto;margin:22px -24px 30px;padding:0 24px;scrollbar-width:none;position:sticky;top:0}
-  .pf-chip{flex-shrink:0;height:36px;padding:0 16px;display:inline-flex;align-items:center;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);font-family:var(--A);font-weight:500;font-size:14px;color:var(--ink)}
-  .pf-chip.on{background:var(--ink);color:var(--bg);box-shadow:none}
-  .pf-sec+.pf-sec{margin-top:48px}
   /* P3 */
   .pf3-top{padding-bottom:24px}
   .pf3-top{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:14px;row-gap:10px;align-items:center}
@@ -288,28 +270,19 @@
   .pf3-also a{max-width:none}
   .pf3-two{display:block}
   .pf3-sg{display:block}.pf3-sg .pf-tocs{display:none}
-  .pf-modal{width:100%}
 }
 /* P3 refine: edit states + full lists */
 .pf-all{max-width:840px}
 .pf-lh{display:flex;align-items:baseline;gap:10px}
 .pf-lh small{font-size:18px;font-weight:500;color:var(--muted)}
-.pf-es{max-width:1000px}
-.pf-srow.pf-edit{align-items:start;padding:16px 0 20px}
-.pf-srow.pf-edit .pf-sl{padding-top:16px}
 .pf-ebody{display:flex;flex-direction:column;gap:14px;max-width:420px}
 .pf-ef{display:flex;flex-direction:column}
 .pf-el{font-weight:600;font-size:13px;color:var(--muted);margin:0 0 8px 2px}
 .pf-ein{display:flex;align-items:center;gap:2px;height:52px;padding:0 18px;border:1.5px solid var(--line);border-radius:26px;font-size:16px;color:var(--ink);background:var(--bg);
   transition:border-color var(--d2) var(--ease-soft),box-shadow var(--d2) var(--ease-soft)}
 .pf-ein.focus,.pf-ein.check{border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
-.pf-v{flex:1;min-width:0;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
-.pf-v.pf-dots{letter-spacing:.12em}
-.pf-ph{flex:1;color:var(--muted)}
 .pf-at{color:var(--muted)}
 .pf-eye{color:var(--muted);display:grid;margin-right:-4px}
-.pf-okk{color:var(--accent);display:grid;margin-right:-4px}
-.pf-arc circle{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:28 72;transform-origin:center;transform:rotate(40deg)}
 .pf-eh{font-size:13px;line-height:19px;color:var(--muted);margin:8px 0 0 2px}
 .pf-okt{color:var(--ink);font-weight:600}
 .pf-sug{color:var(--accent);font-weight:600;cursor:pointer;margin-right:8px;white-space:nowrap}
@@ -322,8 +295,6 @@
 .pf-wait{flex-basis:100%;font-size:13px;line-height:19px;color:var(--muted)}
 .pf-saved{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:13px;color:var(--accent)}
 @media (max-width:900px){
-  .pf-srow.pf-edit .pf-sl{padding-top:0}
-  .pf-srow.pf-edit .pf-ebody{grid-column:1/-1;max-width:none}
   .pf-lh{font-size:28px}
 }
 /* delete: the same card as Sign in */

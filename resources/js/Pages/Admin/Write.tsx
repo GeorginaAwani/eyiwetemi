@@ -308,7 +308,6 @@ export default function Write({ work, item: fromServer, draft, characters: chars
         } else {
             setSave((s) => (s === 'off' ? 'saved' : s));
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [online]);
 
     const flashTimer = useRef(0);
@@ -533,7 +532,6 @@ export default function Write({ work, item: fromServer, draft, characters: chars
             v.destroy();
             view.current = null;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     function label(): string {
@@ -1130,7 +1128,6 @@ function EditableTitle({
         if (el.current) {
             el.current.textContent = initial;
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
@@ -1187,7 +1184,6 @@ function PartOpener({
         if (desc.current) {
             desc.current.textContent = item.description;
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     void work;
 
@@ -1249,7 +1245,6 @@ function QuoteBlock({ quote, onChange, onRemove, onDone }: { quote: { q: string;
                 { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' },
             );
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     const changed = () => onChange({ q: q.current?.innerText.trim() ?? '', by: plain(by.current) });
 
@@ -1315,7 +1310,6 @@ function SoundtrackField({ initial, url, setSave }: { initial: Soundtrack; url: 
             window.clearTimeout(t);
             document.removeEventListener('click', outside);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open]);
 
     async function store(link: string) {
