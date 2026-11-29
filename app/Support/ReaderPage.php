@@ -17,6 +17,7 @@ use App\Models\WorkItem;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
 
 /**
  * One reading page (R2 Book page): a chapter of a novel, a piece of a collection, or a single story,
@@ -136,7 +137,7 @@ class ReaderPage
             'nav' => $isPiece ? null : $this->nav($number, $items),
             'chapters' => $isPiece ? [] : $items->reject(fn (array $c): bool => $c['unavailable'])
                 ->reject(fn (array $c): bool => $this->isInPrintOnly($c['number']))->values()->all(),
-            'comments' => $this->comments($item),
+            'comments' => Inertia::defer(fn (): array => $this->comments($item)),
             'review' => ReviewMarks::forReader($work, $item, $body),
         ];
     }

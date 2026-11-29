@@ -72,7 +72,8 @@ type Props = {
     sceneBreak: string | null;
     nav: { prev: string | null; next: string | null; end: string | null; follow: boolean } | null;
     chapters: Chapter[];
-    comments: Thread;
+    /** Deferred: the comments arrive just after the page, so they are undefined until then. */
+    comments?: Thread;
     /** a reviewer of this work: their own marks in the text */
     review?: Review | null;
 };
@@ -525,6 +526,21 @@ function CommentView({ c, reply, fresh, onReply }: { c: CommentT; reply?: boolea
     );
 }
 
+/** Holds the comments' place while they load: a pulsing bar for the count, two for the first rows. */
+function CommentsPlaceholder() {
+    return (
+        <section className="cmts" id="comments" aria-busy="true">
+            <h2 className="ch2">
+                Comments <span className="ph-bar ph-count" />
+            </h2>
+            <div className="cm-ph" aria-hidden="true">
+                <span className="ph-bar" />
+                <span className="ph-bar" />
+            </div>
+        </section>
+    );
+}
+
 /** Reader comments, oldest first, replies one level under; what you post settles in where it belongs. */
 function Comments({ itemId, thread, setThread, why, online }: { itemId: number; thread: Thread; setThread: (f: (t: Thread) => Thread) => void; why: string; online: boolean }) {
     const [shown, setShown] = useState(thread.shown);
@@ -534,6 +550,16 @@ function Comments({ itemId, thread, setThread, why, online }: { itemId: number; 
     const [waits, setWaits] = useState<Waiting[]>([]);
     const waitsRef = useRef(waits);
     waitsRef.current = waits;
+    /* a link to one comment (#c-12) lands on it once the list has arrived */
+    useEffect(() => {
+        const id = window.location.hash.slice(1);
+        if (!id.startsWith('c-')) {
+            return;
+        }
+        const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }), 60);
+
+        return () => window.clearTimeout(t);
+    }, []);
 
     useEffect(() => {
         const add = (e: Event) => {
@@ -748,8 +774,8 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
     const embed = item.soundtrack ? embedUrl(item.soundtrack.url) : null;
     const key = `eyiPos:${url.split('?')[0]}`;
     const isPhone = () => window.matchMedia('(max-width:900px)').matches;
-    const [thread, setThread] = useState(comments);
-    useEffect(() => setThread(comments), [comments]);
+    const [thread, setThread] = useState<Thread | null>(comments ?? null);
+    useEffect(() => setThread(comments ?? null), [comments]);
     const itemName = item.isPiece ? work.title : item.label;
     const like = useLike('work_item', item.id, item.liked ?? false, item.likes, whyFor(`Sign in to like ${itemName}`));
     const follow = useFollow('work', work.id, work.following ?? false, { why: `Sign in to follow ${work.title}`, picture: work.thumb });
@@ -998,7 +1024,9 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
                     }}
                 >
                     {I.bubble}
-                    <span className="n">{thread.count}</span>
+                    <span key={thread ? 'in' : 'wait'} className="n">
+                        {thread ? thread.count : <span className="ph-bar ph-count" />}
+                    </span>
                 </a>
             )}
         </>
@@ -1085,7 +1113,11 @@ function ReaderPage({ work, item, sceneBreak, nav, chapters, comments, review }:
                             )}
                         </nav>
                     )}
-                    <Comments itemId={item.id} thread={thread} setThread={setThread} why={why} online={off.online} />
+                    {thread ? (
+                        <Comments itemId={item.id} thread={thread} setThread={(f) => setThread((t) => (t ? f(t) : t))} why={why} online={off.online} />
+                    ) : (
+                        <CommentsPlaceholder />
+                    )}
                 </div>
             </div>
 

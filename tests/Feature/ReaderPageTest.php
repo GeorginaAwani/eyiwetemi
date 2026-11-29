@@ -119,15 +119,18 @@ class ReaderPageTest extends TestCase
         Comment::factory()->review()->create(['work_id' => $work->id, 'work_item_id' => $item->id, 'body' => 'Reviewer note']);
 
         $this->get('/library/'.$work->slug.'/1')->assertInertia(fn (Assert $page) => $page
-            ->where('comments.count', 3)
-            ->count('comments.list', 2)
-            ->where('comments.list.0.body', 'The boots!')
-            ->where('comments.list.0.replies.0.name', 'Georgina')
-            ->where('comments.list.0.replies.0.author', true)
-            ->where('comments.list.0.replies.0.replyTo', 'Tolu Ade')
-            ->where('comments.list.1.deleted', true)
-            ->where('comments.list.1.body', null)
-            ->where('comments.list.1.replies.0.body', 'Read chapter 4.')
+            ->missing('comments')
+            ->loadDeferredProps(fn (Assert $page) => $page
+                ->where('comments.count', 3)
+                ->count('comments.list', 2)
+                ->where('comments.list.0.body', 'The boots!')
+                ->where('comments.list.0.replies.0.name', 'Georgina')
+                ->where('comments.list.0.replies.0.author', true)
+                ->where('comments.list.0.replies.0.replyTo', 'Tolu Ade')
+                ->where('comments.list.1.deleted', true)
+                ->where('comments.list.1.body', null)
+                ->where('comments.list.1.replies.0.body', 'Read chapter 4.')
+            )
         );
     }
 
@@ -146,15 +149,19 @@ class ReaderPageTest extends TestCase
         $this->get('/library/'.$work->slug.'/1')->assertInertia(fn (Assert $page) => $page
             ->where('item.liked', false)
             ->where('work.following', false)
-            ->where('comments.list.0.liked', false)
-            ->where('comments.list.0.replies.0.liked', false)
+            ->loadDeferredProps(fn (Assert $page) => $page
+                ->where('comments.list.0.liked', false)
+                ->where('comments.list.0.replies.0.liked', false)
+            )
         );
 
         $this->actingAs($reader)->get('/library/'.$work->slug.'/1')->assertInertia(fn (Assert $page) => $page
             ->where('item.liked', true)
             ->where('work.following', true)
-            ->where('comments.list.0.liked', false)
-            ->where('comments.list.0.replies.0.liked', true)
+            ->loadDeferredProps(fn (Assert $page) => $page
+                ->where('comments.list.0.liked', false)
+                ->where('comments.list.0.replies.0.liked', true)
+            )
         );
     }
 
