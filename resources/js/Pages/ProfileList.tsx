@@ -1,3 +1,4 @@
+import "../../css/site/pages/profile-list.css";
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { CommentRow, CommentRowT, FollowRow, FollowRowT, LikeGroup, LikeGroups } from '@/Components/site/ProfileRows';

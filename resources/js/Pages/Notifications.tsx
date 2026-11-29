@@ -1,3 +1,4 @@
+import "../../css/site/pages/notifications.css";
 import { Link, router } from '@inertiajs/react';
 import { CSSProperties, MouseEvent, useRef, useState } from 'react';
 import FollowButton from '@/Components/site/FollowButton';

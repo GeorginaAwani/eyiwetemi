@@ -1,3 +1,4 @@
+import "../../css/site/pages/reader.css";
 import { Link, usePage } from '@inertiajs/react';
 import { CSSProperties, FormEvent, Fragment, ReactNode, memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Bloom from '@/Components/site/Bloom';

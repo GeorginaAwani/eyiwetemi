@@ -1,3 +1,4 @@
+import "../../css/site/pages/about.css";
 import { usePage } from "@inertiajs/react";
 import { CSSProperties, Fragment, ReactNode, useEffect, useRef } from "react";
 import SiteLayout from "@/Layouts/SiteLayout";
