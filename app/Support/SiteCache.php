@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Enums\SitePageKey;
+use App\Models\Media;
+use App\Models\SitePage;
 use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +17,8 @@ use Illuminate\Support\Facades\DB;
  * The minute is for what changes by the clock alone: a notice that starts or ends with nothing written. A notice
  * can therefore show or linger up to a minute past its time; the counts and settings only change by writes.
  *
+ * The author's photo is kept the same way: it is forgotten when the About page's live copy or a picture changes.
+ *
  * @phpstan-type Pieces array{settings: array<string, mixed>, notice: array<string, mixed>|null, counts: array{all: int, novel: int, story: int, poem: int, essay: int}}
  */
 class SiteCache
@@ -23,6 +28,9 @@ class SiteCache
 
     /** The cache key the pieces are kept under. */
     public const KEY = 'site.pieces';
+
+    /** The cache key her photo for her own comments is kept under. */
+    public const AUTHOR_PHOTO_KEY = 'site.author-photo';
 
     /** The settings the pieces hold: contact and footer, links, and the share previews. */
     public const SETTINGS = ['contact', 'footer', 'links', 'sharing'];
@@ -48,12 +56,34 @@ class SiteCache
     }
 
     /**
-     * Forgets the pieces now, and again once any surrounding transaction commits, so a read that races the write
-     * can't keep the old values.
+     * Her photo for her own comments: the About page's portrait, or null when there is none.
+     */
+    public static function authorPhoto(): ?string
+    {
+        return Cache::memo()->remember(self::AUTHOR_PHOTO_KEY, self::TTL, fn (): array => ['src' => self::readAuthorPhoto()])['src'];
+    }
+
+    private static function readAuthorPhoto(): ?string
+    {
+        $id = SitePage::query()->firstWhere('key', SitePageKey::About)?->live['image'] ?? null;
+        $media = $id ? Media::query()->find($id) : null;
+
+        return $media ? WorkPresenter::mediaUrl($media->disk, $media->path) : null;
+    }
+
+    /**
+     * Forgets the shared pieces now, and again once any surrounding transaction commits, so a read that races the
+     * write can't keep the old values.
      */
     public static function forget(): void
     {
+        self::flush();
+        DB::connection()->afterCommit(fn () => self::flush());
+    }
+
+    private static function flush(): void
+    {
         Cache::memo()->forget(self::KEY);
-        DB::connection()->afterCommit(fn () => Cache::memo()->forget(self::KEY));
+        Cache::memo()->forget(self::AUTHOR_PHOTO_KEY);
     }
 }

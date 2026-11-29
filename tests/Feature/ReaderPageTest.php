@@ -4,15 +4,20 @@ namespace Tests\Feature;
 
 use App\Enums\CollectionKind;
 use App\Enums\PublishStatus;
+use App\Enums\SitePageKey;
 use App\Enums\Visibility;
 use App\Models\Comment;
 use App\Models\Follow;
 use App\Models\Like;
+use App\Models\Media;
+use App\Models\SitePage;
 use App\Models\SlugHistory;
 use App\Models\User;
 use App\Models\Work;
 use App\Models\WorkItem;
+use App\Support\ReaderPage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -209,5 +214,48 @@ class ReaderPageTest extends TestCase
             ->count('item.blocks', 2)
             ->where('item.blocks.0.lines.1', ['text' => 'from the north', 'indent' => 1])
         );
+    }
+
+    /**
+     * @param  Collection<int, Media>  $pictures
+     * @return array<string, mixed>
+     */
+    private function bodyWithPictures($pictures): array
+    {
+        return ['type' => 'doc', 'content' => [
+            ['type' => 'paragraph', 'attrs' => ['id' => 'b1'], 'content' => [['type' => 'text', 'text' => 'Three pictures follow.']]],
+            ...$pictures->map(fn (Media $media, int $i): array => ['type' => 'image', 'attrs' => ['id' => 'pic'.$i, 'mediaId' => $media->id, 'alt' => 'Picture', 'credit' => null]])->values()->all(),
+        ]];
+    }
+
+    public function test_a_chapter_runs_the_same_queries_however_many_pictures_it_places(): void
+    {
+        $work = $this->novel(3);
+        $chapter = $work->items()->where('position', 2)->firstOrFail();
+        $pictures = collect(range(1, 3))->map(fn (int $n): Media => Media::factory()->create(['disk' => 'public', 'path' => "images/p{$n}.webp"]));
+
+        $chapter->update(['live_body' => $this->bodyWithPictures($pictures->take(1))]);
+        $this->get('/library/'.$work->slug.'/2');
+        $withOnePicture = $this->queriesRunBy(fn () => $this->get('/library/'.$work->slug.'/2')->assertOk());
+
+        $chapter->update(['live_body' => $this->bodyWithPictures($pictures)]);
+        $this->get('/library/'.$work->slug.'/2');
+        $withThreePictures = $this->queriesRunBy(fn () => $this->get('/library/'.$work->slug.'/2')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('item.blocks.3.src', '/storage/images/p3.webp')));
+
+        $this->assertSame($withOnePicture, $withThreePictures);
+    }
+
+    public function test_a_new_portrait_is_her_photo_on_the_next_read(): void
+    {
+        $first = Media::factory()->create(['disk' => 'public', 'path' => 'images/first.webp']);
+        $second = Media::factory()->create(['disk' => 'public', 'path' => 'images/second.webp']);
+        $about = SitePage::factory()->create(['key' => SitePageKey::About, 'live' => ['image' => $first->id]]);
+
+        $this->assertSame('/storage/images/first.webp', ReaderPage::authorPhoto());
+
+        $about->update(['live' => ['image' => $second->id]]);
+
+        $this->assertSame('/storage/images/second.webp', ReaderPage::authorPhoto());
     }
 }

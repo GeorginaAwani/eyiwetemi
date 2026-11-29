@@ -6,12 +6,10 @@ use App\Enums\CommentAudience;
 use App\Enums\HeadingStyle;
 use App\Enums\PublishStatus;
 use App\Enums\SceneBreak;
-use App\Enums\SitePageKey;
 use App\Enums\WorkKind;
 use App\Enums\WorkStatus;
 use App\Models\Comment;
 use App\Models\Media;
-use App\Models\SitePage;
 use App\Models\Work;
 use App\Models\WorkItem;
 use Carbon\CarbonInterface;
@@ -32,6 +30,9 @@ class ReaderPage
 
     /** What a comment's writer and the reader it answers load, for comment(). */
     public const COMMENT_WITH = ['user:id,name,username,avatar_seed,role', 'replyToUser:id,name,username,role'];
+
+    /** The chapter or piece columns the reader draws: its text and marks, not the search index or the drafts. */
+    private const ITEM_COLUMNS = ['id', 'work_id', 'type', 'position', 'piece_work_id', 'title', 'status', 'published_at', 'live_body', 'live_words', 'epigraph', 'epigraph_by', 'soundtrack_url', 'soundtrack_label', 'likes_count'];
 
     private const ROMAN = [1000 => 'M', 900 => 'CM', 500 => 'D', 400 => 'CD', 100 => 'C', 90 => 'XC', 50 => 'L', 40 => 'XL', 10 => 'X', 9 => 'IX', 5 => 'V', 4 => 'IV', 1 => 'I'];
 
@@ -85,7 +86,7 @@ class ReaderPage
     {
         $work = $this->work;
         ['number' => $number, 'item' => $listed] = $this->row();
-        $item = WorkItem::query()->findOrFail($listed->id);
+        $item = WorkItem::query()->select(self::ITEM_COLUMNS)->findOrFail($listed->id);
         $isPiece = ! in_array($work->kind, [WorkKind::Novel, WorkKind::Collection], true);
         $unit = WorkPresenter::unit($work);
         $items = collect(WorkPresenter::allItems($work));
@@ -93,6 +94,7 @@ class ReaderPage
 
         $source = self::textItem($item);
         $body = $source?->live_body;
+        $pictures = self::pictures($body);
         $minutes = Reading::minutes((int) ($source->live_words ?? $item->live_words));
 
         return [
@@ -123,7 +125,7 @@ class ReaderPage
                 'soundtrack' => $item->soundtrack_url ? ['url' => $item->soundtrack_url, 'label' => $item->soundtrack_label] : null,
                 'likes' => (int) $item->likes_count,
                 'liked' => ReaderMarks::liked('work_item', $item->id)->isNotEmpty(),
-                'blocks' => $this->blocks($body),
+                'blocks' => $this->blocks($body, $pictures),
                 'poem' => $work->kind === WorkKind::Poem || ($work->kind === WorkKind::Collection && $work->collection_kind?->value === 'poem'),
             ],
             'sceneBreak' => match ($work->scene_break) {
@@ -232,12 +234,31 @@ class ReaderPage
     }
 
     /**
+     * The pictures a chapter's body places, read in one query and keyed by id.
+     *
+     * @param  array<string, mixed>|null  $doc
+     * @return Collection<int, Media>
+     */
+    private static function pictures(?array $doc): Collection
+    {
+        $ids = collect($doc['content'] ?? [])
+            ->filter(fn (mixed $node): bool => is_array($node) && ($node['type'] ?? '') === 'image' && isset($node['attrs']['mediaId']))
+            ->map(fn (array $node): int => (int) $node['attrs']['mediaId'])
+            ->unique()
+            ->values()
+            ->all();
+
+        return $ids === [] ? collect() : Media::query()->whereKey($ids)->get(['id', 'disk', 'path'])->keyBy('id');
+    }
+
+    /**
      * The editor document as plain blocks the page can draw.
      *
      * @param  array<string, mixed>|null  $doc
+     * @param  Collection<int, Media>  $pictures  the pictures the body places, from pictures()
      * @return list<array<string, mixed>>
      */
-    private function blocks(?array $doc): array
+    private function blocks(?array $doc, Collection $pictures): array
     {
         $blocks = [];
         $stanza = [];
@@ -276,7 +297,7 @@ class ReaderPage
                 ],
                 'image' => [
                     'type' => 'img',
-                    'src' => $this->imageSrc($node['attrs'] ?? []),
+                    'src' => $this->imageSrc($node['attrs'] ?? [], $pictures),
                     'alt' => $node['attrs']['alt'] ?? '',
                     'caption' => $node['attrs']['caption'] ?? null,
                     'credit' => $node['attrs']['credit'] ?? null,
@@ -292,10 +313,11 @@ class ReaderPage
 
     /**
      * @param  array<string, mixed>  $attrs
+     * @param  Collection<int, Media>  $pictures
      */
-    private function imageSrc(array $attrs): ?string
+    private function imageSrc(array $attrs, Collection $pictures): ?string
     {
-        if (isset($attrs['mediaId']) && ($media = Media::query()->find($attrs['mediaId']))) {
+        if (isset($attrs['mediaId']) && ($media = $pictures->get((int) $attrs['mediaId']))) {
             return WorkPresenter::mediaUrl($media->disk, $media->path);
         }
 
@@ -379,10 +401,7 @@ class ReaderPage
      */
     public static function authorPhoto(): ?string
     {
-        $id = SitePage::query()->firstWhere('key', SitePageKey::About)?->live['image'] ?? null;
-        $media = $id ? Media::query()->find($id) : null;
-
-        return $media ? WorkPresenter::mediaUrl($media->disk, $media->path) : null;
+        return SiteCache::authorPhoto();
     }
 
     /**
