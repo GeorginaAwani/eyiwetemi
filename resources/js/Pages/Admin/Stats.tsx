@@ -70,7 +70,7 @@ const P: Record<string, (p: IconProps) => JSX.Element> = {
     direct: Direct,
     ig: InstagramMark,
     x_: XMark,
-    mail: (p: IconProps) => <Mail aria {...p} />,
+    mail: (p: IconProps) => <Mail {...p} />,
     gg: GoogleMark,
     wa: WhatsAppMark,
     fb: FacebookMark,

@@ -48,7 +48,7 @@ export function StateFact({ row, short = false }: { row: Pick<ChapterRow, 'state
         case 'sch':
             return (
                 <span className="k-fact w-rose">
-                    <Clock size={15} aria join />
+                    <Clock size={15} join />
                     {row.scheduledAt ? `${watDay(row.scheduledAt).split(' ')[0]} ${watTime(row.scheduledAt).replace(':00', '')}` : 'Scheduled'}
                 </span>
             );

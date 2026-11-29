@@ -23,9 +23,9 @@ import {
 
 /* ------------------------------------------------------------------ icons (the admin's set, by name) */
 export const I = {
-    clock14: <Clock size={14} aria join />,
-    clock15: <Clock size={15} aria join />,
-    clock17: <Clock size={17} aria join />,
+    clock14: <Clock size={14} join />,
+    clock15: <Clock size={15} join />,
+    clock17: <Clock size={17} join />,
     pause14: <Pause size={14} />,
     pause15: <Pause />,
     pause16: <Pause size={16} />,

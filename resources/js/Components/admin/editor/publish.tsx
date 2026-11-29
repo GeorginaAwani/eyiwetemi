@@ -281,7 +281,7 @@ export function PublishControls({
                     aria-label={s === 'sch' ? `Scheduled for ${schText} WAT` : 'Schedule'}
                     onClick={() => (!online ? (setOffFor('sch'), setKind(kind === 'off' && offFor === 'sch' ? '' : 'off')) : setKind(kind === 'sch' ? '' : 'sch'))}
                 >
-                    <Clock size={15} aria join />
+                    <Clock size={15} join />
                     <span>{schText}</span>
                 </button>
             )}
@@ -411,7 +411,7 @@ export function PublishControls({
                                     }
                                 }}
                             >
-                                {s !== 'sch' && <Clock size={18} width={2} aria join />}
+                                {s !== 'sch' && <Clock size={18} width={2} join />}
                                 <span>{s === 'sch' ? 'Save' : 'Schedule'}</span>
                                 <Ring />
                             </button>

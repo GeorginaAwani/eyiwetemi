@@ -248,7 +248,7 @@ export function Chart({ vals, B, labs, h, cls, unit, label, ymax, ticks, pct, en
         <div className={`st-ch${cls ? ' ' + cls : ''}`} style={{ ['--h' as string]: `${h}px` }} ref={box}>
             <div className="pl" tabIndex={0} role="img" aria-label={label} ref={pl}>
                 {grid}
-                <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+                <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                     <path className="ar" d={area} />
                     <path className="ln" d={line} pathLength={1} vectorEffect="non-scaling-stroke" />
                 </svg>

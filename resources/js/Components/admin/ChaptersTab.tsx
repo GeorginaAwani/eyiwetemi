@@ -421,7 +421,7 @@ function PiecePicker({
                 </div>
                 <label className="k-search" htmlFor="pkQ">
                     <Search />
-                    <input ref={search} id="pkQ" type="search" placeholder={`Search your ${units}`} autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+                    <input ref={search} id="pkQ" type="search" aria-label={`Search your ${units}`} placeholder={`Search your ${units}`} autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
                 </label>
                 <div className="w-pkl" id="pkL">
                     {shown.length ? (

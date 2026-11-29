@@ -10,7 +10,7 @@ import { useOnline } from '../../lib/offline';
  * comments written offline wait and send when it's back.
  */
 export const CloudOff = ({ size = 16 }: { size?: number }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
         <path d="M7 18h10.5a4 4 0 0 0 1.2-7.8A6.2 6.2 0 0 0 7.1 8.6 4.8 4.8 0 0 0 7 18z" />
         <path d="M3.5 3.5l17 17" />
     </svg>
