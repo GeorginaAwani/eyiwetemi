@@ -13,6 +13,11 @@ use Illuminate\Translation\PotentiallyTranslatedString;
  */
 class Username implements ValidationRule
 {
+    /**
+     * Run on an empty value too, so a blank username is refused with "Pick a username." rather than let through.
+     */
+    public bool $implicit = true;
+
     public function __construct(private ?User $except = null) {}
 
     /**

@@ -6,6 +6,7 @@ import NewWork, { openNewWork } from '../Components/admin/NewWork';
 import { InviteDialog } from '../Components/admin/People';
 import { json } from '../lib/http';
 import { forgetKept } from '../lib/offline';
+import { useDismiss } from '../lib/useDismiss';
 import { NowRow } from '../types/admin';
 
 export type AdminSection = 'desk' | 'works' | 'notes' | 'comments' | 'reviewers' | 'stats' | 'newsletter' | 'site';
@@ -159,24 +160,7 @@ export default function AdminLayout({ section, title, children }: { section: Adm
         return () => window.removeEventListener('admin:new-work', close);
     }, []);
 
-    useEffect(() => {
-        if (!switcher) {
-            return;
-        }
-        const outside = (e: MouseEvent) => {
-            if (!fold.current?.contains(e.target as Node)) {
-                setSwitcher(false);
-            }
-        };
-        const escape = (e: KeyboardEvent) => e.key === 'Escape' && setSwitcher(false);
-        document.addEventListener('click', outside);
-        document.addEventListener('keydown', escape);
-
-        return () => {
-            document.removeEventListener('click', outside);
-            document.removeEventListener('keydown', escape);
-        };
-    }, [switcher]);
+    useDismiss(fold, () => setSwitcher(false), { outside: 'click', when: switcher });
 
     return (
         <>

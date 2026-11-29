@@ -9,6 +9,7 @@ import { beacon, json } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
 import { isOnline, noConnection, onConnection } from '../../lib/offline';
 import { plural } from '../../lib/text';
+import { useDismiss } from '../../lib/useDismiss';
 
 type Reply = { id: number; who: string; seed: string; me: boolean; at: string; text: string; wait?: boolean };
 type RComment = { id: number; who: string; seed: string; at: string; text: string; likes: number; liked: boolean; hidden: boolean; new: boolean; replies: Reply[] };
@@ -321,30 +322,16 @@ export default function Comments(props: Props) {
     }, [settleKey]);
 
     /* the Emails popover sits under its button and closes on Esc or a click outside */
-    useEffect(() => {
-        if (!pop) {
-            return;
-        }
-        const outside = (e: MouseEvent) => {
-            const t = e.target as Element;
-            if (!t.closest('#ppEmP,#ppEm')) {
-                setPop(false);
-            }
-        };
-        const esc = (e: globalThis.KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                setPop(false);
+    useDismiss(
+        [popBox, emailsButton],
+        (reason) => {
+            setPop(false);
+            if (reason === 'escape') {
                 emailsButton.current?.focus();
             }
-        };
-        document.addEventListener('mousedown', outside);
-        document.addEventListener('keydown', esc);
-
-        return () => {
-            document.removeEventListener('mousedown', outside);
-            document.removeEventListener('keydown', esc);
-        };
-    }, [pop]);
+        },
+        { when: pop },
+    );
 
     function openPop() {
         const b = emailsButton.current;

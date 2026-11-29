@@ -3,6 +3,7 @@ import Bloom from '@/Components/site/Bloom';
 import { Footnote, Run, styled } from '@/Components/site/Runs';
 import { json } from '@/lib/http';
 import { plural } from '@/lib/text';
+import { useDismiss } from '@/lib/useDismiss';
 
 export type MarkReply = { id: number; mine: boolean; author: boolean; name: string; seed: string; photo: string | null; at: string; text: string };
 export type Mark = { id: number; kind: 'line' | 'edit'; block: string; start: number; end: number; ins: string; text: string; at: string; replies: MarkReply[] };
@@ -171,6 +172,8 @@ export function useReviewMarks(review: Review | null, item: number, root: RefObj
         setBar({ left: Math.max(8, Math.min(window.innerWidth - w - 8, b.left + b.width / 2 - w / 2)), top, below, sel: { block: p.dataset.id!, start, end, quote: text.slice(start, end) } });
     }, [on, draft, root]);
 
+    useDismiss(barRef, () => setBar(null), { escape: false, when: on });
+
     useEffect(() => {
         if (!on) {
             return;
@@ -181,21 +184,14 @@ export function useReviewMarks(review: Review | null, item: number, root: RefObj
             }
         };
         const touch = () => window.setTimeout(check, 350);
-        const down = (e: MouseEvent) => {
-            if (!barRef.current?.contains(e.target as Node)) {
-                setBar(null);
-            }
-        };
         document.addEventListener('mouseup', later);
         document.addEventListener('keyup', later);
         document.addEventListener('touchend', touch);
-        document.addEventListener('mousedown', down);
 
         return () => {
             document.removeEventListener('mouseup', later);
             document.removeEventListener('keyup', later);
             document.removeEventListener('touchend', touch);
-            document.removeEventListener('mousedown', down);
         };
     }, [on, check]);
 

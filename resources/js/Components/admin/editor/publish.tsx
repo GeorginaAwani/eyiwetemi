@@ -5,6 +5,7 @@ import { inertWhen } from '../../../lib/dom';
 import { heading } from '../../../lib/headings';
 import { json } from '../../../lib/http';
 import { prefersReducedMotion } from '../../../lib/motion';
+import { useDismiss } from '../../../lib/useDismiss';
 import { KSelect, loading, Unfold } from '../Controls';
 import { Globe, Plus, Ring, Chapters, Versions, Clock, Sweep, Plan } from '../Icons';
 import { ChapterRow, StateFact, watDay, watTime, watWhen } from './chapters';
@@ -200,6 +201,17 @@ export function PublishControls({
         }
     }, [online]);
 
+    useDismiss(
+        pop,
+        (reason) => {
+            setKind('');
+            if (reason === 'escape') {
+                document.getElementById('pubB')?.focus();
+            }
+        },
+        { outside: 'click', ignore: '.k-lb,#pubB,#schB', escapeUnless: '.k-select.open', when: !!kind },
+    );
+
     useEffect(() => {
         if (!kind) {
             return;
@@ -212,25 +224,6 @@ export function PublishControls({
             setTime(at ? at.toLocaleTimeString('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', hour12: false }) : '18:00');
         }
         window.setTimeout(() => pop.current?.focus({ preventScroll: true }), prefersReducedMotion() ? 0 : 60);
-        const out = (e: MouseEvent) => {
-            const t = e.target as HTMLElement;
-            if (!pop.current?.contains(t) && !t.closest('.k-lb') && !t.closest('#pubB,#schB')) {
-                setKind('');
-            }
-        };
-        const esc = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && !document.querySelector('.k-select.open')) {
-                setKind('');
-                document.getElementById('pubB')?.focus();
-            }
-        };
-        document.addEventListener('click', out);
-        document.addEventListener('keydown', esc);
-
-        return () => {
-            document.removeEventListener('click', out);
-            document.removeEventListener('keydown', esc);
-        };
     }, [kind]);
 
     async function act(key: string, method: 'POST' | 'DELETE', path: string, body?: Record<string, unknown>) {
@@ -518,15 +511,13 @@ export function BarPanels({
     const Units = work.collection ? (({ poem: 'Poems', essay: 'Essays' } as Record<string, string>)[work.kind] ?? 'Stories') : 'Chapters';
     const kick = (r: ChapterRow) => (work.collection ? `${unitWord.charAt(0).toUpperCase() + unitWord.slice(1)} ${r.number}` : heading(r.number, 'Chapter', work.headingStyle));
 
+    useDismiss([], () => setPanel(''), { outside: false, when: !!panel });
+
     useEffect(() => {
         if (!panel) {
             return;
         }
         window.setTimeout(() => pan.current?.focus({ preventScroll: true }), prefersReducedMotion() ? 0 : 60);
-        const esc = (e: KeyboardEvent) => e.key === 'Escape' && setPanel('');
-        document.addEventListener('keydown', esc);
-
-        return () => document.removeEventListener('keydown', esc);
     }, [panel]);
 
     /* the draft against the last version kept: +added −cut */

@@ -1,6 +1,7 @@
 import { KeyboardEvent, ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { inertWhen } from '../../lib/dom';
 import { prefersReducedMotion } from '../../lib/motion';
+import { useDismiss } from '../../lib/useDismiss';
 import { Alert, Chevron, Plus, Saved as SavedIcon, Tick } from './Icons';
 
 let dotsTimer = 0;
@@ -108,19 +109,7 @@ export function KSelect({
         options.findIndex((o) => o.value === value),
     );
 
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-        const outside = (e: MouseEvent) => {
-            if (!root.current?.contains(e.target as Node)) {
-                setOpen(false);
-            }
-        };
-        document.addEventListener('click', outside);
-
-        return () => document.removeEventListener('click', outside);
-    }, [open]);
+    useDismiss(root, () => setOpen(false), { escape: false, outside: 'click', when: open });
 
     /* keep the active option in view; centre the picked one when the list opens */
     useEffect(() => {

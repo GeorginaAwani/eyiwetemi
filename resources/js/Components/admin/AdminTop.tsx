@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { currentTheme, setThemeFrom, subscribeTheme, THEMES } from '../../lib/motion';
+import { useDismiss } from '../../lib/useDismiss';
 import { External, ThemeIconAdmin, Tick } from './Icons';
 
 export const ADMIN_THEME_KEY = 'eyiAdmTheme';
@@ -12,30 +13,24 @@ export function ThemeMenu() {
     const button = useRef<HTMLButtonElement>(null);
     const menu = useRef<HTMLDivElement>(null);
 
+    useDismiss(
+        menu,
+        (reason) => {
+            setOpen(false);
+            if (reason === 'escape') {
+                button.current?.focus();
+            }
+        },
+        { outside: 'click', when: open },
+    );
+
     useEffect(() => {
         if (!open) {
             return;
         }
         const t = window.setTimeout(() => menu.current?.querySelector<HTMLElement>('[aria-checked=true]')?.focus(), 60);
-        const outside = (e: MouseEvent) => {
-            if (!menu.current?.contains(e.target as Node)) {
-                setOpen(false);
-            }
-        };
-        const escape = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                setOpen(false);
-                button.current?.focus();
-            }
-        };
-        document.addEventListener('click', outside);
-        document.addEventListener('keydown', escape);
 
-        return () => {
-            window.clearTimeout(t);
-            document.removeEventListener('click', outside);
-            document.removeEventListener('keydown', escape);
-        };
+        return () => window.clearTimeout(t);
     }, [open]);
 
     const arrows = (e: React.KeyboardEvent) => {

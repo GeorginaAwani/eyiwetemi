@@ -5,6 +5,7 @@ import { json } from '@/lib/http';
 import { currentTheme, setThemeFrom, subscribeTheme, THEMES } from '@/lib/motion';
 import { paths } from '@/lib/paths';
 import { askSignIn } from '@/lib/signin';
+import { useDismiss } from '@/lib/useDismiss';
 import { Section } from '@/types/site';
 import Bloom from './Bloom';
 import { NotificationPicture, NotificationT, openNotification } from './NotificationRow';
@@ -47,28 +48,7 @@ export default function Header({ current }: { current?: Section }) {
     }, []);
 
     /* one menu at a time; a click outside or Esc closes it */
-    useEffect(() => {
-        if (open === null) {
-            return;
-        }
-        const onClick = (e: MouseEvent) => {
-            if (!(e.target as Element).closest('.menu, .navbtn, #tBtn, #aBtn, #nBtn')) {
-                setOpen(null);
-            }
-        };
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                setOpen(null);
-            }
-        };
-        document.addEventListener('click', onClick);
-        document.addEventListener('keydown', onKey);
-
-        return () => {
-            document.removeEventListener('click', onClick);
-            document.removeEventListener('keydown', onKey);
-        };
-    }, [open]);
+    useDismiss([], () => setOpen(null), { outside: 'click', ignore: '.menu, .navbtn, #tBtn, #aBtn, #nBtn', when: open !== null });
 
     const toggle = (name: Exclude<MenuName, null>) => setOpen((o) => (o === name ? null : name));
     const close = () => setOpen(null);

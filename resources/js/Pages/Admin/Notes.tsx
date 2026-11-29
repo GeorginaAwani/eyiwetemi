@@ -11,6 +11,7 @@ import { WorkSummary } from '../../types/admin';
 import { beacon, json, xsrf } from '../../lib/http';
 import { prefersReducedMotion as RM } from '../../lib/motion';
 import { plural } from '../../lib/text';
+import { useDismiss } from '../../lib/useDismiss';
 
 /* ------------------------------------------------------------------ data */
 type NoteRow = {
@@ -699,20 +700,7 @@ export default function Notes(props: Props) {
         }
         requestAnimationFrame(() => setPopOn(true));
     }, [pop, popOn, sheet]);
-    useEffect(() => {
-        if (!pop) {
-            return;
-        }
-        const down = (e: MouseEvent) => {
-            const t = e.target as Element;
-            if (!popBox.current?.contains(t) && !pop.btn.contains(t) && !t.closest('.k-select')) {
-                popClose();
-            }
-        };
-        document.addEventListener('mousedown', down);
-
-        return () => document.removeEventListener('mousedown', down);
-    });
+    useDismiss([popBox, pop?.btn], () => popClose(), { escape: false, ignore: '.k-select', when: !!pop });
 
     /* ---------- the writer ---------- */
     function card(n: NoteRow) {
