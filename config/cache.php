@@ -1,5 +1,10 @@
 <?php
 
+use App\Models\Media;
+use App\Models\Series;
+use App\Models\Work;
+use App\Models\WorkItem;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 return [
@@ -129,8 +134,18 @@ return [
     | storage. By default, no PHP classes will be unserialized from your
     | cache to prevent gadget chain attacks if your APP_KEY is leaked.
     |
+    | Only the classes the Library's kept catalogue holds are allowed (see
+    | App\Support\SiteCache::catalogue). A new class there must be added here,
+    | or the kept copy comes back broken (the test cache serializes, so LibraryPageTest catches that).
+    |
     */
 
-    'serializable_classes' => false,
+    'serializable_classes' => [
+        Collection::class,
+        Work::class,
+        WorkItem::class,
+        Series::class,
+        Media::class,
+    ],
 
 ];
