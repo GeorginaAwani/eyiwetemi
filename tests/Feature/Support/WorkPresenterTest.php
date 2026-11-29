@@ -65,6 +65,18 @@ class WorkPresenterTest extends TestCase
         $this->assertSame(1800, $cover['height']);
     }
 
+    public function test_a_cover_loaded_with_only_its_address_falls_back_to_the_original(): void
+    {
+        $media = Media::factory()->create(['path' => 'covers/gate.webp', 'width' => 1200, 'height' => 1800, 'variant_widths' => [120, 240]]);
+        $partial = Media::query()->find($media->id, ['id', 'disk', 'path']);
+
+        $picture = WorkPresenter::picture($partial);
+
+        $this->assertSame('/storage/covers/gate.webp', $picture['src']);
+        $this->assertNull($picture['srcset']);
+        $this->assertNull($picture['width']);
+    }
+
     public function test_a_work_without_a_cover_has_no_picture_but_keeps_its_colour(): void
     {
         $work = Work::factory()->create(['cover_media_id' => null, 'cover_color' => '#977AA0']);

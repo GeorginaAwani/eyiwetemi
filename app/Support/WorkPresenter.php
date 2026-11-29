@@ -141,10 +141,14 @@ class WorkPresenter
         }
 
         $src = self::mediaUrl($media->disk, $media->path);
-        $widths = $media->variant_widths ?? [];
+        /* a picture loaded with only some columns (an address is all a list needs) stands in at its original size */
+        $loaded = $media->getAttributes();
+        $width = array_key_exists('width', $loaded) ? $media->width : null;
+        $height = array_key_exists('height', $loaded) ? $media->height : null;
+        $widths = array_key_exists('variant_widths', $loaded) ? ($media->variant_widths ?? []) : [];
 
         if ($widths === []) {
-            return ['src' => $src, 'srcset' => null, 'width' => $media->width, 'height' => $media->height, 'small' => $src];
+            return ['src' => $src, 'srcset' => null, 'width' => $width, 'height' => $height, 'small' => $src];
         }
 
         $candidates = array_map(
@@ -154,9 +158,9 @@ class WorkPresenter
 
         return [
             'src' => $src,
-            'srcset' => $media->width === null ? null : implode(', ', [...$candidates, $src.' '.$media->width.'w']),
-            'width' => $media->width,
-            'height' => $media->height,
+            'srcset' => $width === null ? null : implode(', ', [...$candidates, $src.' '.$width.'w']),
+            'width' => $width,
+            'height' => $height,
             'small' => self::mediaUrl($media->disk, ImageStore::variantPath($media->path, min($widths))),
         ];
     }
