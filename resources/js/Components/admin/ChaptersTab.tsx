@@ -8,8 +8,7 @@ import { prefersReducedMotion } from '../../lib/motion';
 import { dropWork, isKept, keepWork, keptSize, megabytes, useOnline } from '../../lib/offline';
 import { loading, Unfold } from './Controls';
 import { ChapterRow, StateFact } from './editor/chapters';
-import { FoldIcon, GripIcon, Link15, PovIcon } from './editor/icons';
-import { BoxTick, CloudOff, Plus, Ring, Search } from './Icons';
+import { BoxTick, CloudOff, Plus, Ring, Search, Grip, Chevron, Pov, LinkIcon } from './Icons';
 import { plural } from '../../lib/text';
 
 export type Contents = { rows: ChapterRow[]; opening: { q: string; by: string } | null; pool: { id: number; title: string; meta: string }[] };
@@ -194,7 +193,7 @@ export default function ChaptersTab({ work, contents }: { work: Look; contents: 
         const inner = (
             <>
                 <span className="g" data-grip tabIndex={-1} aria-label={`Move ${r.title || unit}`} onPointerDown={(e) => grab(e, r.id)}>
-                    <GripIcon />
+                    <Grip />
                 </span>
                 <span className="no">{r.number}</span>
                 <span className="t">
@@ -210,14 +209,14 @@ export default function ChaptersTab({ work, contents }: { work: Look; contents: 
                     <span className="k-fact pv">
                         {r.pov && (
                             <>
-                                <PovIcon />
+                                <Pov />
                                 {r.pov}
                             </>
                         )}
                     </span>
                 ) : r.ref ? (
                     <span className="k-fact pv">
-                        <Link15 />
+                        <LinkIcon size={15} />
                         Also on its own
                     </span>
                 ) : (
@@ -280,10 +279,10 @@ export default function ChaptersTab({ work, contents }: { work: Look; contents: 
         blocks.push(
             <div key={r.id} className={`wa-pt${closed ? ' fold' : ''}${moved.current === r.id ? ' moved' : ''}`} data-id={r.id} onKeyDown={(e) => keys(e, r.id)}>
                 <span className="g" data-grip tabIndex={-1} aria-label={`Move ${(work.partWord || 'part').toLowerCase()}`} onPointerDown={(e) => grab(e, r.id)}>
-                    <GripIcon />
+                    <Grip />
                 </span>
                 <button type="button" className="fb" aria-expanded={!closed} aria-label={`${closed ? 'Show' : 'Hide'} chapters`} onClick={() => fold(r.id, !closed)}>
-                    <FoldIcon />
+                    <Chevron size={16} />
                 </button>
                 <Link className="pl" href={r.href}>
                     {partHead(r.number) && <span className="n">{partHead(r.number)}</span>}

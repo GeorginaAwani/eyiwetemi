@@ -5,117 +5,31 @@ import { prefersReducedMotion } from '../../lib/motion';
 import { bloomStyle } from '../site/Bloom';
 import { FieldError } from './Controls';
 import Cover, { CoverData } from './Cover';
-import { Ring } from './Icons';
-
-const line = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
-const ic = (size: number, width: number, d: ReactNode) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" {...line} strokeWidth={width} aria-hidden="true">
-        {d}
-    </svg>
-);
+import { Ring, Heart, EyeOffSoft, EyeSoft, Forward, Launch, Reply, Check, Close, PenOutline, CloudSlash, Envelope, Undo, AlertDot, Chevron, Plus, Bubble, Search, Saved, Globe, People, Lock } from './Icons';
 
 /** The icons of the Comments and Reviewers pages (the prototype's set). */
 export const PI = {
-    heart: ic(17, 1.8, <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" />),
-    eyeoff: (s = 17) =>
-        ic(
-            s,
-            1.8,
-            <>
-                <path d="M3 3l18 18" />
-                <path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4.4 9.5 6-.4.7-1.3 1.9-2.6 3.1M6.4 7.6C4.5 8.9 3.1 10.8 2.5 12c1 1.6 4.5 6 9.5 6 1.6 0 3-.4 4.3-1" />
-                <path d="M9.9 10a3 3 0 0 0 4.2 4.1" />
-            </>,
-        ),
-    eye: ic(
-        17,
-        1.8,
-        <>
-            <path d="M2.5 12C3.5 10.4 7 6 12 6s8.5 4.4 9.5 6c-1 1.6-4.5 6-9.5 6s-8.5-4.4-9.5-6z" />
-            <circle cx="12" cy="12" r="3" />
-        </>,
-    ),
-    send: ic(19, 1.8, <path d="M5 12h13M13 6l6 6-6 6" />),
-    ext: ic(15, 1.8, <path d="M8 16 16 8M9 8h7v7" />),
-    reply: ic(
-        17,
-        1.8,
-        <>
-            <path d="M9 7 4 12l5 5" />
-            <path d="M4 12h10a6 6 0 0 1 6 6" />
-        </>,
-    ),
-    check: (s = 17) => ic(s, 1.8, <path d="m5 12.5 4.5 4.5L19 7.5" />),
-    x: (s = 17, w = 1.8) => ic(s, w, <path d="M6 6l12 12M18 6 6 18" />),
-    pen: ic(16, 1.8, <path d="M4 20h4L19 9l-4-4L4 16z" />),
-    cloud: ic(
-        15,
-        1.8,
-        <>
-            <path d="M3 3l18 18" />
-            <path d="M7 18h10.5a3.5 3.5 0 0 0 1.2-6.8A6 6 0 0 0 8.7 7.3M5.2 9.8A4.2 4.2 0 0 0 7 18" />
-        </>,
-    ),
-    mail: ic(
-        17,
-        1.8,
-        <>
-            <rect x="3" y="5.5" width="18" height="13" rx="2" />
-            <path d="m3.5 7 8.5 6 8.5-6" />
-        </>,
-    ),
-    undo: ic(
-        17,
-        1.8,
-        <>
-            <path d="M9 7 4 12l5 5" />
-            <path d="M4 12h11a5 5 0 0 1 0 10h-2" />
-        </>,
-    ),
-    alert: ic(
-        16,
-        2,
-        <>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7.5v5.5M12 16.5v.01" />
-        </>,
-    ),
-    chev: (s = 18) => ic(s, 1.8, <path d="m6 9 6 6 6-6" />),
-    plus: (s = 17, w = 1.8) => ic(s, w, <path d="M12 5v14M5 12h14" />),
-    chat: (s = 15) => ic(s, 1.8, <path d="M5 18.5V6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5v8a1.5 1.5 0 0 1-1.5 1.5H9z" />),
-    search: ic(
-        18,
-        1.8,
-        <>
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-        </>,
-    ),
-    tick: (s = 14, w = 2.6) => ic(s, w, <path d="m5 12.5 4.5 4.5L19 7" />),
-    globe: ic(
-        15,
-        1.8,
-        <>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" />
-        </>,
-    ),
-    people: ic(
-        15,
-        1.8,
-        <>
-            <circle cx="9" cy="8" r="3.2" />
-            <path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.3c1.7.6 2.7 2.2 3 4.7" />
-        </>,
-    ),
-    lock: ic(
-        15,
-        1.8,
-        <>
-            <rect x="5" y="11" width="14" height="9" rx="2" />
-            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-        </>,
-    ),
+    heart: <Heart size={17} />,
+    eyeoff: (s = 17) => <EyeOffSoft size={s} />,
+    eye: <EyeSoft />,
+    send: <Forward />,
+    ext: <Launch />,
+    reply: <Reply />,
+    check: (s = 17) => <Check size={s} />,
+    x: (s = 17, w = 1.8) => <Close size={s} width={w} />,
+    pen: <PenOutline size={16} />,
+    cloud: <CloudSlash />,
+    mail: <Envelope />,
+    undo: <Undo size={17} />,
+    alert: <AlertDot size={16} />,
+    chev: (s = 18) => <Chevron size={s} />,
+    plus: (s = 17, w = 1.8) => <Plus size={s} width={w} />,
+    chat: (s = 15) => <Bubble size={s} />,
+    search: <Search />,
+    tick: (s = 14, w = 2.6) => <Saved size={s} width={w} />,
+    globe: <Globe size={15} width={1.8} />,
+    people: <People size={15} />,
+    lock: <Lock size={15} />,
 };
 
 /** A profile photo: the reader's Bloom, or hers (her photo with the rose ring). */

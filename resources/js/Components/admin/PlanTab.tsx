@@ -6,8 +6,7 @@ import { heading } from '../../lib/headings';
 import { ACCENTS, plainName, tone } from '../../lib/tone';
 import { plural } from '../../lib/text';
 import { KSelect, SaveState, Unfold } from './Controls';
-import { ExtIcon, FileIcon19, FoldIcon, ImgIcon19, LinkIcon19, NoteIcon19, PovIcon } from './editor/icons';
-import { BackSmall, Chevron, Close, Plus, Search } from './Icons';
+import { BackSmall, Chevron, Close, Plus, Search, Pov, Launch, LinkIcon, Picture, Lines, Sheet } from './Icons';
 
 export type Plan = {
     sections: string[];
@@ -30,7 +29,7 @@ const partLabel = (n: number | null, title: string | null) => (n && LOOK.show ? 
 
 const NAMES: Record<string, string> = { ch: 'Characters', plot: 'Plot', world: 'World', res: 'Research', notes: 'Notes' };
 const COLS = ['var(--accent)', 'var(--plum)', 'var(--wine)', 'var(--muted)', 'var(--deep)', 'var(--blush)'];
-const RK: Record<Res['kind'], [() => JSX.Element, string]> = { link: [LinkIcon19, 'Link'], img: [ImgIcon19, 'Image'], note: [NoteIcon19, 'Note'], file: [FileIcon19, 'File'] };
+const RK: Record<Res['kind'], [() => JSX.Element, string]> = { link: [() => <LinkIcon size={19} />, 'Link'], img: [() => <Picture size={19} />, 'Image'], note: [() => <Lines size={19} />, 'Note'], file: [() => <Sheet size={19} />, 'File'] };
 const fold = (s: string) => plainName(s).toLowerCase();
 const host = (u: string) => {
     try {
@@ -566,7 +565,7 @@ function CharsView({ plan, api, go }: { plan: Plan; api: Api; go: Go }) {
                             <span className="k-fact pv">
                                 {c.pov.length ? (
                                     <>
-                                        <PovIcon />
+                                        <Pov />
                                         {c.pov.length}
                                     </>
                                 ) : null}
@@ -1166,7 +1165,7 @@ function PlotView({ plan, api }: { plan: Plan; api: Api }) {
                 <div key={g.key}>
                     <div className={`pl-part${folded[g.key] ? ' fold' : ''}`}>
                         <button className="fb" type="button" aria-expanded={!folded[g.key]} aria-label="Fold" onClick={() => setFolded({ ...folded, [g.key]: !folded[g.key] })}>
-                            <FoldIcon />
+                            <Chevron size={16} />
                         </button>
                         {g.label && <span className="n">{g.label}</span>}
                         {g.key === 'none' ? <h3 className="un">Not in a chapter yet</h3> : g.part ? <h3>{g.part}</h3> : <h3 className="un">Chapters</h3>}
@@ -1403,7 +1402,7 @@ function ResList({ plan, api, upload, go }: { plan: Plan; api: Api; upload: (k: 
                                 <span className="t">{r.title || 'Untitled'}</span>
                                 {r.kind === 'link' ? (
                                     <span className="k-fact">
-                                        <ExtIcon />
+                                        <Launch />
                                         {host(r.url)}
                                     </span>
                                 ) : (
@@ -1467,7 +1466,7 @@ function ResView({ r, plan, api, go }: { r: Res; plan: Plan; api: Api; go: Go })
                         {url && (
                             <a className="k-l pl-open" href={url} target="_blank" rel="noopener noreferrer">
                                 <span>Open</span>
-                                <ExtIcon />
+                                <Launch />
                             </a>
                         )}
                     </div>

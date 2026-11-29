@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { currentTheme, setThemeFrom, subscribeTheme, THEMES } from '../../lib/motion';
-import { External, ThemeIcon, Tick } from './Icons';
+import { External, ThemeIconAdmin, Tick } from './Icons';
 
 export const ADMIN_THEME_KEY = 'eyiAdmTheme';
 
@@ -66,7 +66,7 @@ export function ThemeMenu() {
                     setOpen(!open);
                 }}
             >
-                <ThemeIcon />
+                <ThemeIconAdmin />
             </button>
             <div ref={menu} className={`ad-menu${open ? ' open' : ''}`} id="tMenu" role="menu" onKeyDown={arrows}>
                 {THEMES.map((t) => (

@@ -2,7 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { FieldError, KSelect, loading, SavedNote, SaveState, Unfold, wait } from '../../Components/admin/Controls';
 import Cover, { CoverData } from '../../Components/admin/Cover';
-import { BackSmall, Book15, BoxTick, Chevron, Close, FACT_ICONS, Globe, Plus, Ring } from '../../Components/admin/Icons';
+import { BackSmall, Book, BoxTick, Chevron, Close, FACT_ICONS, Globe, Plus, Ring } from '../../Components/admin/Icons';
 import NameField from '../../Components/admin/NameField';
 import { COLLECTION_KINDS, CollectionChoice, KINDS, KKind, SeriesChoice } from '../../Components/admin/NewWork';
 import { bloomStyle } from '../../Components/site/Bloom';
@@ -298,7 +298,7 @@ export default function Work({ tab: firstTab, work: initial, choices, contents, 
             </section>
             {w.inPrint && tab === 'settings' && (
                 <a className="k-l sp-wlink" href={w.inPrint.href}>
-                    <Book15 />
+                    <Book size={15} />
                     <span>{w.inPrint.coming ? 'Coming: stores and pre-order' : 'In print: stores and prices'}</span>
                 </a>
             )}

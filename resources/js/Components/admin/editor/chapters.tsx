@@ -1,4 +1,4 @@
-import { Clock15, Done15, Draft15, Pen15 } from './icons';
+import { Clock, Done, Pen, Draft } from '../Icons';
 
 export type ChapterRow = {
     id: number;
@@ -34,35 +34,35 @@ export function StateFact({ row, short = false }: { row: Pick<ChapterRow, 'state
         case 'pub':
             return (
                 <span className="k-fact">
-                    <Done15 />
+                    <Done size={15} />
                     {short ? '' : 'Published'}
                 </span>
             );
         case 'chg':
             return (
                 <span className="k-fact w-rose">
-                    <Pen15 />
+                    <Pen size={15} width={1.8} />
                     Changes
                 </span>
             );
         case 'sch':
             return (
                 <span className="k-fact w-rose">
-                    <Clock15 />
+                    <Clock size={15} aria join />
                     {row.scheduledAt ? `${watDay(row.scheduledAt).split(' ')[0]} ${watTime(row.scheduledAt).replace(':00', '')}` : 'Scheduled'}
                 </span>
             );
         case 'unpub':
             return (
                 <span className="k-fact">
-                    <Draft15 />
+                    <Draft size={15} />
                     Unpublished
                 </span>
             );
         default:
             return (
                 <span className="k-fact">
-                    <Draft15 />
+                    <Draft size={15} />
                     Draft
                 </span>
             );

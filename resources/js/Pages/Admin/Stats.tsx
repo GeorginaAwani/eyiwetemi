@@ -3,6 +3,7 @@ import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { loading } from '../../Components/admin/Controls';
 import Cover, { CoverData } from '../../Components/admin/Cover';
+import { Chain, Chevron, Direct, FacebookMark, GoodreadsMark, GoogleMark, Globe, Heart, IconProps, InstagramMark, Mail, Mobile, Notify, Screen, Sheet, TikTokMark, WhatsAppMark, XMark } from '../../Components/admin/Icons';
 import { EASE, grow, settle, shrink } from '../../Components/admin/notes/lines';
 import { Bucket, Chart, cn, n, tipN } from '../../Components/admin/stats/Chart';
 import AdminLayout from '../../Layouts/AdminLayout';
@@ -59,95 +60,25 @@ const METRICS: [Metric, string][] = [
 const FLAG = (cc: string) => `/flags/4x3/${cc}.svg`;
 
 /* ------------------------------------------------------------------ icons (the prototype's set) */
-const ic = (size: number, d: ReactNode) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {d}
-    </svg>
-);
-const P: Record<string, ReactNode> = {
-    heart: <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" />,
-    bell: (
-        <>
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-        </>
-    ),
-    chev: <path d="m6 9 6 6 6-6" />,
-    note: (
-        <>
-            <path d="M6 3h9l4 4v14H6z" />
-            <path d="M14 3v5h5" />
-        </>
-    ),
-    globe: (
-        <>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" />
-        </>
-    ),
-    phone: (
-        <>
-            <rect x="7" y="3" width="10" height="18" rx="2.2" />
-            <path d="M11 18h2" />
-        </>
-    ),
-    screen: (
-        <>
-            <rect x="3" y="4.5" width="18" height="12" rx="1.8" />
-            <path d="M9 20h6M12 16.5V20" />
-        </>
-    ),
-    direct: <path d="M5 12h12M13 7l5 5-5 5" />,
-    ig: (
-        <>
-            <rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4.8" />
-            <circle cx="12" cy="12" r="3.9" />
-            <circle cx="17.1" cy="6.9" r=".6" fill="currentColor" />
-        </>
-    ),
-    x_: (
-        <>
-            <path d="M4.5 4h4.2L19.5 20h-4.2z" />
-            <path d="M19 4l-5.9 6.8M5 20l5.9-6.8" />
-        </>
-    ),
-    mail: (
-        <>
-            <rect x="3" y="5" width="18" height="14" rx="2" />
-            <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
-        </>
-    ),
-    gg: (
-        <>
-            <path d="M20 12.2a8 8 0 1 1-2.4-5.7" />
-            <path d="M20 12.2h-7.6" />
-        </>
-    ),
-    wa: (
-        <>
-            <path d="M4 20l1.2-4.1A8.3 8.3 0 1 1 8.4 19z" />
-            <path d="M9 8.6c0 3.4 2.9 6.4 6.4 6.4l1.1-1.6-2-1-1 .9a5 5 0 0 1-2.8-2.8l.9-1-1-2z" />
-        </>
-    ),
-    fb: <path d="M14.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4a20 20 0 0 0-2.4-.1c-2.4 0-4 1.4-4 4.1v2.1H8.6v3h2.7V21" />,
-    gr: (
-        <>
-            <circle cx="11.5" cy="10" r="4.6" />
-            <path d="M16.1 4.5v9.8a5 5 0 0 1-9.4 2.4" />
-        </>
-    ),
-    tt: (
-        <>
-            <path d="M13.5 3.8v11a3.6 3.6 0 1 1-3.6-3.6" />
-            <path d="M13.5 3.8c.5 2.8 2.4 4.4 5.3 4.6" />
-        </>
-    ),
-    link: (
-        <>
-            <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
-            <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
-        </>
-    ),
+const ic = (size: number, Icon: (p: IconProps) => JSX.Element) => <Icon size={size} />;
+const P: Record<string, (p: IconProps) => JSX.Element> = {
+    heart: Heart,
+    bell: Notify,
+    chev: Chevron,
+    note: Sheet,
+    globe: (p: IconProps) => <Globe width={1.8} {...p} />,
+    phone: Mobile,
+    screen: Screen,
+    direct: Direct,
+    ig: InstagramMark,
+    x_: XMark,
+    mail: (p: IconProps) => <Mail aria {...p} />,
+    gg: GoogleMark,
+    wa: WhatsAppMark,
+    fb: FacebookMark,
+    gr: GoodreadsMark,
+    tt: TikTokMark,
+    link: Chain,
 };
 
 /* ------------------------------------------------------------------ pieces */

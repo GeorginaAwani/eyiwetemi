@@ -5,8 +5,7 @@ import { json } from '../../../lib/http';
 import { prefersReducedMotion } from '../../../lib/motion';
 import { ACCENTS, tone } from '../../../lib/tone';
 import { Unfold } from '../Controls';
-import { BoxTick, Close, Plus, Ring } from '../Icons';
-import { FoldIcon, PinIcon, PovIcon } from './icons';
+import { BoxTick, Close, Plus, Ring, Chevron, Pov, Location } from '../Icons';
 import { Hit, hitsInJson, hitsInView, keepCase, replaceInJson, replaceInView, SweepName, termsOf } from './sweep';
 import { plural } from '../../../lib/text';
 
@@ -146,7 +145,7 @@ export default function SweepPanel({ view, slug, itemId, multi, novel, unit, nam
                                     <div className="w-swh">
                                         <button type="button" className="w-swt" aria-expanded={isOpen} onClick={() => setOpen(open === i ? -1 : i)}>
                                             <span style={{ display: 'grid', transform: isOpen ? 'none' : 'rotate(-90deg)', transition: 'transform var(--d2) var(--ease-dream)' }}>
-                                                <FoldIcon />
+                                                <Chevron size={16} />
                                             </span>
                                             <span className="fr">{t.a}</span>
                                             <span className="ar">→</span>
@@ -288,7 +287,7 @@ function Names({ slug, names, setNames, mark, setMark }: { slug: string; names: 
                             <span className="to">{n.readings.join(' or ')}</span>
                             {n.from ? (
                                 <Link className="ad-ic w-nmp" href={`/works/${slug}?tab=plan&s=${n.from.startsWith('c:') ? 'ch' : 'world'}&e=${n.from.slice(2)}`} aria-label={`Open ${n.readings[0]} in Plan`} title="From the plan">
-                                    {n.from.startsWith('c:') ? <PovIcon /> : <PinIcon size={15} />}
+                                    {n.from.startsWith('c:') ? <Pov /> : <Location size={15} />}
                                 </Link>
                             ) : (
                                 <button
