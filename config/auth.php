@@ -42,6 +42,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        /* the plan server's OAuth access tokens (Claude web's connector, and tokens from eyiwetemi:mcp-token) */
+        'api' => [
+            'driver' => 'passport',
+            'provider' => 'users',
+        ],
     ],
 
     /*

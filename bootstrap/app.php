@@ -37,8 +37,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(function (Request $request): string {
             $request->session()->flash('signin', [
                 'view' => 'main',
-                'why' => $request->is('notifications*') ? 'Sign in to see your notifications' : 'Sign in to see your profile',
+                'why' => match (true) {
+                    $request->is('notifications*') => 'Sign in to see your notifications',
+                    $request->is('oauth/authorize') => 'Sign in to connect Claude',
+                    default => 'Sign in to see your profile',
+                },
             ]);
+
+            /* the consent screen for connecting Claude is where a signed-in author goes next */
+            if ($request->isMethod('GET') && $request->is('oauth/authorize')) {
+                $request->session()->put('url.intended', $request->fullUrl());
+            }
 
             return route('home');
         });
