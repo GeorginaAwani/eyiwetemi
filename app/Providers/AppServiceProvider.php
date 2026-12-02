@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\Auth\ApproveMcpAuthorization;
 use App\Models\Character;
 use App\Models\Comment;
 use App\Models\Media;
@@ -25,6 +26,9 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as ViewInstance;
+use Inertia\Inertia;
+use Laravel\Passport\Http\Controllers\ApproveAuthorizationController;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -33,7 +37,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        /* Passport's approve step is the author's alone: anyone else is refused before a code (and so a token) is issued */
+        $this->app->bind(ApproveAuthorizationController::class, ApproveMcpAuthorization::class);
     }
 
     /**
@@ -80,6 +85,19 @@ class AppServiceProvider extends ServiceProvider
                 ReviewerInvites::acceptFromSession($login->user, request());
             }
         });
+
+        /* the connector's consent screen is the admin's page shell, with the author's name only when she is the one asking */
+        Passport::authorizationView(fn (array $parameters) => Inertia::render('Admin/ConnectClaude', [
+            'isAuthor' => $parameters['user'] instanceof User && $parameters['user']->isAuthor(),
+            'state' => (string) $parameters['request']->input('state', ''),
+            'clientId' => (string) $parameters['client']->getKey(),
+            'authToken' => $parameters['authToken'],
+            'csrfToken' => csrf_token(),
+            'approveUrl' => route('passport.authorizations.approve'),
+            'denyUrl' => route('passport.authorizations.deny'),
+            'homeUrl' => route('home'),
+            'siteUrl' => rtrim((string) config('app.url'), '/').'/',
+        ])->rootView('admin'));
 
         Model::shouldBeStrict(! $this->app->isProduction());
 
