@@ -194,7 +194,7 @@ footer h4{font-family:var(--CD);font-weight:400;font-size:48px;line-height:52px;
 .sent .form{opacity:0;filter:blur(8px);pointer-events:none}
 .sent .done{opacity:1;transform:none;filter:none}
 .colo{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:72px;padding-top:22px;font-family:var(--A);font-size:13px}
-.colo .l,.colo .r{display:flex;align-items:center;gap:22px}
+.colo>.l,.colo>.r{display:flex;align-items:center;gap:22px}
 .tdots{display:flex;gap:6px}
 .tdots button{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);transition:transform var(--d2) var(--ease-dream)}
 .tdots button:hover{transform:scale(1.25)}
@@ -205,7 +205,7 @@ footer h4{font-family:var(--CD);font-weight:400;font-size:48px;line-height:52px;
 /* ---------- never scroll sideways ---------- */
 html,body{overflow-x:clip}
 .fgrid>*{min-width:0}
-.colo .r{flex-wrap:wrap;row-gap:12px}
+.colo>.r{flex-wrap:wrap;row-gap:12px}
 .joined input{min-width:0}
 .form{min-width:0}
 @media (max-width:420px){
@@ -403,4 +403,4 @@ html .follow:focus-visible,html .fpill:focus-visible{outline:none;box-shadow:0 0
 @media (prefers-reduced-motion:reduce){.search .res{animation:srIn var(--d1) linear both}}
 
 /* six footer links: on narrow phones they sit in a 3×2 grid, the theme dots below (prototype style#eyiColo) */
-@media (max-width:480px){.colo .r{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;column-gap:22px;row-gap:12px}.colo .r .flink{justify-self:start}.colo .r .tdots{grid-column:1/-1;margin-top:4px}}
+@media (max-width:480px){.colo>.r{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;column-gap:22px;row-gap:12px}.colo>.r .flink{justify-self:start}.colo>.r .tdots{grid-column:1/-1;margin-top:4px}}
