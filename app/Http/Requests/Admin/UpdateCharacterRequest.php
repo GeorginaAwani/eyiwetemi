@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Http\Controllers\Admin\Plan\PlanEditController;
 use App\Models\Character;
 use App\Models\Work;
+use App\Support\PlanText;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -35,7 +35,7 @@ class UpdateCharacterRequest extends FormRequest
             'aliases' => ['sometimes', 'nullable', 'array', 'max:10'],
             'aliases.*' => ['nullable', 'string', 'max:120'],
             'role' => ['sometimes', 'nullable', 'string', 'max:160'],
-            'notes' => ['sometimes', 'nullable', 'string', 'max:'.PlanEditController::MAX_HTML],
+            'notes' => ['sometimes', 'nullable', 'string', 'max:'.PlanText::MAX_NOTES],
         ];
     }
 }

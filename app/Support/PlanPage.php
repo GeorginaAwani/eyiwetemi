@@ -73,7 +73,7 @@ class PlanPage
                     'text' => $point->text,
                 ])->values()->all(),
             'research' => $research->map(fn (ResearchItem $item): array => self::research($item, $known))->values()->all(),
-            'notes' => self::notesHtml($work->plan_notes),
+            'notes' => PlanText::storedHtml($work->plan_notes),
             'chapters' => self::chapters($items, $sources),
         ];
     }
@@ -235,7 +235,7 @@ class PlanPage
             'typedAs' => $character->typed_as ?? '',
             'aliases' => array_values(array_map(strval(...), $character->aliases ?? [])),
             'role' => $character->role ?? '',
-            'notes' => self::notesHtml($character->notes),
+            'notes' => PlanText::storedHtml($character->notes),
             'links' => $character->links->map(fn (CharacterLink $link): array => [
                 'id' => $link->id,
                 'to' => $link->other_character_id,
@@ -260,7 +260,7 @@ class PlanPage
                 'name' => $entry->name,
                 'typedAs' => $entry->typed_as ?? '',
                 'description' => $entry->description ?? '',
-                'notes' => self::notesHtml($entry->notes),
+                'notes' => PlanText::storedHtml($entry->notes),
                 'in' => self::appearsIn([$entry->name, $entry->typed_as], $folded),
             ])->values()->all(),
         ];
@@ -334,24 +334,5 @@ class PlanPage
         }
 
         return $chapters;
-    }
-
-    /**
-     * Notes are kept as {"html": ...}; the seed keeps them as one plain paragraph per list item, which read the same.
-     */
-    private static function notesHtml(mixed $notes): string
-    {
-        if (is_array($notes) && isset($notes['html']) && is_string($notes['html'])) {
-            return $notes['html'];
-        }
-
-        if (is_array($notes) && array_is_list($notes)) {
-            return implode('', array_map(
-                fn (mixed $paragraph): string => '<p>'.htmlspecialchars((string) $paragraph, ENT_QUOTES, 'UTF-8').'</p>',
-                $notes,
-            ));
-        }
-
-        return '';
     }
 }

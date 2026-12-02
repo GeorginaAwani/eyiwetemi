@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Works\CreateWork;
 use App\Enums\CollectionKind;
 use App\Enums\HeadingStyle;
 use App\Enums\PublishStatus;
@@ -9,7 +10,6 @@ use App\Enums\Visibility;
 use App\Enums\WorkItemType;
 use App\Enums\WorkKind;
 use App\Enums\WorkStatus;
-use App\Http\Controllers\Admin\Plan\ResearchController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CheckWorkTitleRequest;
 use App\Http\Requests\Admin\StoreWorkRequest;
@@ -17,12 +17,12 @@ use App\Http\Requests\Admin\UpdateWorkRequest;
 use App\Models\Genre;
 use App\Models\Media;
 use App\Models\ResearchItem;
-use App\Models\Series;
 use App\Models\SlugHistory;
 use App\Models\Work;
 use App\Models\WorkItem;
 use App\Support\ChaptersAdmin;
 use App\Support\PlanPage;
+use App\Support\ResearchUploads;
 use App\Support\WorksAdmin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -92,35 +92,13 @@ class WorkController extends Controller
     /**
      * New work: title and kind (a novel may join a series, a single piece a collection), then straight to a blank page.
      */
-    public function store(StoreWorkRequest $request): RedirectResponse
+    public function store(StoreWorkRequest $request, CreateWork $createWork): RedirectResponse
     {
         $data = $request->validated();
         $kind = WorkKind::from($data['kind']);
 
-        $work = DB::transaction(function () use ($data, $kind): Work {
-            $title = WorksAdmin::cleanTitle($data['title']);
-            $series = $kind === WorkKind::Novel && ! empty($data['series_id']) ? Series::query()->find($data['series_id']) : null;
-
-            $work = Work::query()->create([
-                'kind' => $kind,
-                'collection_kind' => $kind === WorkKind::Collection ? CollectionKind::from($data['collection_kind'] ?? 'story') : null,
-                'title' => $title,
-                'title_key' => WorksAdmin::titleKey($title),
-                'slug' => WorksAdmin::slugFor($title),
-                'status' => WorkStatus::InProgress,
-                'visibility' => Visibility::Private,
-                'series_id' => $series?->id,
-                'series_position' => $series ? $series->works()->max('series_position') + 1 : null,
-                'cover_color' => WorksAdmin::NEW_COLOURS[array_rand(WorksAdmin::NEW_COLOURS)],
-                'heading_style' => $kind === WorkKind::Novel ? HeadingStyle::ChapterWordLower : null,
-            ]);
-
-            $work->items()->forceCreate([
-                'type' => $kind === WorkKind::Novel ? WorkItemType::Chapter : WorkItemType::Piece,
-                'position' => 1,
-                'status' => PublishStatus::Draft,
-                'draft_saved_at' => now(),
-            ]);
+        $work = DB::transaction(function () use ($data, $kind, $createWork): Work {
+            $work = $createWork->handle($data);
 
             if ($kind->isSingle()) {
                 $collection = ! empty($data['new_collection'])
@@ -227,7 +205,7 @@ class WorkController extends Controller
             /* the plan's uploaded pictures and PDFs go with the work too */
             $research = Media::query()
                 ->whereIn('id', ResearchItem::query()->where('work_id', $work->id)->whereNotNull('media_id')->pluck('media_id'))
-                ->where('path', 'like', ResearchController::RESEARCH_FOLDER.'/%')
+                ->where('path', 'like', ResearchUploads::FOLDER.'/%')
                 ->get();
             SlugHistory::query()->where('sluggable_type', $work->getMorphClass())->where('sluggable_id', $work->id)->delete();
             $work->delete();
