@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin\Plan;
 
+use App\Actions\Plan\CreatePlotPoint;
+use App\Actions\Plan\DeletePlotPoint;
+use App\Actions\Plan\UpdatePlotPoint;
 use App\Http\Requests\Admin\StorePlotPointRequest;
 use App\Http\Requests\Admin\UpdatePlotPointRequest;
 use App\Models\PlotPoint;
@@ -13,47 +16,26 @@ use Illuminate\Http\JsonResponse;
  */
 class PlotPointController extends PlanEditController
 {
-    public function store(StorePlotPointRequest $request, Work $work): JsonResponse
+    public function store(StorePlotPointRequest $request, Work $work, CreatePlotPoint $createPoint): JsonResponse
     {
-        $data = $request->validated();
-
-        PlotPoint::query()->create([
-            'plot_thread_id' => (int) $data['thread'],
-            'work_item_id' => isset($data['item']) ? (int) $data['item'] : null,
-            'text' => trim($data['text']),
-            'position' => (int) PlotPoint::query()->whereIn('plot_thread_id', $work->plotThreads()->select('id'))->max('position') + 1,
-        ]);
+        $createPoint->handle($work, $request->validated());
 
         return $this->plan($work, 201);
     }
 
-    public function update(UpdatePlotPointRequest $request, Work $work, PlotPoint $point): JsonResponse
+    public function update(UpdatePlotPointRequest $request, Work $work, PlotPoint $point, UpdatePlotPoint $updatePoint): JsonResponse
     {
-        $data = $request->validated();
-
-        if (array_key_exists('thread', $data)) {
-            $point->plot_thread_id = (int) $data['thread'];
-        }
-
-        if (array_key_exists('item', $data)) {
-            $point->work_item_id = isset($data['item']) ? (int) $data['item'] : null;
-        }
-
-        if (array_key_exists('text', $data)) {
-            $point->text = trim($data['text']);
-        }
-
-        $point->save();
+        $updatePoint->handle($point, $request->validated());
 
         return $this->plan($work);
     }
 
-    public function destroy(Work $work, PlotPoint $point): JsonResponse
+    public function destroy(Work $work, PlotPoint $point, DeletePlotPoint $deletePoint): JsonResponse
     {
         $point->loadMissing('thread:id,work_id');
         abort_unless($point->thread?->work_id === $work->id, 404);
 
-        $point->delete();
+        $deletePoint->handle($point);
 
         return $this->plan($work);
     }
