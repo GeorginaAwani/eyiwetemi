@@ -47,8 +47,9 @@ class LibraryPageTest extends TestCase
             ->component('Library')
             ->where('tab', 'all')
             ->where('tabs.0', ['key' => 'all', 'label' => 'All', 'count' => 3])
-            ->where('tabs.1.count', 1)
-            ->where('tabs.3.count', 2)
+            ->where('tabs.1', ['key' => 'novel', 'label' => 'Novels', 'count' => 1])
+            ->where('tabs.2', ['key' => 'poem', 'label' => 'Poetry', 'count' => 2])
+            ->count('tabs', 3)
             ->where('panels.all.lead.title', 'Harmattan')
             ->where('panels.all.rows.0.title', 'Paper Boats')
             ->where('panels.all.rows.0.line', ['type' => 'chapter', 'text' => 'Chapter 2', 'isNew' => true])
@@ -66,6 +67,43 @@ class LibraryPageTest extends TestCase
 
         $this->get('/library?tab=poem')->assertInertia(fn (Assert $page) => $page->where('tab', 'poem'));
         $this->get('/library?tab=nonsense')->assertInertia(fn (Assert $page) => $page->where('tab', 'all'));
+    }
+
+    public function test_tabs_and_panels_are_only_listed_for_kinds_with_public_work(): void
+    {
+        $this->poem('Harmattan', 1);
+        $this->released(Work::factory()->novel()->public()->published()->create(['title' => 'Paper Boats']), 3);
+
+        $this->get('/library')->assertInertia(fn (Assert $page) => $page
+            ->count('tabs', 3)
+            ->where('tabs.2.key', 'poem')
+            ->missing('panels.story')
+            ->missing('panels.essay')
+            ->has('panels.poem')
+            ->has('panels.novel')
+            ->has('panels.all')
+        );
+    }
+
+    public function test_a_tab_with_no_work_in_it_opens_all(): void
+    {
+        $this->poem('Harmattan', 1);
+
+        $this->get('/library?tab=story')->assertInertia(fn (Assert $page) => $page
+            ->where('tab', 'all')
+            ->missing('panels.story')
+        );
+    }
+
+    public function test_with_no_public_work_there_are_no_tabs_or_panels(): void
+    {
+        $this->released(Work::factory()->poem()->published()->create(['title' => 'Private poem']), 1);
+
+        $this->get('/library')->assertInertia(fn (Assert $page) => $page
+            ->where('tab', 'all')
+            ->count('tabs', 0)
+            ->has('panels', 0)
+        );
     }
 
     public function test_a_series_sits_together_in_the_novels_tab_in_book_order(): void

@@ -85,7 +85,7 @@ export default function Header({ current }: { current?: Section }) {
         { href: paths.library('story'), label: 'Short stories', count: counts.story },
         { href: paths.library('poem'), label: 'Poetry', count: counts.poem },
         { href: paths.library('essay'), label: 'Essays', count: counts.essay },
-    ];
+    ].filter((r) => r.count > 0);
 
     return (
         <>
@@ -97,32 +97,40 @@ export default function Header({ current }: { current?: Section }) {
                             <Link href={paths.about} prefetch className={current === 'about' ? 'on' : undefined} aria-current={current === 'about' ? 'page' : undefined}>
                                 About Me
                             </Link>
-                            <button
-                                className={`navbtn${current === 'library' ? ' on' : ''}`}
-                                id="wBtn"
-                                type="button"
-                                aria-expanded={open === 'library'}
-                                aria-controls="wMenu"
-                                onClick={() => toggle('library')}
-                            >
-                                Library
-                                <ChevronDown />
-                            </button>
+                            {counts.all > 0 ? (
+                                <button
+                                    className={`navbtn${current === 'library' ? ' on' : ''}`}
+                                    id="wBtn"
+                                    type="button"
+                                    aria-expanded={open === 'library'}
+                                    aria-controls="wMenu"
+                                    onClick={() => toggle('library')}
+                                >
+                                    Library
+                                    <ChevronDown />
+                                </button>
+                            ) : (
+                                <Link href={paths.library()} prefetch className={current === 'library' ? 'on' : undefined} aria-current={current === 'library' ? 'page' : undefined}>
+                                    Library
+                                </Link>
+                            )}
                             <Link href={paths.notes} prefetch className={current === 'notes' ? 'on' : undefined} aria-current={current === 'notes' ? 'page' : undefined}>
                                 Notes
                             </Link>
-                            <div className={`menu${open === 'library' ? ' open' : ''}`} id="wMenu" style={{ left: 82, top: 52, width: 250 }} {...inertWhen(open !== 'library')}>
-                                <Link className="row" href={paths.library()} prefetch onClick={close}>
-                                    Everything<span className="cnt">{counts.all}</span>
-                                </Link>
-                                <div className="msep" />
-                                {rows.map((r) => (
-                                    <Link key={r.href} className="row" href={r.href} prefetch onClick={close}>
-                                        {r.label}
-                                        <span className="cnt">{r.count}</span>
+                            {counts.all > 0 && (
+                                <div className={`menu${open === 'library' ? ' open' : ''}`} id="wMenu" style={{ left: 82, top: 52, width: 250 }} {...inertWhen(open !== 'library')}>
+                                    <Link className="row" href={paths.library()} prefetch onClick={close}>
+                                        Everything<span className="cnt">{counts.all}</span>
                                     </Link>
-                                ))}
-                            </div>
+                                    <div className="msep" />
+                                    {rows.map((r) => (
+                                        <Link key={r.href} className="row" href={r.href} prefetch onClick={close}>
+                                            {r.label}
+                                            <span className="cnt">{r.count}</span>
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
                         </nav>
                         <div className="sep" />
                         <div className="tools" style={{ position: 'relative' }}>

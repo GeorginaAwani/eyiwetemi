@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import { CSSProperties, Fragment, useEffect, useRef, useState } from 'react';
 import BookPicture from '@/Components/site/BookPicture';
 import CoverImage from '@/Components/site/CoverImage';
+import OnTheirWay from '@/Components/site/OnTheirWay';
 import StatusIcon from '@/Components/site/StatusIcon';
 import TellMe from '@/Components/site/TellMe';
 import SiteLayout from '@/Layouts/SiteLayout';
@@ -465,7 +466,7 @@ function Pieces({ kind, section }: { kind: keyof typeof KIND; section: NonNullab
 export default function Home({ hero, pile, about, noteLine, novels, stories, poems, essays }: Props) {
     return (
         <SiteLayout noteLine={noteLine ? <NoteLine note={noteLine} /> : undefined}>
-            {hero && <HeroBlock hero={hero} pile={pile} />}
+            {hero ? <HeroBlock hero={hero} pile={pile} /> : <OnTheirWay size="hero" line="The first pages are on their way." />}
 
             {about.quote && (
                 <section className="kind wrap" id="about">
