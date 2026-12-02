@@ -1,0 +1,34 @@
+/* "On their way" (empty states, option A · Trailing off): Home's empty hero and the empty Library and Notes.
+   The circles are placed by OnTheirWay.tsx: bottoms on the line's last baseline, the last one cut by the screen's right edge. */
+.otw{position:relative}
+.otw-text{position:relative;z-index:1}
+.otw .acts{display:flex;margin-top:32px}
+.otw-end{display:inline-block;width:0;height:0;vertical-align:baseline}
+
+/* Home: in the hero's place, filling the first screen */
+.otw-hero{--s:150px;--g:64px;min-height:calc(100vh - 96px);display:grid;grid-template-columns:560px 1fr;gap:40px;align-items:end;padding:24px 0 84px}
+body:has(#noteline:not(.gone)) .otw-hero{min-height:calc(100vh - 144px)}
+.otw-hero .label{margin-bottom:14px}
+.otw-hero h1{font-family:var(--CD);font-weight:400;font-size:84px;line-height:84px;letter-spacing:-.01em;color:var(--ink)}
+
+/* Library and Notes: under the page's heading */
+.otw-section{--s:84px;--g:36px;padding:96px 0 136px}
+.otw-section p{font-family:var(--CD);font-weight:400;font-size:56px;line-height:60px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+
+.otw-dots{position:absolute;top:0;left:0;display:flex;align-items:flex-end;gap:var(--g);pointer-events:none}
+.otw-dots i{display:block;flex-shrink:0;width:var(--s);height:var(--s);border-radius:50%;background:var(--blush);
+  opacity:0;filter:blur(10px);transition:opacity var(--d4) var(--ease-dream),filter var(--d4) var(--ease-dream),background-color var(--d3) var(--ease-soft);
+  transition-delay:calc(1000ms + var(--n) * 90ms),calc(1000ms + var(--n) * 90ms),0s}
+.otw-dots.in i{opacity:1;filter:none}
+[data-theme=grey] .otw-dots i,[data-theme=night] .otw-dots i{background:var(--tint)}
+
+@media (max-width:900px){
+  .otw-hero{--s:60px;--g:26px;grid-template-columns:1fr;min-height:auto;padding:220px 0 80px}
+  .otw-hero h1{font-size:52px;line-height:54px}
+  .otw-section{--s:48px;--g:22px;padding:150px 0 96px}
+  .otw-section p{font-size:40px;line-height:44px;white-space:normal}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .otw-dots i{filter:none;transition:opacity 200ms linear,background-color 200ms linear;transition-delay:0s}
+}

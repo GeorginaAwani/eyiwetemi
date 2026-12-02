@@ -30,12 +30,17 @@ export default function PhoneMenu({ open, onClose }: { open: boolean; onClose: (
         };
     }, [open, onClose]);
 
+    /* the kinds with work in them; with nothing out yet, just Library and Notes */
+    const counts = site.library;
+    const kinds = [
+        { href: paths.library('novel'), label: 'Novels', count: counts.novel },
+        { href: paths.library('story'), label: 'Short stories', count: counts.story },
+        { href: paths.library('poem'), label: 'Poetry', count: counts.poem },
+        { href: paths.library('essay'), label: 'Essays', count: counts.essay },
+    ].filter((kind) => kind.count > 0);
     const big: { href: string; label: string }[] = [
-        { href: paths.library(), label: 'Everything' },
-        { href: paths.library('novel'), label: 'Novels' },
-        { href: paths.library('story'), label: 'Short stories' },
-        { href: paths.library('poem'), label: 'Poetry' },
-        { href: paths.library('essay'), label: 'Essays' },
+        { href: paths.library(), label: counts.all > 0 ? 'Everything' : 'Library' },
+        ...kinds,
         { href: paths.notes, label: 'Notes' },
     ];
 

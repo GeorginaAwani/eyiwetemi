@@ -41,23 +41,43 @@ class LibraryPage
     }
 
     /**
-     * @return array<string, mixed>
+     * The tabs list only kinds that hold work (All stays while anything does); with nothing listed there are no
+     * tabs at all. An address naming a kind with nothing in it opens All.
+     *
+     * @return array{tab: string, tabs: list<array{key: string, label: string, count: int}>, panels: array<string, array<string, mixed>>}
      */
     public function toArray(string $tab): array
     {
-        $counts = LibraryCounts::get();
+        $tabs = $this->tabs();
+        $keys = array_column($tabs, 'key');
 
         return [
-            'tab' => in_array($tab, self::TABS, true) ? $tab : 'all',
-            'tabs' => [
-                ['key' => 'all', 'label' => 'All', 'count' => $counts['all']],
-                ['key' => 'novel', 'label' => 'Novels', 'count' => $counts['novel']],
-                ['key' => 'story', 'label' => 'Short stories', 'count' => $counts['story']],
-                ['key' => 'poem', 'label' => 'Poetry', 'count' => $counts['poem']],
-                ['key' => 'essay', 'label' => 'Essays', 'count' => $counts['essay']],
-            ],
-            'panels' => collect(self::TABS)->mapWithKeys(fn (string $key): array => [$key => $this->panel($key)])->all(),
+            'tab' => in_array($tab, $keys, true) ? $tab : 'all',
+            'tabs' => $tabs,
+            'panels' => collect($keys)->mapWithKeys(fn (string $key): array => [$key => $this->panel($key)])->all(),
         ];
+    }
+
+    /**
+     * The tabs that hold work, with their counts.
+     *
+     * @return list<array{key: string, label: string, count: int}>
+     */
+    private function tabs(): array
+    {
+        $counts = LibraryCounts::get();
+
+        if ($counts['all'] === 0) {
+            return [];
+        }
+
+        $labels = ['all' => 'All', 'novel' => 'Novels', 'story' => 'Short stories', 'poem' => 'Poetry', 'essay' => 'Essays'];
+
+        return collect(self::TABS)
+            ->filter(fn (string $key): bool => $key === 'all' || $counts[$key] > 0)
+            ->map(fn (string $key): array => ['key' => $key, 'label' => $labels[$key], 'count' => $counts[$key]])
+            ->values()
+            ->all();
     }
 
     /**

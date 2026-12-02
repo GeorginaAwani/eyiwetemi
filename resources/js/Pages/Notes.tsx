@@ -1,6 +1,7 @@
 import "../../css/site/pages/notes.css";
 import { Link } from "@inertiajs/react";
 import { useEffect, useRef, useState } from "react";
+import OnTheirWay from "@/Components/site/OnTheirWay";
 import Runs, { Run } from "@/Components/site/Runs";
 import SiteLayout from "@/Layouts/SiteLayout";
 import { useLike } from "@/lib/live";
@@ -241,6 +242,12 @@ export default function Notes({ months, olderAfter }: Batch) {
                 <div className="ntop">
                     <h1>Notes</h1>
                 </div>
+                {months.length === 0 && (
+                    <OnTheirWay
+                        size="section"
+                        line="The first notes are on their way."
+                    />
+                )}
                 {months.map((month) => (
                     <MonthSection key={month.key} month={month} />
                 ))}

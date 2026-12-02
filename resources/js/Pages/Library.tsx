@@ -2,6 +2,7 @@ import "../../css/site/pages/library.css";
 import { Link } from '@inertiajs/react';
 import { CSSProperties, KeyboardEvent, useEffect, useRef, useState } from 'react';
 import BookPicture from '@/Components/site/BookPicture';
+import OnTheirWay from '@/Components/site/OnTheirWay';
 import SendButton from '@/Components/site/SendButton';
 import StatusIcon from '@/Components/site/StatusIcon';
 import TellMe from '@/Components/site/TellMe';
@@ -30,7 +31,7 @@ type Panel = { lead: Lead | null; rows: (Row | Group)[]; shown: number; total: n
 type Props = {
     tab: TabKey;
     tabs: { key: TabKey; label: string; count: number }[];
-    panels: Record<TabKey, Panel>;
+    panels: Partial<Record<TabKey, Panel>>;
 };
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
@@ -233,16 +234,6 @@ function PanelView({ tab, panel, on }: { tab: TabKey; panel: Panel; on: boolean 
         }
     };
 
-    if (!panel.lead && rows.length === 0) {
-        return (
-            <div className={`panel${on ? ' on' : ''}`} data-p={tab} role="tabpanel" aria-hidden={!on}>
-                <p className="label" style={{ padding: '56px 0' }}>
-                    Nothing here yet.
-                </p>
-            </div>
-        );
-    }
-
     return (
         <div className={`panel${on ? ' on' : ''}`} data-p={tab} role="tabpanel" aria-hidden={!on} {...(on ? {} : { inert: '' })}>
             {panel.lead && <LeadBlock lead={panel.lead} />}
@@ -334,32 +325,38 @@ export default function Library({ tab, tabs, panels }: Props) {
             <div className="wrap wtop t1">
                 <div className="whead">
                     <h1>Library</h1>
-                    <div className={`tabs${atEnd ? ' end' : ''}`} role="tablist" aria-label="Kinds" ref={bar} onKeyDown={onKey}>
+                    {tabs.length > 0 && (
+                        <div className={`tabs${atEnd ? ' end' : ''}`} role="tablist" aria-label="Kinds" ref={bar} onKeyDown={onKey}>
+                            {tabs.map((t) => (
+                                <a
+                                    key={t.key}
+                                    className={`tab${t.key === current ? ' on' : ''}`}
+                                    href={t.key === 'all' ? '/library' : `/library?tab=${t.key}`}
+                                    role="tab"
+                                    data-k={t.key}
+                                    aria-selected={t.key === current}
+                                    tabIndex={t.key === current ? 0 : -1}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        pick(t.key);
+                                    }}
+                                >
+                                    {t.label}
+                                    <small>{t.count}</small>
+                                </a>
+                            ))}
+                        </div>
+                    )}
+                </div>
+                {tabs.length > 0 ? (
+                    <div className="panels">
                         {tabs.map((t) => (
-                            <a
-                                key={t.key}
-                                className={`tab${t.key === current ? ' on' : ''}`}
-                                href={t.key === 'all' ? '/library' : `/library?tab=${t.key}`}
-                                role="tab"
-                                data-k={t.key}
-                                aria-selected={t.key === current}
-                                tabIndex={t.key === current ? 0 : -1}
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    pick(t.key);
-                                }}
-                            >
-                                {t.label}
-                                <small>{t.count}</small>
-                            </a>
+                            <PanelView key={t.key} tab={t.key} panel={panels[t.key]!} on={t.key === current} />
                         ))}
                     </div>
-                </div>
-                <div className="panels">
-                    {tabs.map((t) => (
-                        <PanelView key={t.key} tab={t.key} panel={panels[t.key]} on={t.key === current} />
-                    ))}
-                </div>
+                ) : (
+                    <OnTheirWay size="section" line="The first pages are on their way." />
+                )}
             </div>
         </SiteLayout>
     );

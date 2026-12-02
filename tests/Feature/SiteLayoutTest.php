@@ -6,6 +6,7 @@ use App\Enums\CollectionKind;
 use App\Models\Notice;
 use App\Models\SiteSetting;
 use App\Models\Work;
+use App\Models\WorkItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -56,6 +57,33 @@ class SiteLayoutTest extends TestCase
 
         $this->get('/')->assertInertia(fn (Assert $page) => $page
             ->where('site.library', ['all' => 10, 'novel' => 3, 'story' => 3, 'poem' => 3, 'essay' => 1])
+        );
+    }
+
+    public function test_a_private_work_is_not_counted_in_the_library_menus(): void
+    {
+        Work::factory()->poem()->published()->create();
+
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->where('site.library.all', 0)
+        );
+    }
+
+    public function test_a_released_public_poem_is_counted_in_the_library_menus(): void
+    {
+        $poem = Work::factory()->poem()->public()->published()->create();
+        WorkItem::factory()->published()->for($poem)->create([
+            'type' => 'piece',
+            'piece_work_id' => null,
+            'title' => null,
+            'position' => 1,
+            'published_at' => now()->subDay(),
+        ]);
+
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->where('site.library.all', 1)
+            ->where('site.library.poem', 1)
+            ->where('site.library.novel', 0)
         );
     }
 
