@@ -33,7 +33,8 @@ export const Bubble = stroke(<path d="M5 18.5V6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5
 export const People = stroke(<><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.3c1.7.6 2.7 2.2 3 4.7" /></>, { size: 19 });
 export const Trend = stroke(<><path d="M4 17l5-5 4 3 7-8" /><path d="M4 20h16" /></>, { size: 19 });
 export const Mail = stroke(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" /></>, { size: 18 });
-export const Globe = stroke(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" /></>, { size: 18, width: 2 });
+export const Key = stroke(<><circle cx="7.5" cy="15.5" r="4" /><path d="m10.4 12.6 9.1-9.1M16.5 6.5l2.5 2.5M14 9l2 2" /></>, { size: 18 });
+export const Globe =stroke(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" /></>, { size: 18, width: 2 });
 export const Chevron = stroke(<path d="m6 9 6 6 6-6" />, { size: 18 });
 export const External = stroke(<path d="M7 17 17 7M8 7h9v9" />, { size: 14, width: 1.9 });
 export const Tick = stroke(<path pathLength="1" d="m5 12.5 4.5 4.5L19 7" />, { size: 14, width: 3 });

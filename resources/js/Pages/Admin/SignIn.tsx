@@ -1,7 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import AdminTop from '../../Components/admin/AdminTop';
-import { Alert, Back, Clock, Eye, EyeOff, Google, Mail, Next, Ring, Tick } from '../../Components/admin/Icons';
+import { Alert, Back, Clock, Eye, EyeOff, Google, Key, Mail, Next, Phone, Ring, Tick } from '../../Components/admin/Icons';
 import { json } from '../../lib/http';
 import { prefersReducedMotion } from '../../lib/motion';
 
@@ -667,7 +667,8 @@ export default function SignIn(props: Props) {
                                         show('backup');
                                     }}
                                 >
-                                    Use a backup code
+                                    <Key />
+                                    <span>Use a backup code</span>
                                 </button>
                             </div>
                         </form>
@@ -693,7 +694,8 @@ export default function SignIn(props: Props) {
                                         show('code');
                                     }}
                                 >
-                                    Use the app instead
+                                    <Phone size={18} />
+                                    <span>Use the app instead</span>
                                 </button>
                             </div>
                         </form>
