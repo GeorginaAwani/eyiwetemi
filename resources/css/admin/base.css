@@ -136,7 +136,7 @@ a.ad-a.sm:hover,.ad-alt a.ad-a:hover>span:last-child{background-size:100% 1.5px}
 .ad-code.busy .ad-c{opacity:.45}
 .ad-cb{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);cursor:pointer;width:max-content;max-width:100%}
 .ad-cb input{position:absolute;opacity:0;pointer-events:none}
-.ad-box{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--line);display:grid;place-items:center;flex-shrink:0;color:var(--bg);transition:background-color var(--d1),border-color var(--d1)}
+.ad-box{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--muted);display:grid;place-items:center;flex-shrink:0;color:var(--bg);transition:background-color var(--d1),border-color var(--d1)}
 .ad-box svg path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset var(--d2) var(--ease-dream)}
 .ad-cb input:checked+.ad-box{background:var(--accent);border-color:var(--accent)}
 .ad-cb input:checked+.ad-box svg path{stroke-dashoffset:0}
