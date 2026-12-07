@@ -42,7 +42,7 @@ class CommentsDigest extends Command
         $comments = DeskComments::readerComments()
             ->with([
                 'user' => fn (Relation $query) => $query->select(['id', 'name', 'username']),
-                'work' => fn (Relation $query) => $query->select(['id', 'title', 'kind']),
+                'work' => fn (Relation $query) => $query->select(['id', 'title', 'untitled_number', 'kind']),
                 'workItem' => fn (Relation $query) => $query->select(['id', 'work_id', 'type', 'position']),
             ])
             ->whereNull('seen_at')

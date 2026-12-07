@@ -29,6 +29,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -73,7 +74,7 @@ class WorkController extends Controller
             ->where('kind', $work->collection_kind?->value ?? 'story')
             ->whereNull('collection_id')
             ->orderBy('title')
-            ->get(['id', 'slug', 'title'])
+            ->get(['id', 'slug', 'title', 'untitled_number'])
             ->map(fn (Work $w): array => ['id' => $w->id, 'title' => $w->title, 'meta' => trim(explode(' · ', $rows[$w->slug]['length'] ?? '')[0].' · '.($rows[$w->slug]['edited'] ?? ''), ' ·')])
             ->all();
     }
@@ -101,7 +102,7 @@ class WorkController extends Controller
             $work = $createWork->handle($data);
 
             if ($kind->isSingle()) {
-                $collection = ! empty($data['new_collection'])
+                $collection = filled($data['new_collection'] ?? null)
                     ? $this->newCollection($data['new_collection'], CollectionKind::from($kind->value))
                     : (! empty($data['collection_id']) ? Work::query()->find($data['collection_id']) : null);
 
@@ -168,7 +169,7 @@ class WorkController extends Controller
             }
 
             if (array_key_exists('collection_id', $data) || array_key_exists('new_collection', $data)) {
-                $target = ! empty($data['new_collection'])
+                $target = filled($data['new_collection'] ?? null)
                     ? $this->newCollection($data['new_collection'], CollectionKind::from($work->kind->value))
                     : (! empty($data['collection_id']) ? Work::query()->find($data['collection_id']) : null);
                 $this->moveIntoCollection($work, $target);
@@ -182,6 +183,9 @@ class WorkController extends Controller
         return response()->json([
             'slug' => $work->slug,
             'href' => '/works/'.$work->slug,
+            'title' => $work->title,
+            'untitled' => $work->isUntitled(),
+            'name' => $work->name() ?? '',
             'sub' => WorksAdmin::sub($work->load('series')),
             'collectionId' => $work->collection_id,
             'seriesId' => $work->series_id,
@@ -223,17 +227,33 @@ class WorkController extends Controller
         return redirect('/works');
     }
 
-    private function retitle(Work $work, string $title): void
+    /**
+     * Names, renames or clears the title (blank clears it). A cleared title gives the work the next "Untitled #N"
+     * number and an address from that label. A work that is public, or has been out, keeps its name.
+     */
+    private function retitle(Work $work, ?string $title): void
     {
-        $title = WorksAdmin::cleanTitle($title);
+        $title = WorksAdmin::storedTitle($title);
 
-        if ($title === $work->title) {
+        if ($title === $work->name()) {
             return;
         }
 
+        if ($title === null && self::isOut($work)) {
+            throw ValidationException::withMessages(['title' => 'A public work needs a name.']);
+        }
+
+        $untitledNumber = $title === null ? WorksAdmin::nextUntitledNumber() : null;
+        $label = $title ?? Work::untitledLabelFor($untitledNumber);
+
         $work->title = $title;
-        $work->title_key = WorksAdmin::titleKey($title);
-        $slug = WorksAdmin::slugFor($title, $work);
+        $work->title_key = $title === null ? null : WorksAdmin::titleKey($title);
+        $work->untitled_number = $untitledNumber;
+
+        /* a collection's copy of a piece's name follows the piece */
+        WorkItem::query()->where('piece_work_id', $work->id)->update(['title' => $title]);
+
+        $slug = WorksAdmin::slugFor($label, $work);
 
         if ($slug === $work->slug) {
             return;
@@ -248,6 +268,14 @@ class WorkController extends Controller
 
         SlugHistory::query()->where('sluggable_type', $type)->where('sluggable_id', $work->id)->where('slug', $slug)->delete();
         $work->slug = $slug;
+    }
+
+    /**
+     * A work that is public, or has had readers, keeps a name.
+     */
+    private static function isOut(Work $work): bool
+    {
+        return $work->visibility === Visibility::Public || $work->first_published_at !== null;
     }
 
     private function rekind(Work $work, WorkKind $kind, ?string $collectionKind): void
@@ -274,6 +302,10 @@ class WorkController extends Controller
      */
     private function changeVisibility(Work $work, Visibility $visibility): void
     {
+        if ($visibility === Visibility::Public) {
+            WorksAdmin::requireName($work);
+        }
+
         if ($visibility === Visibility::Private) {
             $work->reviewers()->detach();
             DB::table('reviewer_invite_work')->where('work_id', $work->id)->delete();
@@ -349,7 +381,7 @@ class WorkController extends Controller
                 'type' => WorkItemType::Piece,
                 'position' => (int) WorkItem::query()->where('work_id', $collection->id)->max('position') + 1,
                 'piece_work_id' => $work->id,
-                'title' => $work->title,
+                'title' => $work->name(),
                 'status' => $published ? PublishStatus::Published : PublishStatus::Draft,
                 'published_at' => $published ? now() : null,
                 'live_updated_at' => $published ? now() : null,

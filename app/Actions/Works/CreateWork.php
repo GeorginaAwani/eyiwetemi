@@ -15,28 +15,30 @@ use App\Support\WorksAdmin;
 use Illuminate\Support\Facades\DB;
 
 /**
- * A new work, always private and in progress, with one blank chapter or piece. Collections are joined by the caller,
- * in the same transaction.
+ * A new work, always private and in progress, with one blank chapter or piece. A work with no title is untitled and
+ * takes the next "Untitled #N" number. Collections are joined by the caller, in the same transaction.
  */
 class CreateWork
 {
     /**
-     * @param  array{title: string, kind: string, collection_kind?: string|null, series_id?: int|string|null}  $data
+     * @param  array{title?: string|null, kind: string, collection_kind?: string|null, series_id?: int|string|null}  $data
      */
     public function handle(array $data): Work
     {
         $kind = WorkKind::from($data['kind']);
 
         return DB::transaction(function () use ($data, $kind): Work {
-            $title = WorksAdmin::cleanTitle($data['title']);
+            $title = WorksAdmin::storedTitle($data['title'] ?? null);
+            $untitledNumber = $title === null ? WorksAdmin::nextUntitledNumber() : null;
             $series = $kind === WorkKind::Novel && ! empty($data['series_id']) ? Series::query()->find($data['series_id']) : null;
 
             $work = Work::query()->create([
                 'kind' => $kind,
                 'collection_kind' => $kind === WorkKind::Collection ? CollectionKind::from($data['collection_kind'] ?? 'story') : null,
                 'title' => $title,
-                'title_key' => WorksAdmin::titleKey($title),
-                'slug' => WorksAdmin::slugFor($title),
+                'title_key' => $title === null ? null : WorksAdmin::titleKey($title),
+                'untitled_number' => $untitledNumber,
+                'slug' => WorksAdmin::slugFor($title ?? Work::untitledLabelFor($untitledNumber)),
                 'status' => WorkStatus::InProgress,
                 'visibility' => Visibility::Private,
                 'series_id' => $series?->id,

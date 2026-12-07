@@ -251,7 +251,7 @@ class SitePages
         return Work::query()
             ->with('cover:id,disk,path')
             ->orderBy('title')
-            ->get(['id', 'title', 'slug', 'kind', 'cover_color', 'cover_media_id', 'description'])
+            ->get(['id', 'title', 'untitled_number', 'slug', 'kind', 'cover_color', 'cover_media_id', 'description'])
             ->map(fn (Work $work): array => [
                 'slug' => $work->slug,
                 'title' => $work->title,

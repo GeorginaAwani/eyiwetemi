@@ -168,6 +168,7 @@ export function PublishControls({
     label,
     unswept = 0,
     openSweep,
+    nameHref,
 }: {
     url: string;
     part: boolean;
@@ -182,6 +183,8 @@ export function PublishControls({
     label: string;
     unswept?: number;
     openSweep?: () => void;
+    /** set while the work is untitled: nothing is published until it has a name, and this is where she names it */
+    nameHref?: string;
 }) {
     const [kind, setKind] = useState<'' | 'pub' | 'sch' | 'chk' | 'off'>('');
     /* with no connection, Publish and Schedule explain instead */
@@ -266,11 +269,16 @@ export function PublishControls({
     }
 
     const pubLabel = part ? (s === 'pub' ? 'Update' : 'Publish') : ({ draft: 'Publish', unpub: 'Publish', sch: 'Publish now', pub: 'Published', chg: 'Update' } as const)[s];
-    const showSch = !part && (s === 'draft' || s === 'sch' || s === 'unpub');
+    const showSch = !nameHref && !part && (s === 'draft' || s === 'sch' || s === 'unpub');
     const schText = s === 'sch' && pub.scheduledAt ? `${watDay(pub.scheduledAt)}, ${watTime(pub.scheduledAt)}` : 'Schedule';
 
     return (
         <>
+            {nameHref && (
+                <Link className="k-l w-name1" href={nameHref}>
+                    <span>Name it first</span>
+                </Link>
+            )}
             {showSch && (
                 <button
                     className={`w-act w-schb${s === 'sch' ? ' on' : ''}`}
@@ -291,7 +299,7 @@ export function PublishControls({
                 type="button"
                 aria-expanded={kind === 'pub' || (kind === 'off' && offFor === 'pub')}
                 aria-busy={busy === 'pub'}
-                disabled={!part && (s === 'draft' || s === 'unpub') && !words}
+                disabled={!!nameHref || (!part && (s === 'draft' || s === 'unpub') && !words)}
                 onClick={() =>
                     !online
                         ? (setOffFor('pub'), setKind(kind === 'off' && offFor === 'pub' ? '' : 'off'))

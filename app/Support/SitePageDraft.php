@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Enums\SitePageKey;
+use App\Models\Work;
+use Closure;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
@@ -159,6 +161,18 @@ class SitePageDraft
     }
 
     /**
+     * A work with no name can't go on the site, so it can't be put in print or announced there.
+     */
+    private static function namedWork(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if (is_string($value) && Work::query()->where('slug', $value)->whereNull('title')->exists()) {
+                $fail(WorksAdmin::NAME_BEFORE_PUBLISHING);
+            }
+        };
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private static function inPrintRules(): array
@@ -166,7 +180,7 @@ class SitePageDraft
         return [
             'draft' => ['required', 'array'],
             'draft.books' => ['present', 'array', 'max:60'],
-            'draft.books.*.slug' => ['required', 'string', 'max:200', 'distinct', Rule::exists('works', 'slug')],
+            'draft.books.*.slug' => ['required', 'string', 'max:200', 'distinct', Rule::exists('works', 'slug'), self::namedWork()],
             'draft.books.*.title' => ['present', 'string', 'max:200'],
             'draft.books.*.kind' => ['present', 'string', 'max:40'],
             'draft.books.*.cover' => ['required', 'string', Rule::regex('/^#[0-9A-Fa-f]{6}$/')],
@@ -180,7 +194,7 @@ class SitePageDraft
             'draft.books.*.formats.*.stores.*.url' => ['nullable', 'string', 'max:2048', Rule::regex('#^https?://#i')],
             'draft.books.*.formats.*.stores.*.ok' => ['boolean'],
             'draft.coming' => ['present', 'array', 'max:30'],
-            'draft.coming.*.slug' => ['required', 'string', 'max:200', 'distinct', Rule::exists('works', 'slug')],
+            'draft.coming.*.slug' => ['required', 'string', 'max:200', 'distinct', Rule::exists('works', 'slug'), self::namedWork()],
             'draft.coming.*.title' => ['present', 'string', 'max:200'],
             'draft.coming.*.kind' => ['present', 'string', 'max:40'],
             'draft.coming.*.cover' => ['required', 'string', Rule::regex('/^#[0-9A-Fa-f]{6}$/')],

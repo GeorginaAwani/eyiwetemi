@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Work;
 use App\Models\WorkItem;
 use App\Support\Prose;
+use App\Support\Publisher;
 use App\Support\WorkPresenter;
 use App\Support\WorksAdmin;
 use Carbon\CarbonImmutable;
@@ -595,5 +596,47 @@ class AdminPublishTest extends TestCase
         $this->assertSame(PublishStatus::Draft, $item->status);
         $this->assertNull($item->live_body);
         $this->assertSame(0, $item->versions()->count());
+    }
+
+    public function test_an_untitled_work_cannot_publish_a_chapter(): void
+    {
+        $work = Work::factory()->novel()->untitled(1)->create();
+        $item = $this->draftChapter($work, 'The tide came in slowly');
+
+        $this->asAdmin()->postJson($this->writeUrl($item).'/publish')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['title' => 'Name this work before publishing it.']);
+
+        $this->assertSame(PublishStatus::Draft, $item->fresh()->status);
+        $this->assertNull($work->fresh()->first_published_at);
+    }
+
+    public function test_an_untitled_work_cannot_schedule_a_chapter(): void
+    {
+        $work = Work::factory()->novel()->untitled(1)->create();
+        $item = $this->draftChapter($work, 'The tide came in slowly');
+
+        $this->asAdmin()->postJson($this->writeUrl($item).'/schedule', ['day' => '2026-12-20', 'time' => '18:00'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['title' => 'Name this work before publishing it.']);
+
+        $this->assertSame(PublishStatus::Draft, $item->fresh()->status);
+    }
+
+    public function test_a_chapter_scheduled_for_an_untitled_work_waits_until_the_work_is_named(): void
+    {
+        $work = Work::factory()->novel()->untitled(1)->create();
+        $item = $this->draftChapter($work, 'The tide came in slowly', [
+            'status' => PublishStatus::Scheduled,
+            'scheduled_at' => now()->subMinute(),
+        ]);
+
+        $this->assertSame(0, Publisher::publishDue());
+        $this->assertSame(PublishStatus::Scheduled, $item->fresh()->status);
+
+        $this->asAdmin()->patchJson($this->adminUrl('/works/untitled-1'), ['title' => 'The Tide House'])->assertOk();
+
+        $this->assertSame(1, Publisher::publishDue());
+        $this->assertSame(PublishStatus::Published, $item->fresh()->status);
     }
 }

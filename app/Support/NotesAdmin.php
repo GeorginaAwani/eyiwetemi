@@ -137,7 +137,7 @@ class NotesAdmin
             ->groupBy('followable_id')
             ->pluck('total', 'followable_id');
 
-        return Work::query()->orderBy('title')->get(['id', 'title', 'slug', 'kind'])
+        return Work::query()->orderBy('title')->get(['id', 'title', 'untitled_number', 'slug', 'kind'])
             ->map(fn (Work $work): array => [
                 'slug' => $work->slug,
                 'title' => $work->title,

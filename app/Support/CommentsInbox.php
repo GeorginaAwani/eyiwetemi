@@ -98,7 +98,7 @@ class CommentsInbox
 
         return Work::query()
             ->whereIn('id', (clone $members)->select('work_id'))
-            ->get(['id', 'slug', 'title'])
+            ->get(['id', 'slug', 'title', 'untitled_number'])
             ->map(fn (Work $work): array => ['slug' => $work->slug, 'title' => $work->title, 'new' => (int) ($new[$work->id] ?? 0)])
             ->sort(fn (array $a, array $b): int => [-$a['new'], mb_strtolower($a['title'])] <=> [-$b['new'], mb_strtolower($b['title'])])
             ->values()

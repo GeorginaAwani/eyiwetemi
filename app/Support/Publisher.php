@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Version;
 use App\Models\WorkItem;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -132,8 +133,10 @@ class Publisher
      */
     public static function publishDue(): int
     {
+        /* an untitled work's chapters stay scheduled until it has a name */
         $due = WorkItem::query()
             ->dueToPublish()
+            ->whereHas('work', fn (Builder $query) => $query->whereNotNull('title'))
             ->orderBy('scheduled_at')
             ->get();
 

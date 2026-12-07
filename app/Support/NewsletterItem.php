@@ -58,7 +58,7 @@ class NewsletterItem
             ->select([...self::ITEM_COLUMNS, ...($withText ? self::ITEM_TEXT_COLUMNS : [])])
             ->with([
                 'work' => fn (Relation $query) => $query->select(self::WORK_COLUMNS)->with('cover'),
-                'pieceWork' => fn (Relation $query) => $query->select(['id', 'title']),
+                'pieceWork' => fn (Relation $query) => $query->select(['id', 'title', 'untitled_number']),
             ])
             ->get()
             ->keyBy('id');

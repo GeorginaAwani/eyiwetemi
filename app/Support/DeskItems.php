@@ -16,7 +16,7 @@ use NumberFormatter;
 class DeskItems
 {
     /** Columns of a work the desk reads: its address, title, kind and picture. */
-    public const WORK_COLUMNS = ['id', 'title', 'slug', 'kind', 'collection_kind', 'cover_media_id', 'cover_color'];
+    public const WORK_COLUMNS = ['id', 'title', 'untitled_number', 'slug', 'kind', 'collection_kind', 'cover_media_id', 'cover_color'];
 
     /** Columns of a chapter, piece or part the desk reads. */
     public const ITEM_COLUMNS = ['id', 'work_id', 'piece_work_id', 'type', 'position', 'title', 'status', 'draft_words', 'draft_saved_at', 'scheduled_at'];

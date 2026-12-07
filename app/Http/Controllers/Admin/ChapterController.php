@@ -95,7 +95,7 @@ class ChapterController extends Controller
                     'type' => WorkItemType::Piece,
                     'position' => (int) $work->items()->max('position') + 1,
                     'piece_work_id' => $piece->id,
-                    'title' => $piece->title,
+                    'title' => $piece->name(),
                     'status' => $published ? PublishStatus::Published : PublishStatus::Draft,
                     'published_at' => $published ? now() : null,
                     'live_updated_at' => $published ? now() : null,

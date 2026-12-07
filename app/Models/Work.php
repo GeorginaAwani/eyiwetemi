@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
-    'kind', 'collection_kind', 'title', 'title_key', 'slug', 'description', 'status', 'visibility',
+    'kind', 'collection_kind', 'title', 'title_key', 'untitled_number', 'slug', 'description', 'status', 'visibility',
     'series_id', 'series_position', 'collection_id', 'cover_media_id', 'cover_color',
     'heading_style', 'show_chapter_titles', 'show_pov', 'part_word', 'part_style', 'show_part_numbers',
     'scene_break', 'opening_quote', 'opening_quote_by', 'content_notes', 'free_chapters', 'plan_notes', 'mark_names',
@@ -58,6 +59,40 @@ class Work extends Model
             'first_published_at' => 'datetime',
             'last_published_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The name shown wherever a work is named: its stored title, or "Untitled #N" while it has none.
+     * Code that compares or stores the name reads name() instead.
+     */
+    protected function title(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?string => $value ?? ($this->untitled_number === null
+                ? null
+                : self::untitledLabelFor($this->untitled_number)),
+        );
+    }
+
+    /**
+     * "Untitled #3", the label of an untitled work with that number.
+     */
+    public static function untitledLabelFor(int $number): string
+    {
+        return 'Untitled #'.$number;
+    }
+
+    /**
+     * The title as stored, or null while the work is untitled.
+     */
+    public function name(): ?string
+    {
+        return $this->attributes['title'] ?? null;
+    }
+
+    public function isUntitled(): bool
+    {
+        return $this->name() === null;
     }
 
     /**

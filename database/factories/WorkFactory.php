@@ -125,7 +125,24 @@ class WorkFactory extends Factory
     }
 
     /**
-     * Indicate that the work is announced as coming soon and has nothing out yet.
+     * Indicate that the work has no title yet: it is labelled "Untitled #N" with the next free number, unless one is given.
+     */
+    public function untitled(?int $number = null): static
+    {
+        return $this->state(function () use ($number): array {
+            $number ??= (int) Work::query()->whereNull('title')->max('untitled_number') + 1;
+
+            return [
+                'title' => null,
+                'title_key' => null,
+                'untitled_number' => $number,
+                'slug' => 'untitled-'.$number,
+            ];
+        });
+    }
+
+    /**
+     * Indicate that the work has been announced as coming soon and has nothing out yet.
      */
     public function comingSoon(): static
     {

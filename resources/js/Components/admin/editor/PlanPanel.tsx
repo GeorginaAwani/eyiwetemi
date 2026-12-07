@@ -146,7 +146,7 @@ export default function PlanPanel({ plan, setPlan, slug, itemId, isPart, text, p
                                 </div>
                             ))}
                         </div>
-                        <button className="w-act" type="button" onClick={() => plan.threads[0] && api('POST', 'points', { thread: plan.threads[0].id, item: itemId, text: '…' })}>
+                        <button className="w-act" type="button" disabled={!plan.threads.length} title={plan.threads.length ? undefined : 'Add a thread first'} onClick={() => plan.threads[0] && api('POST', 'points', { thread: plan.threads[0].id, item: itemId, text: '…' })}>
                             <Plus />
                             Add a point
                         </button>

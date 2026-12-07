@@ -100,6 +100,11 @@ export default function NewWork() {
         setChecked(false);
         setError('');
         window.clearTimeout(checkTimer.current);
+        if (v.trim() === '') {
+            setTaken(null);
+
+            return;
+        }
         checkTimer.current = window.setTimeout(async () => {
             const { data } = await json<{ taken: Taken }>('GET', '/works/title-taken?title=' + encodeURIComponent(v));
             setTaken(data.taken ?? null);
@@ -125,7 +130,8 @@ export default function NewWork() {
 
     const single = kind === 'story' || kind === 'poem' || kind === 'essay';
     const collections = (newWork?.collections ?? []).filter((c) => c.kind === kind);
-    const ready = title.trim() !== '' && checked && !taken && !sending;
+    /* no title is fine: the work is labelled Untitled #n until she names it */
+    const ready = (title.trim() === '' || checked) && !taken && !sending;
 
     function submit(e: FormEvent) {
         e.preventDefault();
@@ -172,7 +178,7 @@ export default function NewWork() {
                                 Title
                             </label>
                             <span className={`k-in big${taken ? ' bad' : ''}`} id="ntIn">
-                                <input id="nt" ref={titleInput} autoComplete="off" spellCheck={false} value={title} onChange={(e) => typed(e.target.value)} />
+                                <input id="nt" ref={titleInput} autoComplete="off" spellCheck={false} placeholder="Untitled" value={title} onChange={(e) => typed(e.target.value)} />
                             </span>
                         </div>
                         <FieldError message={taken ? `You already have a work called ${taken.title}.` : error}>

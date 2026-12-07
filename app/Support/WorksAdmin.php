@@ -21,7 +21,9 @@ use App\Models\Work;
 use App\Models\WorkItem;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The admin's works: the list (one line per work with its status, who can see it, length and last edit),
@@ -42,6 +44,12 @@ class WorksAdmin
 
     /** Fronts a new work starts with until she adds a cover. */
     public const NEW_COLOURS = ['#DD6F94', '#977AA0', '#C46F8A', '#7E3550', '#C24E77'];
+
+    /** Said when a work with no name is about to go out (published, scheduled, made public or put in print). */
+    public const NAME_BEFORE_PUBLISHING = 'Name this work before publishing it.';
+
+    /** Advisory lock key that serialises the untitled-number allocation across requests. */
+    private const UNTITLED_NUMBER_LOCK = 7540211;
 
     /**
      * Every work, the most recently edited first.
@@ -71,6 +79,7 @@ class WorksAdmin
                     'slug' => $work->slug,
                     'href' => '/works/'.$work->slug,
                     'title' => $work->title,
+                    'untitled' => $work->isUntitled(),
                     'tab' => $work->libraryTab(),
                     'sub' => self::sub($work),
                     'cover' => WorkPresenter::cover($work),
@@ -102,6 +111,8 @@ class WorksAdmin
         return [
             'slug' => $work->slug,
             'title' => $work->title,
+            'untitled' => $work->isUntitled(),
+            'name' => $work->name() ?? '',
             'kind' => $work->kind->value,
             'collectionKind' => $work->collection_kind?->value ?? CollectionKind::Story->value,
             'description' => $work->description ?? '',
@@ -203,6 +214,48 @@ class WorksAdmin
     public static function cleanTitle(string $title): string
     {
         return (string) preg_replace('/\s+/u', ' ', trim(\Normalizer::normalize($title, \Normalizer::FORM_C) ?: $title));
+    }
+
+    /**
+     * The title as it is stored: cleaned, or null when it is blank (the work is untitled).
+     */
+    public static function storedTitle(?string $title): ?string
+    {
+        $clean = self::cleanTitle((string) $title);
+
+        return $clean === '' ? null : $clean;
+    }
+
+    /**
+     * Is this "Untitled #3", the label an untitled work wears? No real title may be.
+     */
+    public static function isUntitledLabel(string $title): bool
+    {
+        return preg_match('/^untitled\s*#\s*\d+$/iu', self::cleanTitle($title)) === 1;
+    }
+
+    /**
+     * The number an untitled work takes: one more than the highest number any untitled work holds now, or 1.
+     * Numbers never shift when one is named. Call it inside the transaction that saves the work: the advisory lock
+     * holds other creates and renames until this one commits, so two can't read the same highest number.
+     */
+    public static function nextUntitledNumber(): int
+    {
+        DB::statement('select pg_advisory_xact_lock(?)', [self::UNTITLED_NUMBER_LOCK]);
+
+        return (int) Work::query()->whereNull('title')->max('untitled_number') + 1;
+    }
+
+    /**
+     * Refuses a work with no name before anything about it goes out.
+     *
+     * @throws ValidationException
+     */
+    public static function requireName(Work $work): void
+    {
+        if ($work->isUntitled()) {
+            throw ValidationException::withMessages(['title' => self::NAME_BEFORE_PUBLISHING]);
+        }
     }
 
     /**
@@ -394,7 +447,7 @@ class WorksAdmin
      */
     private static function collectionChoices(): array
     {
-        return Work::query()->where('kind', WorkKind::Collection)->orderBy('title')->get(['id', 'title', 'slug', 'collection_kind'])
+        return Work::query()->where('kind', WorkKind::Collection)->orderBy('title')->get(['id', 'title', 'untitled_number', 'slug', 'collection_kind'])
             ->map(fn (Work $work): array => ['id' => $work->id, 'title' => $work->title, 'slug' => $work->slug, 'kind' => $work->collection_kind?->value ?? CollectionKind::Story->value])
             ->all();
     }

@@ -33,7 +33,7 @@ class PlanPage
     public static function props(Work $work): array
     {
         $items = $work->items()
-            ->with('pieceWork:id,title')
+            ->with('pieceWork:id,title,untitled_number')
             ->get(['id', 'work_id', 'type', 'position', 'title', 'piece_work_id', 'pov_character_id', 'draft_text', 'live_text']);
         $sources = self::sources($items);
         $folded = self::foldedChapters($items, $sources);

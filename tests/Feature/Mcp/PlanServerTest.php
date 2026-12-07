@@ -144,6 +144,19 @@ class PlanServerTest extends TestCase
         $this->assertCount(1, $work->items);
     }
 
+    public function test_create_work_without_a_title_starts_an_untitled_work_with_the_next_number(): void
+    {
+        $this->callTool(CreateWork::class, ['kind' => 'poem'])
+            ->assertOk()
+            ->assertStructuredContentPath('title', 'Untitled #1')
+            ->assertStructuredContentPath('slug', 'untitled-1');
+
+        $work = Work::query()->where('slug', 'untitled-1')->firstOrFail();
+
+        $this->assertNull($work->name());
+        $this->assertSame(1, $work->untitled_number);
+    }
+
     public function test_create_work_refuses_a_collection_kind_and_a_title_already_taken(): void
     {
         $this->callTool(CreateWork::class, ['title' => 'A Book', 'kind' => 'collection'])
