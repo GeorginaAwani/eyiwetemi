@@ -296,7 +296,7 @@ a.sq:hover{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--ink)}
 .pl-img{max-width:min(100%,420px);border-radius:10px;display:block;margin:4px 0 10px}
 .pl-open{align-self:flex-start;display:inline-flex;gap:6px;align-items:center}
 .pl-tiesel{display:inline-block;position:relative}
-.pl-tiesel .k-sbtn{min-height:34px;height:34px;padding:0 12px;border:0;border-radius:17px;box-shadow:inset 0 0 0 1px var(--line);font:600 14px var(--A);color:var(--text);gap:6px;background:none;transition:box-shadow var(--d1),color var(--d1)}
+.pl-tiesel .k-sbtn{display:inline-flex;align-items:center;min-height:34px;height:34px;padding:0 12px;border:0;border-radius:17px;box-shadow:inset 0 0 0 1px var(--line);font:600 14px var(--A);color:var(--text);gap:6px;background:none;transition:box-shadow var(--d1),color var(--d1)}
 .pl-tiesel .k-sbtn:hover{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
 .pl-tiesel .k-lb{position:absolute;z-index:6;min-width:260px;max-height:300px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--muted) transparent}
 .pl-tiesel [data-v="__"]{display:none}
@@ -416,8 +416,14 @@ a.sq:hover{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--ink)}
 /* filters and threads: one line; on small screens it scrolls inside itself */
 .pl-strip1{flex-wrap:nowrap;margin:2px 0 16px}
 .pl-strip1 .k-pill span{white-space:nowrap}
-@media (max-width:760px){.pl-strip1{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
- .pl-strip1::-webkit-scrollbar{display:none}}
+/* one line at every width: it scrolls sideways (useStrip) and fades at the edge with more pills behind it */
+@property --sfl{syntax:'<length>';inherits:false;initial-value:0px}
+@property --sfr{syntax:'<length>';inherits:false;initial-value:0px}
+.k-pills.pl-strip1{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:4px 2px;margin-left:-2px;margin-right:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--sfl),#000 calc(100% - var(--sfr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--sfl),#000 calc(100% - var(--sfr)),transparent);transition:--sfl var(--d2) var(--ease-dream),--sfr var(--d2) var(--ease-dream)}
+.k-pills.pl-strip1::-webkit-scrollbar{display:none}
+.k-pills.pl-strip1.fl{--sfl:40px}
+.k-pills.pl-strip1.fr{--sfr:40px}
+@media (prefers-reduced-motion:reduce){.k-pills.pl-strip1{transition:none}}
 @media (max-width:600px){.pl-ths{flex-wrap:nowrap;overflow-x:auto}}
 /* world groups: rename / delete */
 .pl-grp.g{align-items:center}

@@ -4,6 +4,7 @@ import { json, xsrf } from '../../lib/http';
 import { heading } from '../../lib/headings';
 import { plainName, tone } from '../../lib/tone';
 import { plural } from '../../lib/text';
+import { useStrip } from '../../lib/useStrip';
 import { KSelect, SaveState, Unfold } from './Controls';
 import { BackSmall, Chevron, Close, Plus, Search } from './Icons';
 import { Plan, Char, Entry, Api, Go } from './plan/types';
@@ -565,6 +566,7 @@ function PlotView({ plan, api }: { plan: Plan; api: Api }) {
         g.points.push(p);
     });
     const thread = (id: number) => plan.threads.find((t) => t.id === id) ?? plan.threads[0];
+    const threadStrip = useStrip();
     const chOptions = [{ value: '', label: 'No chapter' }, ...plan.chapters.map((c) => ({ value: String(c.id), label: `${c.number} · ${c.title || `Chapter ${c.number}`}` }))];
 
     return (
@@ -583,7 +585,7 @@ function PlotView({ plan, api }: { plan: Plan; api: Api }) {
                 />
                 <Act label="New thread" onClick={() => (setThreadForm(!threadForm), setTName(''))} />
             </Head>
-            <div className="k-pills pl-pills pl-ths pl-strip1" role="radiogroup" aria-label="Threads">
+            <div className="k-pills pl-pills pl-ths pl-strip1" role="radiogroup" aria-label="Threads" ref={threadStrip}>
                 <label className="k-pill">
                     <input type="radio" name="plth" checked={follow === null} onChange={() => setFollow(null)} />
                     <span>All</span>
