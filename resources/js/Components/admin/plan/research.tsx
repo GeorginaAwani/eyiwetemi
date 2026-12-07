@@ -33,6 +33,8 @@ export function ResList({ plan, api, upload, go }: { plan: Plan; api: Api; uploa
 
         return k === 'c' ? plan.chars.find((c) => c.id === n)?.name : k === 'e' ? plan.groups.flatMap((g) => g.entries).find((e) => e.id === n)?.name : k === 't' ? plan.threads.find((x) => x.id === n)?.name : plan.chapters.find((c) => c.id === n) ? `Ch. ${plan.chapters.find((c) => c.id === n)!.number}` : undefined;
     };
+    /* the Goes with column only takes room when something in the list has one */
+    const hasTies = shown.some((r) => r.ties.some((t) => tieName(t)));
 
     return (
         <>
@@ -133,7 +135,7 @@ export function ResList({ plan, api, upload, go }: { plan: Plan; api: Api; uploa
                 ))}
             </div>
             {shown.length ? (
-                <div className="pl-ris">
+                <div className={`pl-ris${hasTies ? '' : ' noties'}`}>
                     {shown.map((r) => {
                         const Icon = RK[r.kind][0];
                         const tie = r.ties.map(tieName).filter(Boolean)[0];
@@ -168,7 +170,7 @@ export function ResList({ plan, api, upload, go }: { plan: Plan; api: Api; uploa
                                 ) : (
                                     <span className="k-meta">{r.kind === 'file' ? (r.size ? size(r.size) : 'File') : RK[r.kind][1]}</span>
                                 )}
-                                {tie ? <span className="pl-tie">{tie}</span> : <span />}
+                                {tie ? <span className="pl-tie">{tie}</span> : hasTies && <span />}
                             </a>
                         );
                     })}
