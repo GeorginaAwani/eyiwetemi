@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { plural } from '../../../lib/text';
+import { useStrip } from '../../../lib/useStrip';
 import { KSelect, Unfold } from '../Controls';
 import { BackSmall, Chevron, Close, Plus, Launch, LinkIcon, Picture, Lines, Sheet } from '../Icons';
 import { NotesField } from './NotesField';
@@ -13,6 +14,7 @@ const RK: Record<Res['kind'], [() => JSX.Element, string]> = { link: [() => <Lin
 export function ResList({ plan, api, upload, go }: { plan: Plan; api: Api; upload: (k: 'img' | 'file', f: File) => Promise<Plan | null>; go: Go }) {
     const [menu, setMenu] = useState(false);
     const [filter, setFilter] = useState<'all' | Res['kind']>('all');
+    const strip = useStrip();
     const [linkForm, setLinkForm] = useState(false);
     const [url, setUrl] = useState('');
     const [busy, setBusy] = useState(false);
@@ -114,7 +116,7 @@ export function ResList({ plan, api, upload, go }: { plan: Plan; api: Api; uploa
                     </div>
                 </div>
             </Unfold>
-            <div className="k-pills pl-pills pl-strip1" role="radiogroup" aria-label="Show">
+            <div className="k-pills pl-pills pl-strip1" role="radiogroup" aria-label="Show" ref={strip}>
                 {(
                     [
                         ['all', 'All'],
