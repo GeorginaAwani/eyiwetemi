@@ -769,6 +769,7 @@ export default function Write({ work, item: fromServer, draft, characters: chars
                         flash={flash}
                         unswept={unswept}
                         openSweep={() => setPanel('sweep')}
+                        nameHref={work.untitled ? `/works/${work.slug}?tab=settings` : undefined}
                         say={say}
                         label={work.multi ? `${work.collection ? (({ poem: 'poem', essay: 'essay' } as Record<string, string>)[kind] ?? 'story') : 'chapter'} ${item.number}` : work.title}
                     />

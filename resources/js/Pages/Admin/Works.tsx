@@ -9,7 +9,7 @@ import AdminLayout from '../../Layouts/AdminLayout';
 import { prefersReducedMotion } from '../../lib/motion';
 
 type Fact = { icon: string; text: string; rose?: boolean };
-type Row = { slug: string; href: string; title: string; tab: string; sub: string; cover: CoverData; status: Fact; visibility: Fact; length: string; edited: string };
+type Row = { slug: string; href: string; title: string; untitled?: boolean; tab: string; sub: string; cover: CoverData; status: Fact; visibility: Fact; length: string; edited: string };
 
 type Props = { works: Row[] };
 
@@ -141,7 +141,7 @@ export default function Works({ works }: Props) {
                         return (
                             <Link key={w.slug} className={`b-w${fresh ? ' in' : ''}`} href={w.href} style={fresh ? ({ '--k': i - animateFrom! } as React.CSSProperties) : undefined}>
                                 <Cover cover={w.cover} title={w.title} />
-                                <span className="t">{w.title}</span>
+                                <span className={`t${w.untitled ? ' untitled' : ''}`}>{w.title}</span>
                                 <span className="s">{w.sub}</span>
                                 <span className="f">
                                     <FactLine fact={w.status} />

@@ -58,6 +58,7 @@ class WriteController extends Controller
             'work' => [
                 'slug' => $work->slug,
                 'title' => $work->title,
+                'untitled' => $work->isUntitled(),
                 'kind' => self::kind($work),
                 'multi' => $multi,
                 'collection' => $work->kind === WorkKind::Collection,

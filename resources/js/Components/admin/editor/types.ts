@@ -3,6 +3,7 @@ import { Kind } from './plugins';
 export type Work = {
     slug: string;
     title: string;
+    untitled?: boolean;
     kind: Kind;
     multi: boolean;
     collection: boolean;

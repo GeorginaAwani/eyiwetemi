@@ -572,6 +572,7 @@ function PlotView({ plan, api }: { plan: Plan; api: Api }) {
             <Head meta={`${plural(plan.points.length, 'point')} · ${plural(plan.threads.length, 'thread')}`}>
                 <Act
                     label="New point"
+                    disabledReason={plan.threads.length ? undefined : 'Add a thread first'}
                     onClick={async () => {
                         const p = await api('POST', 'points', { thread: follow ?? plan.threads[0]?.id, item: null, text: '…' });
                         const made = p?.points[p.points.length - 1];

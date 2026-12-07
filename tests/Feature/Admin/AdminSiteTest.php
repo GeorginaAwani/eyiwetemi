@@ -579,4 +579,13 @@ class AdminSiteTest extends TestCase
         $this->assertSame(['database'], $notice->via($this->reader));
         $this->assertSame(['kind' => 'site_change', 'page' => 'terms', 'line' => 'Changes to Comments.'], $notice->toArray($this->reader));
     }
+
+    public function test_a_work_with_no_name_cannot_be_put_in_print(): void
+    {
+        Work::factory()->untitled(1)->create(['slug' => 'the-ember-gate']);
+
+        $this->saveDraft('in_print', $this->inPrint())
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['draft.books.0.slug' => 'Name this work before publishing it.']);
+    }
 }

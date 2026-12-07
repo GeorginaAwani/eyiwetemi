@@ -12,7 +12,11 @@ export type Person = Pick<Invited, 'id' | 'name' | 'email' | 'seed'>;
 
 export type Settings = {
     slug: string;
+    /** what to show: her title, or the Untitled #n label */
     title: string;
+    /** the title she typed; '' while the work is untitled */
+    name: string;
+    untitled: boolean;
     kind: KKind;
     collectionKind: string;
     description: string;
@@ -39,7 +43,7 @@ export type Settings = {
 
 export type Choices = { series: SeriesChoice[]; collections: CollectionChoice[]; genres: string[]; reviewers: Reviewer[]; people: Person[] };
 
-export type Saved = { slug: string; href: string; collectionId: number | null; seriesId: number | null; seriesPosition: number | null; collections: CollectionChoice[]; reviewers: Reviewer[] };
+export type Saved = { slug: string; href: string; title: string; name: string; untitled: boolean; collectionId: number | null; seriesId: number | null; seriesPosition: number | null; collections: CollectionChoice[]; reviewers: Reviewer[] };
 
 export type FormProps = {
     w: Settings;

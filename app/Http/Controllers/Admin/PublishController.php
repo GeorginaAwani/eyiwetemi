@@ -10,6 +10,7 @@ use App\Models\Version;
 use App\Models\Work;
 use App\Models\WorkItem;
 use App\Support\Publisher;
+use App\Support\WorksAdmin;
 use App\Support\WritePage;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,7 @@ class PublishController extends Controller
     public function publish(Request $request, Work $work, WorkItem $item): JsonResponse
     {
         $this->own($work, $item);
+        WorksAdmin::requireName($work);
 
         if ($item->type !== WorkItemType::Part && trim((string) ($item->draft_text ?? $item->live_text)) === '') {
             throw ValidationException::withMessages(['body' => 'There’s nothing to publish yet.']);
@@ -37,6 +39,7 @@ class PublishController extends Controller
 
     public function schedule(ScheduleWorkItemRequest $request, Work $work, WorkItem $item): JsonResponse
     {
+        WorksAdmin::requireName($work);
         $data = $request->validated();
 
         $at = CarbonImmutable::createFromFormat('Y-m-d H:i', $data['day'].' '.$data['time'], (string) config('eyiwetemi.timezone'));

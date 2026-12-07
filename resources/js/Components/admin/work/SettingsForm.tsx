@@ -86,7 +86,7 @@ export function SettingsForm({ w, set, later, patch, title, titleError, typedTit
                             Title
                         </label>
                         <span className={`k-in${titleError ? ' bad' : ''}`}>
-                            <input id="ti" autoComplete="off" spellCheck={false} value={title} onChange={(e) => typedTitle(e.target.value)} />
+                            <input id="ti" autoComplete="off" spellCheck={false} placeholder={w.untitled ? w.title : 'Untitled'} value={title} onChange={(e) => typedTitle(e.target.value)} />
                         </span>
                         <FieldError message={titleError} />
                     </div>

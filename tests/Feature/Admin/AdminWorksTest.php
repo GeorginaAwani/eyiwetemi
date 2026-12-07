@@ -409,4 +409,150 @@ class AdminWorksTest extends TestCase
         $this->assertDatabaseMissing('works', ['id' => $work->id]);
         $this->assertDatabaseMissing('work_items', ['id' => $item->id]);
     }
+
+    public function test_a_work_started_without_a_title_is_untitled_and_takes_the_next_number_and_its_label_as_address(): void
+    {
+        $this->asAdmin()->post($this->adminUrl('/works'), ['title' => '   ', 'kind' => 'novel'])->assertRedirect();
+        $this->asAdmin()->post($this->adminUrl('/works'), ['kind' => 'story'])->assertRedirect();
+
+        $first = Work::query()->where('slug', 'untitled-1')->sole();
+        $second = Work::query()->where('slug', 'untitled-2')->sole();
+
+        $this->assertNull($first->name());
+        $this->assertNull($first->title_key);
+        $this->assertSame(1, $first->untitled_number);
+        $this->assertSame('Untitled #1', $first->title);
+        $this->assertSame(2, $second->untitled_number);
+        $this->assertSame('Untitled #2', $second->title);
+    }
+
+    public function test_naming_an_untitled_work_leaves_the_other_numbers_alone_and_numbering_starts_again_once_all_are_named(): void
+    {
+        $this->asAdmin()->post($this->adminUrl('/works'), ['kind' => 'novel'])->assertRedirect();
+        $this->asAdmin()->post($this->adminUrl('/works'), ['kind' => 'novel'])->assertRedirect();
+
+        $this->asAdmin()->patchJson($this->adminUrl('/works/untitled-1'), ['title' => 'The Lantern Year'])
+            ->assertOk()
+            ->assertJsonPath('slug', 'the-lantern-year');
+
+        $this->assertSame(2, Work::query()->where('slug', 'untitled-2')->sole()->untitled_number);
+
+        $this->asAdmin()->post($this->adminUrl('/works'), ['kind' => 'novel'])->assertRedirect();
+        $this->assertSame(3, Work::query()->where('slug', 'untitled-3')->sole()->untitled_number);
+
+        $this->asAdmin()->patchJson($this->adminUrl('/works/untitled-2'), ['title' => 'The Harbour'])->assertOk();
+        $this->asAdmin()->patchJson($this->adminUrl('/works/untitled-3'), ['title' => 'The Salt Road'])->assertOk();
+
+        $this->asAdmin()->post($this->adminUrl('/works'), ['kind' => 'novel'])->assertRedirect();
+        $this->assertSame(1, Work::query()->where('slug', 'untitled-1')->sole()->untitled_number);
+    }
+
+    public function test_clearing_the_title_of_a_draft_gives_it_the_next_number_and_reports_its_label_and_state(): void
+    {
+        Work::factory()->create(['title' => 'The Tide House', 'title_key' => 'the tide house', 'slug' => 'the-tide-house']);
+        Work::factory()->untitled(1)->create();
+
+        $this->asAdmin()->patchJson($this->adminUrl('/works/the-tide-house'), ['title' => null])
+            ->assertOk()
+            ->assertJsonPath('slug', 'untitled-2')
+            ->assertJsonPath('href', '/works/untitled-2')
+            ->assertJsonPath('title', 'Untitled #2')
+            ->assertJsonPath('untitled', true)
+            ->assertJsonPath('name', '');
+
+        $work = Work::query()->where('slug', 'untitled-2')->sole();
+        $this->assertNull($work->title_key);
+        $this->assertSame(2, $work->untitled_number);
+        $this->assertDatabaseCount('slug_history', 0);
+
+        $this->asAdmin()->patchJson($this->adminUrl('/works/untitled-2'), ['description' => 'Still nameless.'])
+            ->assertOk()
+            ->assertJsonPath('title', 'Untitled #2')
+            ->assertJsonPath('untitled', true)
+            ->assertJsonPath('name', '');
+    }
+
+    public function test_clearing_the_title_of_a_public_work_is_refused_and_the_name_stays(): void
+    {
+        Work::factory()->public()->published()->create(['title' => 'The Tide House', 'title_key' => 'the tide house', 'slug' => 'the-tide-house']);
+
+        $this->asAdmin()->patchJson($this->adminUrl('/works/the-tide-house'), ['title' => null])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['title' => 'A public work needs a name.']);
+
+        $this->assertSame('The Tide House', Work::query()->where('slug', 'the-tide-house')->sole()->title);
+    }
+
+    public function test_an_untitled_work_cannot_be_made_public(): void
+    {
+        Work::factory()->untitled(1)->create();
+
+        $this->asAdmin()->patchJson($this->adminUrl('/works/untitled-1'), ['visibility' => 'public'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['title' => 'Name this work before publishing it.']);
+
+        $this->assertSame(Visibility::Private, Work::query()->where('slug', 'untitled-1')->sole()->visibility);
+    }
+
+    public function test_a_real_title_may_not_be_an_untitled_label_on_create_or_rename(): void
+    {
+        $label = 'That’s how untitled works are labelled. Pick another name, or leave it empty.';
+
+        $this->asAdmin()->postJson($this->adminUrl('/works'), ['title' => 'untitled #3', 'kind' => 'novel'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['title' => $label]);
+
+        Work::factory()->create(['title' => 'The Tide House', 'title_key' => 'the tide house', 'slug' => 'the-tide-house']);
+
+        $this->asAdmin()->patchJson($this->adminUrl('/works/the-tide-house'), ['title' => 'Untitled #3'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['title' => $label]);
+
+        $this->assertSame('The Tide House', Work::query()->where('slug', 'the-tide-house')->sole()->title);
+    }
+
+    public function test_the_list_and_the_work_and_write_pages_say_which_works_are_untitled_and_what_they_are_called(): void
+    {
+        Work::factory()->create(['title' => 'The Tide House', 'title_key' => 'the tide house', 'slug' => 'the-tide-house']);
+        $untitled = Work::factory()->untitled(1)->create();
+        $item = WorkItem::factory()->for($untitled)->create();
+
+        $rows = collect($this->asAdmin()->get($this->adminUrl('/works'))->assertOk()->inertiaProps('works'))->keyBy('slug');
+        $this->assertFalse($rows['the-tide-house']['untitled']);
+        $this->assertTrue($rows['untitled-1']['untitled']);
+        $this->assertSame('Untitled #1', $rows['untitled-1']['title']);
+
+        $this->asAdmin()->get($this->adminUrl('/works/untitled-1'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Admin/Work')
+                ->where('work.title', 'Untitled #1')
+                ->where('work.untitled', true)
+                ->where('work.name', ''));
+
+        $this->asAdmin()->get($this->adminUrl('/works/untitled-1/write/'.$item->id))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Admin/Write')
+                ->where('work.title', 'Untitled #1')
+                ->where('work.untitled', true));
+    }
+
+    public function test_a_piece_in_a_collection_keeps_its_collections_copy_of_the_name_in_step_with_the_piece(): void
+    {
+        $this->asAdmin()->post($this->adminUrl('/works'), ['title' => 'Harmattan', 'kind' => 'poem', 'new_collection' => 'Midnight Poems'])
+            ->assertRedirect();
+
+        $poem = Work::query()->where('slug', 'harmattan')->sole();
+        $copy = WorkItem::query()->where('piece_work_id', $poem->id)->sole();
+        $this->assertSame('Harmattan', $copy->title);
+
+        $this->asAdmin()->patchJson($this->adminUrl('/works/harmattan'), ['title' => 'Harmattan Winds'])->assertOk();
+        $this->assertSame('Harmattan Winds', $copy->fresh()->title);
+
+        $this->asAdmin()->patchJson($this->adminUrl('/works/harmattan-winds'), ['title' => null])
+            ->assertOk()
+            ->assertJsonPath('title', 'Untitled #1');
+
+        $this->assertNull($copy->fresh()->title);
+        $this->assertSame('Untitled #1', $poem->fresh()->title);
+    }
 }

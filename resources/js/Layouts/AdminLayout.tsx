@@ -87,7 +87,7 @@ const signOut = async () => {
 };
 
 
-/** Writing now: the works with the freshest drafts, each opening where she left off; New work under them. */
+/** Writing now: the works with the freshest drafts, each opening its own page; New work under them. */
 function WritingNow({ rows, newWork = false }: { rows: NowRow[]; newWork?: boolean }) {
     if (rows.length === 0 && !newWork) {
         return null;
@@ -101,7 +101,7 @@ function WritingNow({ rows, newWork = false }: { rows: NowRow[]; newWork?: boole
                     <div className="nowl">
                         {rows.map((r) => (
                             <Link key={r.href} href={r.href}>
-                                <b>{r.title}</b>
+                                <b className={r.untitled ? 'untitled' : undefined}>{r.title}</b>
                                 <small>{r.meta}</small>
                             </Link>
                         ))}

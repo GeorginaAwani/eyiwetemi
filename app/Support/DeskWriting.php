@@ -22,7 +22,7 @@ class DeskWriting
     /**
      * The works with a draft being written: the piece touched last in each, newest first.
      *
-     * @return list<array{href: string, title: string, meta: string}>
+     * @return list<array{href: string, title: string, untitled: bool, meta: string}>
      */
     public static function writingNow(int $take = 4): array
     {
@@ -42,8 +42,9 @@ class DeskWriting
             $unit = DeskItems::unitNumber($work, $item, $items->get($work->id, collect()));
 
             return [
-                'href' => self::writePath($work, $item),
+                'href' => '/works/'.$work->slug,
                 'title' => $work->title,
+                'untitled' => $work->isUntitled(),
                 'meta' => ($unit !== null ? ucfirst($unit).' · ' : '').DeskTime::when($item->draft_saved_at),
             ];
         })->values()->all();
@@ -52,14 +53,14 @@ class DeskWriting
     /**
      * The draft to go back to: the one saved last, whether it is a draft or a published piece with edits not out.
      *
-     * @return array{href: string, cover: Cover, kick: string, title: string, meta: string}|null
+     * @return array{href: string, cover: Cover, kick: string, title: string, untitled: bool, meta: string}|null
      */
     public static function lead(): ?array
     {
         $item = self::draftItems()
             ->with([
                 'work' => fn (Relation $query) => $query->select(DeskItems::WORK_COLUMNS)->with('cover'),
-                'pieceWork' => fn (Relation $query) => $query->select(['id', 'title']),
+                'pieceWork' => fn (Relation $query) => $query->select(['id', 'title', 'untitled_number']),
             ])
             ->orderByDesc('draft_saved_at')
             ->orderByDesc('id')
@@ -77,6 +78,7 @@ class DeskWriting
             'cover' => WorkPresenter::cover($work),
             'kick' => self::kick($item, $work, $items),
             'title' => $item->title ?: ($item->pieceWork?->title ?? $work->title),
+            'untitled' => ! $item->title && ($item->pieceWork ?? $work)->isUntitled(),
             'meta' => ($item->status === PublishStatus::Draft ? 'Draft' : 'Edits not out')
                 .' · '.self::wordCount((int) $item->draft_words)
                 .' · '.DeskTime::when($item->draft_saved_at),

@@ -18,7 +18,7 @@ class ChaptersAdmin
      */
     public static function rows(Work $work): array
     {
-        $items = $work->items()->with(['povCharacter:id,name', 'pieceWork:id,slug,title,kind'])->get();
+        $items = $work->items()->with(['povCharacter:id,name', 'pieceWork:id,slug,title,untitled_number,kind'])->get();
         $latest = $items->where('type', '!=', WorkItemType::Part)->sortByDesc('draft_saved_at')->first();
         $chapter = 0;
         $part = 0;

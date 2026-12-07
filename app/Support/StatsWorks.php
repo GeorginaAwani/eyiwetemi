@@ -39,7 +39,7 @@ class StatsWorks
                     ->whereIn('status', [PublishStatus::Published, PublishStatus::Unpublished])
                     ->select(['id', 'work_id', 'type', 'position', 'title', 'status', 'published_at']),
             ])
-            ->get(['id', 'title', 'slug', 'kind', 'collection_kind', 'cover_media_id', 'cover_color', 'likes_count']);
+            ->get(['id', 'title', 'untitled_number', 'slug', 'kind', 'collection_kind', 'cover_media_id', 'cover_color', 'likes_count']);
     }
 
     /**

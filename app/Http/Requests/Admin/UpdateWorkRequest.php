@@ -31,7 +31,7 @@ class UpdateWorkRequest extends FormRequest
         $work = $this->route('work');
 
         return [
-            'title' => ['sometimes', 'required', 'string', 'max:200', StoreWorkRequest::freeTitle($work)],
+            'title' => ['sometimes', 'nullable', 'string', 'max:200', StoreWorkRequest::freeTitle($work), StoreWorkRequest::notUntitledLabel()],
             'kind' => ['sometimes', Rule::enum(WorkKind::class)],
             'collection_kind' => ['sometimes', 'nullable', Rule::enum(CollectionKind::class)],
             'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
@@ -40,7 +40,7 @@ class UpdateWorkRequest extends FormRequest
             'series_id' => ['sometimes', 'nullable', 'integer', 'exists:series,id'],
             'series_position' => ['sometimes', 'integer', 'min:1', 'max:99'],
             'collection_id' => ['sometimes', 'nullable', 'integer', Rule::exists('works', 'id')->where('kind', WorkKind::Collection->value)],
-            'new_collection' => ['sometimes', 'nullable', 'string', 'max:200', StoreWorkRequest::freeTitle()],
+            'new_collection' => ['sometimes', 'nullable', 'string', 'max:200', StoreWorkRequest::freeTitle(), StoreWorkRequest::notUntitledLabel()],
             'genres' => ['sometimes', 'array', 'max:2'],
             'genres.*' => ['string', 'max:60', 'distinct:ignore_case'],
             'heading_style' => ['sometimes', Rule::enum(HeadingStyle::class)],
@@ -60,7 +60,6 @@ class UpdateWorkRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required' => 'Give it a title.',
             'genres.max' => 'Two genres at most.',
         ];
     }

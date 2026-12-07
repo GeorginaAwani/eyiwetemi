@@ -101,9 +101,9 @@ export function Head({ meta, children }: { meta: string; children?: ReactNode })
     );
 }
 
-export function Act({ label, onClick }: { label: string; onClick: () => void }) {
+export function Act({ label, onClick, disabledReason }: { label: string; onClick: () => void; disabledReason?: string }) {
     return (
-        <button className="k-l pl-a" type="button" onClick={onClick}>
+        <button className="k-l pl-a" type="button" onClick={onClick} disabled={!!disabledReason} title={disabledReason}>
             <Plus />
             <span>{label}</span>
         </button>

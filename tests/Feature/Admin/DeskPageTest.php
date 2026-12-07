@@ -215,7 +215,7 @@ class DeskPageTest extends TestCase
             $this->publishedItem($novel, $position);
         }
         $this->draftItem($novel, 8, ['draft_saved_at' => now()->subHours(2)]);
-        $latest = $this->draftItem($novel, 9, ['draft_saved_at' => now()->subMinutes(10)]);
+        $this->draftItem($novel, 9, ['draft_saved_at' => now()->subMinutes(10)]);
 
         $poem = Work::factory()->poem()->public()->create(['title' => 'Harmattan']);
         $this->draftItem($poem, 1, ['title' => null, 'draft_saved_at' => now()->subMinutes(30)]);
@@ -233,7 +233,7 @@ class DeskPageTest extends TestCase
 
         $this->assertSame(['Salt Season', 'Harmattan', 'Midnight Poems'], array_column($rows, 'title'));
         $this->assertSame(['Chapter 9 · 10 min ago', '30 min ago', 'Poem 2 · Mon'], array_column($rows, 'meta'));
-        $this->assertSame('/works/'.$novel->slug.'/write/'.$latest->id, $rows[0]['href']);
+        $this->assertSame('/works/'.$novel->slug, $rows[0]['href']);
         $this->assertCount(2, DeskWriting::writingNow(2));
     }
 
@@ -669,5 +669,22 @@ class DeskPageTest extends TestCase
         LinkCheck::factory()->broken()->create(['url' => $url, 'url_hash' => hash('sha256', $url)]);
 
         $this->assertSame(['broken', 'notice', 'pin'], array_column(DeskPage::props()['site'], 'kind'));
+    }
+
+    public function test_the_writing_rows_and_the_lead_say_when_the_name_shown_is_an_untitled_label(): void
+    {
+        $titled = Work::factory()->novel()->create(['title' => 'Salt Season']);
+        $this->draftItem($titled, 1, ['draft_saved_at' => now()->subMinutes(10)]);
+
+        $untitled = Work::factory()->untitled(1)->create();
+        $this->draftItem($untitled, 1, ['title' => null, 'draft_saved_at' => now()->subMinutes(5)]);
+
+        $rows = DeskWriting::writingNow();
+        $this->assertSame(['Untitled #1', 'Salt Season'], array_column($rows, 'title'));
+        $this->assertSame([true, false], array_column($rows, 'untitled'));
+
+        $lead = DeskWriting::lead();
+        $this->assertSame('Untitled #1', $lead['title']);
+        $this->assertTrue($lead['untitled']);
     }
 }

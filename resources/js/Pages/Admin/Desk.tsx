@@ -7,7 +7,7 @@ import AdminLayout from '../../Layouts/AdminLayout';
 
 type Row = { href: string };
 type Props = {
-    lead: (Row & { cover: CoverData; kick: string; title: string; meta: string }) | null;
+    lead: (Row & { cover: CoverData; kick: string; title: string; untitled?: boolean; meta: string }) | null;
     comments: { count: number; rows: (Row & { who: string; on: string; ago: string; text: string })[] };
     reviewers: { count: number; rows: (Row & { who: string; ago: string; text: string })[] };
     week: {
@@ -111,7 +111,7 @@ export default function Desk({ lead, comments, reviewers, week, scheduled, notes
                     </Link>
                     <div className="tx">
                         <span className="k-kick">{lead.kick}</span>
-                        <h1 className="lt">{lead.title}</h1>
+                        <h1 className={`lt${lead.untitled ? ' untitled' : ''}`}>{lead.title}</h1>
                         <span className="k-meta">{lead.meta}</span>
                         <div className="a-acts">
                             <Link className="k-btn" href={lead.href}>

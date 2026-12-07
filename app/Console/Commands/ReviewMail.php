@@ -48,7 +48,7 @@ class ReviewMail extends Command
                 ->where('created_at', '>', $since)
                 ->where('created_at', '<=', $now)
                 ->with([
-                    'work' => fn (Relation $query) => $query->select(['id', 'title', 'kind']),
+                    'work' => fn (Relation $query) => $query->select(['id', 'title', 'untitled_number', 'kind']),
                     'workItem' => fn (Relation $query) => $query->select(['id', 'work_id', 'type', 'position']),
                 ])
                 ->orderBy('created_at')

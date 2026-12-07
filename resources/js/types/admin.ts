@@ -1,7 +1,7 @@
 import { CoverData } from './works';
 
 /** A draft being written now, as the admin shell's "writing now" list draws it. */
-export type NowRow = { href: string; title: string; meta: string };
+export type NowRow = { href: string; title: string; untitled?: boolean; meta: string };
 
 /** A series a new work can be filed in. */
 export type SeriesChoice = { id: number; name: string; books: number };

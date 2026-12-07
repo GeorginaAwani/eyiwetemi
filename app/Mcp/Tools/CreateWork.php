@@ -13,7 +13,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('create_work')]
-#[Description('Start a new work for the author: a novel, short story, poem or essay. It is private and in progress, with one blank chapter (novel) or piece. Titles must be unique.')]
+#[Description('Start a new work for the author: a novel, short story, poem or essay. It is private and in progress, with one blank chapter (novel) or piece. Titles must be unique. Without a title the work is untitled and is labelled "Untitled #N".')]
 class CreateWork extends PlanTool
 {
     /** The kinds a work can be started as here (collections are made in the app). */
@@ -46,8 +46,7 @@ class CreateWork extends PlanTool
     {
         return [
             'title' => $schema->string()
-                ->description('The title. No other work may have the same title (capitals and spaces aside).')
-                ->required(),
+                ->description('The title, if it has one yet. Leave it out for an untitled work. No other work may have the same title (capitals and spaces aside).'),
             'kind' => $schema->string()
                 ->enum(self::KINDS)
                 ->description('novel, story, poem or essay.')

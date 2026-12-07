@@ -201,7 +201,7 @@ a{color:inherit;text-decoration:none}
 .k-nav small,.k-tabs small,.k-mn small{font-size:12px;font-weight:600;color:var(--accent);margin-left:5px}
 .k-l{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:500;color:var(--text);text-decoration:none;white-space:nowrap;cursor:pointer}
 .k-l>span{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;padding:2px 0;transition:background-size var(--d2) var(--ease-dream)}
-.k-l:hover{color:var(--accent)} a.k-l:hover>span{background-size:100% 1.5px}
+.k-l:hover:not(:disabled){color:var(--accent)} .k-l:disabled,.w-act:disabled{color:var(--muted);opacity:.6;cursor:default} a.k-l:hover>span{background-size:100% 1.5px}
 .k-danger{color:var(--accent)}
 .k-btn{display:inline-flex;align-items:center;gap:9px;height:48px;padding:0 24px;border-radius:24px;background:var(--accent);color:var(--bg);font-weight:600;font-size:16px;white-space:nowrap;flex-shrink:0}
 .k-btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
@@ -1130,7 +1130,7 @@ html.focus .wa-bar{transform:translate(-50%,14px)}
 
 /* in-place actions: colour only, no underline (links that go somewhere keep the drawn underline) */
 .w-act{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:4px 0;font-family:var(--A);font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;cursor:pointer;transition:color var(--d1)}
-.w-act:hover{color:var(--accent)}
+.w-act:hover:not(:disabled){color:var(--accent)}
 .w-act:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .w-pf .w-act,.wa-ct .w-act{font-size:15px}
 .w-rc>.w-rch{position:relative;padding-right:30px}
@@ -1229,3 +1229,7 @@ body:not(.wpage) .w-scrim{z-index:29}
 .wc-open .w-ce[data-ph]:empty,.w-part .w-ce[data-ph]:empty,.wc-pt .w-ce[data-ph]:empty{min-width:0;text-align:center}
 .wc-open .w-ce[data-ph]:empty::before,.w-part .w-ce[data-ph]:empty::before,.wc-pt .w-ce[data-ph]:empty::before{position:static;display:inline}
 .w-when+.w-pf,.w-when+.w-chk+.w-pf{border-top:0;padding-top:4px}
+/* an untitled work's "Untitled #n" is a label, not a name: it reads muted wherever the name would be */
+.b-wk h1.untitled,.b-hero h1.lt.untitled,.b-w .t.untitled,.b-now a b.untitled{color:var(--muted)}
+.b-w:hover .t.untitled,.b-now a:hover b.untitled{color:var(--accent)}
+.w-name1{font-size:14px;color:var(--muted);margin-right:10px}

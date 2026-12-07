@@ -22,7 +22,7 @@ export default function Work({ tab: firstTab, work: initial, choices, contents, 
     const [save, setSave] = useState<SaveState>('saved');
     /* on the Plan tab the note shows only once something there has been saved (prototype) */
     const [planSaved, setPlanSaved] = useState(false);
-    const [title, setTitle] = useState(initial.title);
+    const [title, setTitle] = useState(initial.name);
     const [titleError, setTitleError] = useState('');
     const [series, setSeries] = useState(choices.series);
     const [collections, setCollections] = useState(choices.collections);
@@ -56,6 +56,11 @@ export default function Work({ tab: firstTab, work: initial, choices, contents, 
         if (data.slug && data.slug !== slug.current) {
             slug.current = data.slug;
             router.replace({ url: `/works/${data.slug}?tab=${tab}`, preserveScroll: true, preserveState: true });
+        }
+        if ('title' in body) {
+            setW((cur) => ({ ...cur, title: data.title ?? cur.title, name: data.name ?? cur.name, untitled: data.untitled ?? cur.untitled }));
+            /* the sidebar's Writing now shows the name too */
+            router.visit(`/works/${slug.current}?tab=${tab}`, { only: ['writingNow'], replace: true, preserveState: true, preserveScroll: true });
         }
         if (data.collections) {
             setCollections(data.collections);
@@ -116,8 +121,11 @@ export default function Work({ tab: firstTab, work: initial, choices, contents, 
         const clean = v.trim().replace(/\s+/g, ' ');
         window.clearTimeout(timers.current.title);
         if (!clean) {
-            setTitleError('Give it a title.');
-            setSave('bad');
+            /* no title is allowed: the server labels it Untitled #n */
+            setTitleError('');
+            if (!w.untitled) {
+                timers.current.title = window.setTimeout(() => patch({ title: null }), 450);
+            }
 
             return;
         }
@@ -130,12 +138,15 @@ export default function Work({ tab: firstTab, work: initial, choices, contents, 
                 return;
             }
             setTitleError('');
-            setW((cur) => ({ ...cur, title: clean }));
+            setW((cur) => ({ ...cur, title: clean, name: clean, untitled: false }));
             patch({ title: clean });
         }, 450);
     }
 
-    const shownTitle = titleError ? w.title : title.trim().replace(/\s+/g, ' ') || w.title;
+    const typed = title.trim().replace(/\s+/g, ' ');
+    const shownTitle = titleError ? w.title : typed || w.title;
+    /* the Untitled #n label is shown, never mistaken for a name */
+    const labelOnly = !titleError && !typed && w.untitled;
 
     return (
         <AdminLayout section="works" title={shownTitle}>
@@ -146,7 +157,9 @@ export default function Work({ tab: firstTab, work: initial, choices, contents, 
             <div className="b-wk">
                 <Cover cover={w.cover} title={shownTitle} />
                 <div className="tx">
-                    <h1 id="wT">{shownTitle}</h1>
+                    <h1 id="wT" className={labelOnly ? 'untitled' : undefined}>
+                        {shownTitle}
+                    </h1>
                     <div className="row">
                         <nav className="k-wtabs" role="tablist">
                             {([['chapters', unit], ...(hasPlan ? [['plan', 'Plan']] : []), ['settings', 'Settings']] as [Tab, string][]).map(([t, label]) => (
